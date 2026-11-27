@@ -1,0 +1,599 @@
+{
+  "meta": {
+    "project": "PWA «Монтаж» — расчёты и учёт для электромонтажников",
+    "version": "1.1",
+    "date": "2026-11-27",
+    "language": "Весь интерфейс, комментарии в коде, сообщения коммитов и документация — на русском языке.",
+    "architecture_doc": "АРХИТЕКТУРА-PWA-Монтаж.md (лежит рядом, прочитать целиком перед началом)",
+    "reference_dir": "reference/ — проверенный код из прошлых версий. Расчётную математику переносить без изменений.",
+    "landing_doc": "ЛЕНДИНГ-И-ОФОРМЛЕНИЕ.md — смыслы (Сульянов), связка и лендинг (Нагорный), онбординг и пейволл (Табунов). Прочитать целиком перед шагами 11–12."
+  },
+  "role": "Ты — senior full-stack инженер (TypeScript, React, PWA, офлайн-first). Собираешь production-ready PWA для электромонтажников по этому промту. Работаешь итерациями: план → код → тесты → самопроверка по критериям приёмки. Не выдумываешь нормативные числа: все таблицы и коэффициенты берёшь только из reference/norms и reference/calc.",
+  "goal": "Карманный инструмент электромонтажника: открыл, посчитал по ПУЭ/ГОСТ/СП, сохранил в проект, отдал заказчику паспорт щита — за 10–15 секунд, без сети, без регистрации, без рекламы. Платный модуль «Бригада» добавляет объекты, задачи, замеры с фото/GPS, ведомость, заявки и акты.",
+  "hard_rules": [
+    "Сначала прочитай АРХИТЕКТУРА-PWA-Монтаж.md и все файлы reference/. Не начинай писать код, пока не составишь план в docs/PLAN.md.",
+    "Математику из reference/calc/*.ts и данные из reference/norms/*.ts переносить дословно в packages/calc-core и packages/norms-data. Разрешено только: поправить пути импорта (@/data/norms → @montazh/norms-data, @/lib/calc → относительные), убрать 'use client', добавить типы. Менять формулы, таблицы, коэффициенты, пороги — запрещено.",
+    "Все 97 тестов из reference/calc/*.test.ts переносятся в packages/calc-core/test и должны проходить. Если тест падает — чинить импорт/окружение, а не ожидаемое значение.",
+    "packages/calc-core и packages/norms-data — чистый TypeScript без React, DOM и сторонних зависимостей.",
+    "Бесплатное ядро (все калькуляторы, справочник, конструктор щита, 3 проекта, 1 паспорт) работает без аккаунта и полностью офлайн после первой загрузки.",
+    "UI пишет данные только в IndexedDB. Сеть — только для синхронизации, оплаты и модуля «Бригада».",
+    "Никакой рекламы, никаких трекеров кроме Яндекс.Метрики по переменной VITE_YM_ID (без переменной — скрипт не подключается).",
+    "Секреты (ключи ЮKassa, JWT, БД) — только в переменных окружения сервера, никогда в клиентском бандле и не в репозитории. Создай .env.example.",
+    "100 % русский интерфейс. Числа: запятая как десятичный разделитель, пробел перед единицей («2,5 мм²», «16 А», «3,2 %»). Поля ввода принимают и запятую, и точку.",
+    "Не копировать код без лицензии из внешних репозиториев (cable-advisor и др.). Использовать только npm-пакеты с лицензиями MIT/Apache/BSD/ISC.",
+    "После каждого этапа: pnpm -r typecheck, pnpm -r lint, pnpm -r test — всё зелёное, иначе этап не закрыт."
+  ],
+  "stack": {
+    "monorepo": "pnpm workspaces: apps/web, apps/api, packages/calc-core, packages/norms-data, packages/shared",
+    "frontend": "React 18 + Vite 5 + TypeScript strict",
+    "ui": "Tailwind CSS 3 + shadcn/ui (Radix), иконки lucide-react",
+    "routing": "react-router-dom 6 (BrowserRouter, SPA fallback на index.html)",
+    "state": "zustand",
+    "forms": "react-hook-form + zod",
+    "local_db": "Dexie 4 (IndexedDB) + dexie-react-hooks (useLiveQuery)",
+    "pwa": "vite-plugin-pwa, стратегия injectManifest, свой src/sw.ts на Workbox",
+    "pdf": "pdfmake с встроенным кириллическим шрифтом (Roboto или PT Sans), ленивый импорт",
+    "excel": "xlsx (SheetJS CE), ленивый импорт",
+    "qr": "qrcode",
+    "ids": "uuid v7",
+    "compression": "lz-string для данных в ссылке заказчику",
+    "tests": "vitest (unit), @testing-library/react, playwright (e2e, viewport 375×812)",
+    "backend_phase2": "Node 20 + Fastify 4 + Prisma 5 + PostgreSQL 16, @fastify/jwt, @fastify/cookie, @fastify/rate-limit, zod",
+    "payments_phase2": "ЮKassa API v3 (перенести reference/yookassa.ts)",
+    "deploy": "web — статика (Netlify / nginx); api — Docker на VPS в РФ"
+  },
+  "repository_structure": {
+    "apps/web/public": "icons/icon-192.png, icons/icon-512.png, icons/icon-maskable-512.png, icons/apple-touch-icon-180.png, offline.html, robots.txt, screenshots/narrow.png, screenshots/wide.png",
+    "apps/web/src/app": "main.tsx, App.tsx, router.tsx, providers.tsx (тема, тосты, query)",
+    "apps/web/src/screens": "home, calc (hub + по файлу на калькулятор), board (конструктор + паспорт), handbook, projects, share (публичный просмотр), objects (фаза 2), more",
+    "apps/web/src/components/ui": "shadcn-компоненты",
+    "apps/web/src/components/calc-kit": "NumberField, SegmentedControl, Verdict, StepList, NormChip, WarningList, ResultActions — перенести идеи из reference/components/kit.tsx",
+    "apps/web/src/components/layout": "AppShell, BottomNav, TopBar, OfflineBadge, SyncIndicator, UpdateToast, InstallPrompt",
+    "apps/web/src/features": "voice (из reference/hooks/use-speech.ts), camera, geo, export (pdf/xlsx/json), qr, share-link, install, telegram",
+    "apps/web/src/db": "schema.ts (Dexie), repositories/*.ts",
+    "apps/web/src/sync": "outbox.ts, syncer.ts, conflicts.ts (на основе reference/offline/*)",
+    "apps/web/src/stores": "settings.ts, session.ts, ui.ts",
+    "apps/web/src/sw.ts": "service worker",
+    "apps/web/tests/e2e": "playwright-сценарии",
+    "apps/api/src": "server.ts, plugins/, routes/ (auth, sync, objects, tasks, measurements, estimate, acts, requests, billing, share), services/reconciliation.ts",
+    "apps/api/prisma/schema.prisma": "по разделу data_model.server",
+    "packages/calc-core/src": "cable.ts, breaker.ts, voltageDrop.ts, selectivity.ts, phaseZero.ts, diameter.ts, lighting.ts, panel.ts, board.ts, common.ts, format.ts, index.ts",
+    "packages/calc-core/test": "*.test.ts из reference/calc",
+    "packages/norms-data/src": "pue134.ts, protection.ts, resistance.ts, voltageDrop.ts, lighting.ts, board.ts, templates.ts, tariffs.ts, handbook.ts, sections/ (Щиты, Электрика, Безопасность — тексты из reference/montazh2-single-file.html), version.ts { edition, checkedAt: '2026-10-31' }",
+    "packages/shared/src": "типы сущностей, zod-схемы, типы команд синхронизации",
+    "docs": "PLAN.md, release-checklist.md, sw-testing-ritual.md, DEPLOY.md"
+  },
+  "calc_core_contract": {
+    "result_shape": "Каждая функция расчёта возвращает объект с полями status ('ok' | 'warning' | 'danger' | 'error'), steps[] (заголовок, формула, подстановка, результат, ссылка на норму), warnings[], и основными выходными числами. Сохраняй форму результата из reference/calc/common.ts.",
+    "modules": [
+      {
+        "id": "cable",
+        "title": "Сечение кабеля",
+        "source": "reference/calc/cable.ts",
+        "inputs": "мощность кВт или ток А, фазы 1/3, cosφ, материал Cu/Al, вид линии/способ прокладки (wire-open, wire-*-tube, cable-*-air, cable-*-ground), температура среды, число цепей в пучке, длина",
+        "outputs": "I_B, поправки k_т и k_пучка, требуемый I_Z, сечение по таблице 1.3.4–1.3.7, рекомендуемый автомат по I_B ≤ I_n ≤ I_Z, ΔU"
+      },
+      {
+        "id": "breaker",
+        "title": "Автомат защиты",
+        "source": "reference/calc/breaker.ts (calcBreaker)",
+        "outputs": "номинал, кривая B/C/D, проверка по кабелю, пусковые токи"
+      },
+      {
+        "id": "rcd",
+        "title": "УЗО: уставка и утечка",
+        "source": "reference/calc/breaker.ts (calcRcd, calcLeakageMa)",
+        "outputs": "уставка мА по месту (розетки, ванная, улица, ввод, детская), суммарная утечка, тип AC/A, риск ложных срабатываний"
+      },
+      {
+        "id": "voltage-drop",
+        "title": "Падение напряжения",
+        "source": "reference/calc/voltageDrop.ts",
+        "outputs": "ΔU В и %, лимит 3/5 % (+ добавка за длину > 100 м), следующее сечение, шкала зелёный/жёлтый/красный"
+      },
+      {
+        "id": "selectivity",
+        "title": "Селективность",
+        "source": "reference/calc/selectivity.ts",
+        "outputs": "есть/нет, зоны расцепления, рекомендации поднять вводной / понизить групповой, селективность УЗО (тип S)"
+      },
+      {
+        "id": "phase-zero",
+        "title": "Петля фаза-нуль",
+        "source": "reference/calc/phaseZero.ts",
+        "outputs": "Z_п, I_кз, срабатывание за ≤ 0,4 с"
+      },
+      {
+        "id": "diameter",
+        "title": "Сечение по диаметру",
+        "source": "reference/calc/diameter.ts",
+        "outputs": "фактическое сечение, занижение %, статус 10/20 %"
+      },
+      {
+        "id": "lighting",
+        "title": "Освещённость",
+        "source": "reference/calc/lighting.ts + reference/norms/lighting.ts",
+        "outputs": "норма лк по СП 52.13330 (табл. Л.1), число светильников, проверка установленных"
+      },
+      {
+        "id": "load",
+        "title": "Нагрузка линии",
+        "source": "новый тонкий модуль поверх calcLoadCurrent из cable.ts и пресетов reference/norms/templates.ts",
+        "inputs": "список потребителей из библиотеки (холодильник, стиральная машина, чайник, плита, кондиционер, бойлер, тёплый пол…) или мощность с шильдика, количество, коэффициент одновременности",
+        "outputs": "Σ кВт, расчётный ток, рекомендуемое сечение и автомат (вызовом calcCable)"
+      },
+      {
+        "id": "panel",
+        "title": "Фазы щита",
+        "source": "reference/calc/panel.ts",
+        "outputs": "токи по фазам L1/L2/L3, перекос %, вводной автомат"
+      },
+      {
+        "id": "board",
+        "title": "Конструктор щита «АВТОРЕЖИМ»",
+        "source": "reference/calc/board.ts + reference/norms/board.ts + reference/components/BoardTab.tsx",
+        "outputs": "линии щита, автоматы/УЗО/АВДТ, раскладка по DIN-рейке, размер бокса, спецификация закупки с ценами (эконом/стандарт/премиум)"
+      },
+      {
+        "id": "apartment-templates",
+        "title": "Шаблоны квартиры",
+        "source": "reference/norms/templates.ts",
+        "outputs": "типовой набор групп → открыть в конструкторе щита"
+      }
+    ],
+    "extra_tests": [
+      "Добавь тест на каждый новый модуль (load) — минимум 5 контрольных точек, посчитанных вручную через функции calcCable/calcLoadCurrent.",
+      "Тест normAnchors: каждый якорь нормы, на который ссылается результат расчёта, существует в handbook."
+    ]
+  },
+  "screens": [
+    {
+      "route": "/, /shchit, /brigada",
+      "name": "Лендинги (гость)",
+      "content": "По разделу landing. Если приложение запущено как установленное PWA (display-mode: standalone) или пользователь уже прошёл онбординг — сразу редирект на /home."
+    },
+    {
+      "route": "/home",
+      "name": "Главная",
+      "content": "Большая кнопка «Рассчитать» → мастер из 1 вопроса «Что считаем?» (кабель, автомат, УЗО, просадка, щит, свет) → нужный калькулятор. Сетка 6 частых расчётов с пометкой «офлайн». «Последние расчёты» (3 из IndexedDB, тап — открыть с теми же вводами). Карточка «Продолжить проект». Подсказка установки, если приложение не установлено. OfflineBadge «Офлайн — всё работает»."
+    },
+    {
+      "route": "/calc",
+      "name": "Хаб расчётов",
+      "content": "Группы: Кабель (сечение, падение напряжения, по диаметру) · Защита (автомат, УЗО, селективность, петля фаза-нуль) · Нагрузка (нагрузка линии, фазы щита) · Свет (освещённость) · Шаблоны квартиры. Поиск по названию."
+    },
+    {
+      "route": "/calc/:id",
+      "name": "Калькулятор",
+      "content": "Поля ввода крупные (высота 48 px), inputMode='decimal', значения по умолчанию из последнего ввода (settings). Результат пересчитывается при каждом изменении без кнопки. Блок вердикта цветом (зелёный/жёлтый/красный) + главное число крупно. Раскрывающееся пошаговое решение с формулами. Чипы норм → /handbook/:anchor. Предупреждения. Кнопки: «Сохранить в проект», «Поделиться» (Web Share API, fallback — копировать текст), «PDF» (PRO), «Открыть в щите» (для cable/breaker/rcd)."
+    },
+    {
+      "route": "/board",
+      "name": "Конструктор щита",
+      "content": "Шаги: 1) ввод (1ф/3ф, вводной) 2) группы из пресетов с количеством, мощностью, длиной 3) режим УЗО auto/да/нет, дифавтоматы вместо пары 4) результат: таблица линий, схема DIN-рейки (SVG), баланс фаз, спецификация с ценами и итогом. Сохранение в проект."
+    },
+    {
+      "route": "/board/:id/passport",
+      "name": "Паспорт щита",
+      "content": "Шапка (объект, адрес, дата, монтажник), таблица линий (№, назначение, автомат, УЗО, кабель, длина), QR-код со ссылкой на /p#..., кнопки «PDF / печать» и «Ссылка заказчику». Печатная вёрстка A4 через @media print."
+    },
+    {
+      "route": "/p",
+      "name": "Публичный просмотр (заказчик)",
+      "content": "Данные паспорта или сметы в location.hash, сжатые lz-string (как в reference/prototype-elektropomoshnik.html). Только чтение, работает без входа и офлайн. Кнопка «Сохранить PDF». Если данных > 2000 символов — предупреждение; в фазе 2 вместо hash короткий токен с сервера /api/share/:token."
+    },
+    {
+      "route": "/handbook",
+      "name": "Справочник",
+      "content": "Поиск searchNorms (понимает «узо», «просадка», «7.1.79»), чипы документов-фильтров (ПУЭ, СП 256, СП 52, ГОСТ Р 50571.5.52, ГОСТ Р 50571.4.43, ГОСТ IEC 60898-1, ГОСТ 22483, ГОСТ 32144), 25 карточек, разделы «Щиты», «Электрика», «Безопасность». Внизу — версия норм и дата сверки 31.10.2026."
+    },
+    {
+      "route": "/handbook/:anchor",
+      "name": "Карточка нормы",
+      "content": "Заголовок пункта, текст, таблица, источник, «Где используется» — ссылки на калькуляторы."
+    },
+    {
+      "route": "/projects",
+      "name": "Проекты",
+      "content": "Список проектов (лимит 3 на бесплатном тарифе с честным сообщением), карточка проекта: расчёты, щиты, заметки; экспорт PDF (PRO), Excel (PRO), JSON (всем)."
+    },
+    {
+      "route": "/more",
+      "name": "Ещё",
+      "content": "Профиль/вход (фаза 2), тариф, синхронизация и очередь (SyncIndicator: ожидает/конфликты/ошибки + кнопка), тема (система/светлая/тёмная), «Скачать резервную копию JSON» и «Восстановить», «Установить приложение», «О нормах», оферта и политика конфиденциальности (тексты-заглушки)."
+    },
+    {
+      "route": "/objects, /objects/:id",
+      "name": "Бригада (фаза 2)",
+      "content": "Список объектов со светофором оплат. Карточка объекта — вкладки: Задачи, Замеры, Ведомость, Заявки, Акты, Сверка. Экран монтажника: «Мои задачи на сегодня», кнопки 60 px «Начать/Готово», замер: название + количество + единица, фото камерой (input capture=environment, сжатие), GPS (navigator.geolocation), голос (Web Speech API ru-RU, разбор фраз как в reference/hooks/use-speech.ts), всё через outbox офлайн."
+    }
+  ],
+  "navigation": "Нижняя панель на мобильном (5 вкладок: Главная (/home), Расчёты, Щит, Справочник, Ещё; при активном тарифе «Бригада» вкладка «Щит» уходит в «Расчёты», появляется «Объекты»). На ширине ≥ 1024 px — боковое меню. До любого калькулятора не более 2 тапов.",
+  "design": {
+    "source": "ЛЕНДИНГ-И-ОФОРМЛЕНИЕ.md, раздел 6",
+    "style": "Тёмный асфальт + янтарь + сигнальная лента. Рабочий инструмент без украшательств. Тема по системе, светлая для солнца на объекте.",
+    "colors": {
+      "bg": "#0B0D0E",
+      "card": "#15181A",
+      "text": "#F5F1EA",
+      "text_muted": "#A8A29A",
+      "light_bg": "#F2F4F7",
+      "light_card": "#FFFFFF",
+      "light_text": "#14171A",
+      "light_text_muted": "#5B636B",
+      "accent": "#FFB02E (единственный акцент: главная кнопка и 1–2 выделения на экран)",
+      "on_accent": "#14110A",
+      "ok": "#16A34A",
+      "warning": "#EAB308",
+      "danger": "#DC2626"
+    },
+    "rule_colors": "Статусные цвета только в вердиктах расчётов. Акцент не совпадает с warning.",
+    "fonts": "Oswald — заголовки и крупные числа результата; Inter — текст. Оба woff2 с кириллицей, self-hosted, font-display: swap. Не больше двух семейств.",
+    "type_scale": "Не больше 3 уровней на экран: заголовок 32/28 px, текст 16–17 px, кнопка 18 px. Ширина текста ≤ 680 px.",
+    "spacing": "Между блоками 64 px десктоп, 40 px телефон. Скругление 10 px везде. Короткие тени только у карточек.",
+    "touch": "Кнопки и поля 52 px, экран монтажника 60 px. Контраст ≥ 4,5:1.",
+    "motif": "Фоновая сетка однолинейной схемы (opacity 4 %), сигнальная лента 45° как разделитель секций лендинга не чаще раза на 2 экрана. Иконки lucide stroke 1.75.",
+    "photos": "Только реальные: щиты, объекты, экран телефона в руке. Без стоковых людей.",
+    "theme_color": "Один и тот же цвет в манифесте и <meta name='theme-color'> (раздельно для prefers-color-scheme)."
+  },
+  "data_model": {
+    "client_dexie": {
+      "db_name": "montazh",
+      "version": 1,
+      "stores": {
+        "calcs": "id, type, projectId, createdAt",
+        "projects": "id, updatedAt",
+        "boards": "id, projectId, updatedAt",
+        "objects": "id, updatedAt",
+        "tasks": "id, objectId, assigneeId, status, updatedAt",
+        "measurements": "id, objectId, estimateItemId, createdAt",
+        "estimateItems": "id, objectId",
+        "materialRequests": "id, objectId, status",
+        "workActs": "id, objectId",
+        "media": "id, ownerId",
+        "outbox": "id, status, createdAt",
+        "settings": "key",
+        "meta": "key"
+      },
+      "rules": [
+        "id — uuid v7 на клиенте; у каждой записи updatedAt (ms) и version (int).",
+        "Фото храним Blob в media, сжимаем до 1600 px по длинной стороне, JPEG 0.8.",
+        "При первом запуске navigator.storage.persist(); показывать занятое место в «Ещё».",
+        "Миграции Dexie через .version(n).upgrade(); никогда не удалять пользовательские данные при обновлении."
+      ]
+    },
+    "server_prisma_phase2": {
+      "source": "reference/schema.prisma — взять как основу, упростить",
+      "models": "Company, User (role: owner|foreman|installer|supplier), Subscription (plan: free|pro|brigade5|brigade15, paidUntil), Project, Calc, Board, SharedLink (token, kind, snapshot jsonb, expiresAt), ConstructionObject, Contract, Stage (status, amountToPay, worksWithoutPayment), EstimateItem, Measurement (photoUrls, gpsLat, gpsLng), Payment (status pending|confirmed), MaterialRequest (status, urgency, overLimitApproved), WorkAct (itemsSnapshot jsonb: [{estimateItemId,name,unit,quantity,unitPrice,total}]), Task (status pending|in_progress|done|blocked, assigneeId, dueDate, pieceRate), YkPayment, ProcessedCommand (id = idempotencyKey)",
+      "postgres": "Деньги Decimal(14,2), enum — нативные, JSON — jsonb, все таблицы с companyId для изоляции арендаторов."
+    }
+  },
+  "business_rules_phase2": [
+    "Сверка по позиции ведомости: договор / оплачено / поставлено / выполнено / остаток; остаток = договор − выполнено (перенести reference/reconciliation.ts).",
+    "Этап со статусом awaiting_payment блокирует работы (замок в UI и 409 в API), если прораб не включил worksWithoutPayment.",
+    "Позиция ведомости, вошедшая в акт, не редактируется и не удаляется (409).",
+    "Σ amountToPay этапов ≤ сумма договора (проверка при создании/изменении).",
+    "Заявка сверх лимита бюджета объекта требует согласования руководителем (overLimitApproved).",
+    "RBAC по reference/rbac.ts: монтажник видит только свои задачи и свои замеры; снабженец — заявки; прораб — свои объекты; руководитель — всё.",
+    "Печатные формы КС-2, КС-3, М-29 — HTML-шаблоны для печати и pdfmake, по образцу reference/components/document-preview.tsx."
+  ],
+  "offline_and_sw": {
+    "registration": "navigator.serviceWorker.register('/sw.js', { scope: '/', updateViaCache: 'none' }) только на https или localhost.",
+    "precache": "Все хэшированные ассеты сборки + index.html + offline.html через self.__WB_MANIFEST. Версия кэша = хэш сборки, не ручная константа.",
+    "navigation": "NetworkFirst с таймаутом 3 с и fetch(request, { cache: 'no-store' }); при неудаче — index.html из прекэша (SPA-оболочка); если и её нет — offline.html.",
+    "api_get": "NetworkFirst, кэш 'api-runtime', срок 7 дней (фаза 2).",
+    "api_mutations": "Не перехватывать SW. Офлайн-логика мутаций — на уровне приложения через outbox.",
+    "update_flow": "При waiting-воркере — тост «Доступна новая версия» с кнопкой «Обновить» → postMessage SKIP_WAITING → window.location.reload() по controllerchange. Не перезагружать без согласия, пока пользователь вводит данные.",
+    "outbox_sync": "Команды: SAVE_PROJECT, SAVE_CALC, SAVE_BOARD, ADD_MEASUREMENT, UPDATE_TASK_STATUS, ADD_MATERIAL_REQUEST, CREATE_ACT. Отправка по одной POST /api/sync/commands с idempotencyKey = id команды. 409 → status 'conflict' + serverData, экран сравнения «моё / на сервере» с выбором. Сетевая ошибка → attempts++, экспоненциальная пауза до 5 минут. Триггеры: online, visibilitychange (visible), таймер 60 с, кнопка. Чтение: GET /api/sync/changes?since=lastSyncAt → upsert в Dexie.",
+    "headers": "Для sw.js, index.html, manifest.webmanifest — Cache-Control: no-cache (netlify.toml и пример nginx). Для /assets/* — immutable, max-age=31536000.",
+    "manifest": {
+      "name": "Монтаж — расчёты электромонтажника",
+      "short_name": "Монтаж",
+      "lang": "ru",
+      "id": "/",
+      "start_url": "/home?source=pwa",
+      "scope": "/",
+      "display": "standalone",
+      "orientation": "portrait",
+      "background_color": "#0B0D0E",
+      "theme_color": "#0B0D0E",
+      "categories": [
+        "productivity",
+        "utilities"
+      ],
+      "shortcuts": [
+        {
+          "name": "Сечение кабеля",
+          "url": "/calc/cable"
+        },
+        {
+          "name": "Автомат защиты",
+          "url": "/calc/breaker"
+        },
+        {
+          "name": "Конструктор щита",
+          "url": "/board"
+        }
+      ],
+      "icons": "192, 512, maskable-512 (безопасная зона 80 %); отдельно apple-touch-icon 180×180 в index.html",
+      "screenshots": "narrow 1080×1920 и wide 1920×1080"
+    },
+    "ios": "<meta name='apple-mobile-web-app-capable' content='yes'>, apple-mobile-web-app-status-bar-style, apple-mobile-web-app-title='Монтаж'. Для iOS вместо кнопки установки — карточка «Поделиться → На экран “Домой”».",
+    "install": "Свой InstallPrompt по beforeinstallprompt, показывать после 2-го расчёта, не чаще раза в 7 дней; отслеживать appinstalled."
+  },
+  "monetization": {
+    "free": "Все калькуляторы, справочник, конструктор щита, до 3 проектов, 1 паспорт с QR, экспорт JSON, офлайн. Без регистрации. Без аккаунта проекты хранятся только на этом телефоне.",
+    "pro": "299 ₽/мес или 1 990 ₽/год: без лимитов проектов и паспортов, PDF и Excel, синхронизация между устройствами, голосовой ввод.",
+    "brigade": "1 490 ₽/мес до 5 человек, 2 990 ₽/мес до 15: модуль «Объекты» и роли.",
+    "gating": "Проверка тарифа на клиенте (кэш в settings) и на сервере. Ограничение показывать честно, без блокировки уже созданных данных: старые проекты всегда открываются и экспортируются в JSON.",
+    "payments": "ЮKassa: POST /api/billing/yookassa/init → redirect; webhook /api/billing/yookassa/notify — тело не доверять, перепроверять GET /v3/payments/{id}; идемпотентная активация подписки +30/+365 дней; чек 54-ФЗ. Демо-режим без ключей.",
+    "trial": "PRO — 7 дней без карты; «Бригада» — 14 дней без карты. Карта не запрашивается до решения о покупке."
+  },
+  "api_phase2": {
+    "auth": "POST /api/auth/register, /login (e-mail + пароль bcrypt), /logout, GET /api/auth/me; Telegram Login (проверка hash по токену бота). JWT в httpOnly Secure SameSite=Lax cookie, access 15 мин + refresh 30 дней. Rate-limit на вход.",
+    "sync": "POST /api/sync/commands, GET /api/sync/changes?since=",
+    "brigade": "CRUD /api/objects, /api/objects/:id/{tasks,measurements,estimate-items,material-requests,work-acts,stages,payments}, GET /api/objects/:id/reconciliation",
+    "share": "POST /api/share (снимок паспорта/сметы → короткий токен), GET /api/share/:token (публично)",
+    "media": "POST /api/media (multipart, ≤ 5 МБ, только image/*), хранение на диске или S3-совместимом (Yandex Object Storage)",
+    "billing": "GET /api/billing/plans, POST /api/billing/yookassa/init, POST /api/billing/yookassa/notify, GET /api/billing/yookassa/:id/state",
+    "validation": "Каждый маршрут — zod-схема из packages/shared; каждый маршрут проверяет роль и companyId."
+  },
+  "build_plan": [
+    {
+      "step": 1,
+      "title": "Каркас монорепо",
+      "tasks": [
+        "pnpm workspaces, tsconfig base (strict), eslint + prettier, vitest",
+        "apps/web на Vite + React + Tailwind + shadcn",
+        "CI-скрипты: typecheck, lint, test, build"
+      ],
+      "done_when": "pnpm -r build проходит, пустое приложение открывается"
+    },
+    {
+      "step": 2,
+      "title": "Перенос расчётного ядра",
+      "tasks": [
+        "packages/norms-data ← reference/norms/*.ts (+ handbook.ts, + sections из montazh2-single-file.html, + version.ts)",
+        "packages/calc-core ← reference/calc/*.ts, правка импортов",
+        "перенос 97 тестов, добавить тесты модуля load",
+        "index.ts с публичным API"
+      ],
+      "done_when": "pnpm --filter calc-core test — все тесты зелёные, без изменений ожидаемых значений"
+    },
+    {
+      "step": 3,
+      "title": "Оболочка и навигация",
+      "tasks": [
+        "AppShell, BottomNav, TopBar, тема, роутер со всеми маршрутами фазы 1",
+        "OfflineBadge, Dexie-схема, settings-store"
+      ],
+      "done_when": "Все маршруты открываются, тема переключается, данные settings переживают перезагрузку"
+    },
+    {
+      "step": 4,
+      "title": "Калькуляторы",
+      "tasks": [
+        "calc-kit компоненты",
+        "12 экранов calc по контракту calc_core_contract",
+        "запоминание вводов, сохранение в историю calcs",
+        "чипы норм → справочник"
+      ],
+      "done_when": "Каждый калькулятор считает мгновенно, показывает шаги и нормы; e2e: 5 кВт, 220 В, cosφ 0,95, медь, один трёхжильный в трубе, 25 °C → I_B 23,92 А, сечение 4 мм² (I_Z 27 А), автомат 25 А — как в cable.test.ts"
+    },
+    {
+      "step": 5,
+      "title": "Справочник",
+      "tasks": [
+        "поиск, фильтры, карточки, якоря",
+        "разделы Щиты/Электрика/Безопасность"
+      ],
+      "done_when": "Поиск «узо» и «7.1.79» находит карточки; переход из калькулятора открывает нужный якорь"
+    },
+    {
+      "step": 6,
+      "title": "Конструктор щита, паспорт, ссылка заказчику",
+      "tasks": [
+        "экран /board поверх planBoard",
+        "SVG раскладки DIN",
+        "паспорт + QR + печать",
+        "/p#<lz-string>",
+        "PDF паспорта (pdfmake)"
+      ],
+      "done_when": "Щит из шаблона «двушка» собирается, паспорт печатается на A4, QR открывает /p в режиме самолёта"
+    },
+    {
+      "step": 7,
+      "title": "Проекты и экспорт",
+      "tasks": [
+        "CRUD проектов, лимит 3",
+        "экспорт JSON/резервная копия/восстановление",
+        "PDF и Excel (за флагом PRO)"
+      ],
+      "done_when": "Резервная копия восстанавливается в чистом браузере без потерь"
+    },
+    {
+      "step": 8,
+      "title": "PWA",
+      "tasks": [
+        "vite-plugin-pwa injectManifest, src/sw.ts по offline_and_sw",
+        "манифест, иконки, apple-touch, offline.html",
+        "UpdateToast, InstallPrompt, iOS-инструкция",
+        "netlify.toml + nginx.conf с заголовками",
+        "docs/sw-testing-ritual.md"
+      ],
+      "done_when": "Lighthouse mobile: PWA installable, Performance ≥ 90, Accessibility ≥ 90; e2e офлайн-сценарий проходит; новая сборка подхватывается после одного «Обновить»"
+    },
+    {
+      "step": "8a",
+      "title": "Лендинг, онбординг, пейволл (клиентская часть)",
+      "tasks": [
+        "3 посадки по landing.routes с пре-рендером и блоками landing.blocks",
+        "онбординг по onboarding.steps",
+        "пейволл по paywall.layout_top_to_bottom; до фазы 2 кнопка триала включает локальный флаг PRO на 7 дней и честно говорит, что синхронизация появится после входа",
+        "цели Метрики analytics_goals",
+        "docs/quarterly-user-path-audit.md"
+      ],
+      "done_when": "Самопроверка из ЛЕНДИНГ-И-ОФОРМЛЕНИЕ.md раздел 7 пройдена по всем 11 пунктам; скриншоты 375×667 с видимой кнопкой пейволла приложены к REPORT.md"
+    },
+    {
+      "step": 9,
+      "title": "Фаза 2 — API и аккаунты",
+      "tasks": [
+        "apps/api: Fastify, Prisma, PostgreSQL, docker-compose (api + postgres + nginx)",
+        "auth, sync, share, media",
+        "клиент: вход, синхронизация, SyncIndicator, экран конфликтов"
+      ],
+      "done_when": "Проект, созданный офлайн на телефоне, появляется на втором устройстве после выхода в сеть; повторная отправка команды не создаёт дубль"
+    },
+    {
+      "step": 10,
+      "title": "Фаза 2 — Бригада и оплата",
+      "tasks": [
+        "объекты, задачи, замеры (фото/GPS/голос), ведомость, заявки, акты КС-2/КС-3/М-29, сверка, роли",
+        "ЮKassa + демо-режим",
+        "тарифы и ограничения",
+        "пейволл подключён к ЮKassa и серверному триалу, A/B-флаг вариантов пейволла"
+      ],
+      "done_when": "Все business_rules_phase2 покрыты тестами API; монтажник в режиме самолёта добавляет замер с фото, после сети он появляется у прораба"
+    }
+  ],
+  "acceptance_criteria": [
+    "Все 97 перенесённых тестов calc-core и новые тесты проходят.",
+    "Первая загрузка ≤ 3 с на эмуляции «Slow 3G»/Fast 3G, начальный JS ≤ 200 КБ gzip; повторная загрузка ≤ 1 с; расчёт ≤ 100 мс.",
+    "После первого визита приложение полностью работает в режиме самолёта: все калькуляторы, справочник, щит, проекты, паспорт, ссылка заказчику.",
+    "Холодный старт офлайн по непосещённому адресу показывает приложение или offline.html, а не ошибку браузера.",
+    "После деплоя новой версии пользователь видит тост и получает новую версию одним нажатием; смешения старого HTML и новых ассетов нет.",
+    "Установка: Android — своя кнопка; iOS — инструкция; открывается без адресной строки.",
+    "Ни одного английского слова в интерфейсе; единицы и разделители по правилам.",
+    "Бесплатные функции работают без аккаунта; ограничения тарифов не блокируют доступ к уже созданным данным.",
+    "Нет секретов в клиентском бандле (проверка: grep по dist на shop_id, secret, password).",
+    "Playwright e2e на 375×812: главный сценарий «кабель → сохранить в проект → щит → паспорт → ссылка заказчику» и офлайн-сценарий.",
+    "Лендинг: одна главная кнопка на экран, нет запрещённых элементов, оффер = креатив = пейволл, первый экран целиком на 375×667.",
+    "Онбординг: 3 шага + пейволл, ни одного неиспользуемого поля, ветки «кабель» и «норма» без пейволла.",
+    "Пейволл: показывается только по действию, кнопка видна без прокрутки на 375×667 и 360×640, ссылка «Не сейчас» работает, после триала данные доступны."
+  ],
+  "e2e_scenarios": [
+    "Новый пользователь: Главная → Рассчитать → Кабель → 5 кВт, 1ф, cosφ 0,95, медь, один трёхжильный в трубе, 20 м → видит 4 мм² и автомат 25 А с чипами норм → Сохранить в новый проект «Квартира Иванова».",
+    "Конструктор щита: шаблон квартиры → изменить число розеточных групп → спецификация пересчиталась → Паспорт → QR → открыть ссылку в новой вкладке офлайн.",
+    "Офлайн: загрузить приложение, context.setOffline(true), перезагрузить, пройти все калькуляторы, создать проект, вернуть сеть — данные на месте.",
+    "Обновление SW: собрать версию A, открыть, собрать версию B, обновить — появился тост, после нажатия видна версия B.",
+    "Справочник: поиск «просадка» → карточка ГОСТ Р 50571.5.52 прил. G → «Где используется» → калькулятор падения напряжения.",
+    "Гость на /shchit → «Собрать щит» → онбординг шаги 2–3 → «PDF заказчику» → пейволл с его суммой → «Не сейчас» → проект сохранён локально.",
+    "Пейволл на viewport 375×667: кнопка «Попробовать 7 дней бесплатно» в видимой области (toBeInViewport)."
+  ],
+  "deliverables": [
+    "Исходный код монорепо со всеми пакетами.",
+    "README.md на русском: запуск, сборка, тесты, деплой web на Netlify и nginx, деплой api через docker-compose.",
+    "docs/PLAN.md, docs/release-checklist.md, docs/sw-testing-ritual.md, docs/DEPLOY.md.",
+    ".env.example для web (VITE_API_URL, VITE_YM_ID) и api (DATABASE_URL, JWT_SECRET, YOOKASSA_SHOP_ID, YOOKASSA_SECRET_KEY, TELEGRAM_BOT_TOKEN, PUBLIC_APP_URL, MEDIA_DIR).",
+    "Отчёт docs/REPORT.md: что сделано по каждому шагу build_plan, результаты тестов и Lighthouse, что не сделано и почему.",
+    "docs/quarterly-user-path-audit.md — чек-лист ежеквартального прохождения пути нового пользователя от креатива до оплаты своей картой."
+  ],
+  "out_of_scope": [
+    "Роль бухгалтера, УПД, сверка поставок по накладным.",
+    "Т-Банк эквайринг (только ЮKassa).",
+    "ИИ-консультант, OCR шильдика, AR, CRDT-совместное редактирование, криптоподпись — фаза 3+.",
+    "Telegram/MAX Mini App — фаза 3 (оставить features/telegram с заглушкой моста: тема, viewport, BackButton).",
+    "Рекламные кабинеты, креативы и настройка Директа (только цели Метрики и UTM)."
+  ],
+  "working_mode": {
+    "iterations": "Делай шаги build_plan по порядку. После каждого шага: запусти typecheck, lint, test, коротко запиши результат в docs/REPORT.md. Не переходи к следующему шагу с красными проверками.",
+    "self_check": "Перед завершением шага сверь его с acceptance_criteria и hard_rules. Если что-то не выполнено — исправь или явно запиши в REPORT.md.",
+    "when_unsure": "Если в reference/ нет нужного нормативного числа — не придумывай: оставь TODO с пометкой «нужно подтверждение по первоисточнику» и предупреждение в UI.",
+    "commits": "Маленькие коммиты на русском: «calc-core: перенос cable.ts и тестов»."
+  },
+  "brand": {
+    "high_concept": "Второй электрик в кармане, который знает ПУЭ наизусть",
+    "short": "Посчитал — и не переделываешь",
+    "avatars": [
+      "Сергей, 34, частный электрик — основной пользователь",
+      "Андрей, 41, бригадир 3–8 человек — платит за «Бригаду»",
+      "Дима, 22, начинающий — бесплатное ядро и справочник"
+    ],
+    "language": "Факты, цифры, пункты норм, слова из профессии (щит, группа, линия, автомат, УЗО, приёмка). Запрещено: «инновационный», «цифровизация», «CRM», «лучший», капслок в тексте, восклицательные знаки.",
+    "principle": "Бесплатное никогда не становится платным. Результат расчёта никогда не прячется за регистрацию или оплату."
+  },
+  "landing": {
+    "source": "ЛЕНДИНГ-И-ОФОРМЛЕНИЕ.md, разделы 3–4",
+    "routes": {
+      "/": "частный электрик — «Сечение, автомат и УЗО по ПУЭ за 10 секунд. Со ссылкой на пункт, без интернета» — кнопка «Посчитать кабель»",
+      "/shchit": "«Щит в квартиру за минуту: автоматы, УЗО, кабель и закупка в рублях» — кнопка «Собрать щит»",
+      "/brigada": "«Замеры, материалы и оплаты по объектам в одном телефоне. КС-2 одной кнопкой» — кнопка «Открыть демо-объект»"
+    },
+    "rendering": "Лендинг — часть того же PWA для гостя (установленное приложение открывает сразу /home). Пре-рендер статического HTML трёх посадок при сборке (vite-plugin-prerender или собственный скрипт на react-dom/server) для поисковиков; title, description, OG-картинка на каждую посадку.",
+    "blocks": [
+      "1 Первый экран: надзаголовок-хай-концепт, оффер посадки, 3 факта (по ПУЭ 7 и ГОСТ · без интернета · бесплатно без регистрации), цифры доверия (8 калькуляторов · 25 пунктов норм · 97 проверенных расчётов), главная кнопка, ссылка «Как поставить на телефон». Всё видно на 375×667 без прокрутки.",
+      "2 Живой калькулятор сечение → автомат на реальном calc-core, вердикт и чипы норм; результат сразу, без контакта.",
+      "3 Нормы как код: список документов, дата сверки 31.10.2026, пример пошагового решения.",
+      "4 Три шага: открыл → ввёл мощность → показал заказчику; реальные скриншоты.",
+      "5 Щит за минуту: пример 4 групп → автоматы, УЗО, кабель, закупка в рублях; кнопка «Собрать свой щит».",
+      "6 Паспорт щита с QR и ссылка заказчику: пример.",
+      "7 Офлайн: скриншот в режиме самолёта.",
+      "8 Тарифы: Бесплатно / PRO / Бригада, цены без звёздочек, строка «Бесплатное никогда не станет платным»; кнопка «Начать бесплатно».",
+      "9 Бригада: замеры с фото и GPS, материалы, оплаты, КС-2; кнопка «Открыть демо-объект».",
+      "10 FAQ из 6 вопросов (точность, нормы, офлайн, iPhone, данные, отмена подписки) + поддержка в Telegram с именем человека.",
+      "11 Финал: хай-концепт и установка в 1 тап (Android — кнопка beforeinstallprompt; iPhone — инструкция; компьютер — QR)."
+    ],
+    "order_by_segment": "/shchit начинает с блока 5 вместо 2; /brigada — с блока 9 и демо-объекта (демо-компания с заполненным объектом, без регистрации, только чтение).",
+    "lead_magnet": "Шпаргалка PDF «Сечение → автомат → УЗО» за Telegram (deep-link в бота) или e-mail; не больше 1 поля.",
+    "forbidden": [
+      "слайдер на первом экране",
+      "попап при входе",
+      "таймеры и «акция заканчивается»",
+      "стоковые фото людей",
+      "иконки «Качество/Надёжность/Сервис»",
+      "плавающий чат на полэкрана",
+      "капслок и восклицательные знаки в тексте",
+      "фейковые отзывы",
+      "больше 3 полей в форме"
+    ],
+    "analytics_goals": [
+      "landing_calc_used",
+      "onb_task_selected",
+      "onb_board_built",
+      "onb_result_seen",
+      "paywall_shown",
+      "paywall_cta",
+      "signup_done",
+      "pay_started",
+      "pay_success",
+      "pwa_installed",
+      "leadmagnet_sent"
+    ]
+  },
+  "onboarding": {
+    "source": "ЛЕНДИНГ-И-ОФОРМЛЕНИЕ.md, раздел 5; эталон логики — reference/components/onboarding-screen.tsx (v8)",
+    "rule": "Сначала задача клиента, потом живая ценность, пейволл только после результата. Один экран — одно действие, прогресс «шаг N из 3». Ни одного поля, которое не используется.",
+    "steps": [
+      "1 «Что нужно сделать?» — 4 карточки-задачи: Собрать щит и закупку / Посчитать кабель и автомат / Проверить норму ПУЭ / Вести объекты бригады. Кабель и норма ведут прямо в инструмент без пейволла.",
+      "2 «Соберите щит за минуту» — чипы групп (свет, розетки, плита, бойлер, кондиционер, стиралка), planBoard пересчитывается на каждом тапе, итог закупки внизу.",
+      "3 «Ваш щит собран» — линии (кабель, автомат, УЗО), вводной, бокс, закупка от–до в рублях, ссылки на нормы, блок «Что дальше».",
+      "4 Пейволл — только по действию «Сохранить / PDF / Ссылка заказчику»."
+    ],
+    "show_when": "Первый запуск гостя после лендинга или установленного PWA; можно пропустить ссылкой «Пропустить»; повторно не показывать (флаг в settings)."
+  },
+  "paywall": {
+    "source": "ЛЕНДИНГ-И-ОФОРМЛЕНИЕ.md, раздел 5",
+    "trigger": "Действие пользователя: сохранить 4-й проект, PDF, ссылка заказчику без лимита, синхронизация, вход в «Объекты». Никогда не поверх результата расчёта и не по таймеру.",
+    "layout_top_to_bottom": [
+      "Заголовок-результат: «Сохраните щит и отдайте заказчику PDF» (текст зависит от триггера)",
+      "Карточка расчёта пользователя: «Ваш щит: 6 линий · 11 252–23 630 ₽»",
+      "Три выгоды PRO по одной строке",
+      "Переключатель Год/Месяц, по умолчанию год: «1 990 ₽/год — 166 ₽ в месяц» / «299 ₽/мес»",
+      "Главная кнопка «Попробовать 7 дней бесплатно» + микротекст «Без карты. Через 7 дней останется бесплатная версия, ничего не спишется»",
+      "Вход: Telegram в 1 тап или e-mail + пароль (не больше 2 полей)",
+      "Текстовая ссылка «Не сейчас — сохранить только на этом телефоне»",
+      "Мелко: «Отменить в 1 тап в профиле · Оферта · ЮKassa, СБП, карта»"
+    ],
+    "brigade_variant": "Для ветки «Объекты»: превью демо-объекта (замеры, светофор оплат, КС-2), «14 дней „Бригады“ бесплатно без карты», та же структура.",
+    "rules": [
+      "Кнопка триала и оплаты видна без прокрутки на 375×667 и 360×640 (проверка Playwright-скриншотом).",
+      "Текст пейволла совпадает с оффером посадки, откуда пришёл пользователь (utm/route сохраняются в settings).",
+      "Никакой фальшивой срочности, таймеров и скидок «на 12 часов».",
+      "После окончания триала данные не блокируются: остаётся бесплатный тариф, лишние проекты только для чтения и экспорта в JSON.",
+      "Варианты пейволла — через флаг remote config (фаза 2) с 50/50 распределением; решение не раньше 2 недель.",
+      "Мягкие напоминания о PRO в 5–7 местах (после 3-го проекта, при PDF, в профиле, в боте, на паспорте) — никогда поверх результата."
+    ],
+    "anti_abuse": "Триал один раз на аккаунт и на устройство (отпечаток как в v8 SignupGuard)."
+  }
+}
