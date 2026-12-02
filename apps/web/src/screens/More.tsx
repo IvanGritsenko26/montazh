@@ -9,6 +9,8 @@ import { exportBackup, importBackup } from '@/db/schema';
 import { useSettings, type Theme } from '@/stores/settings';
 import { usePlan } from '@/stores/plan';
 import { usePaywall } from '@/features/paywall/paywall';
+import { signOut, useAccount } from '@/stores/account';
+import { loadState, resetSyncState, syncNow } from '@/features/sync/sync';
 
 function PlanCard() {
   const p = usePlan();
@@ -21,6 +23,46 @@ function PlanCard() {
         {p.daysLeft !== null ? `Осталось ${p.daysLeft} дн. Потом останется бесплатная версия, данные сохранятся.` : p.isPro ? 'Навсегда.' : 'Все калькуляторы, справочник и щит — бесплатно навсегда.'}
       </p>
       {!p.isPro ? <Button className="mt-3 w-full" onClick={() => show('estimate')}>Что даёт PRO</Button> : null}
+    </div>
+  );
+}
+
+function AccountCard() {
+  const user = useAccount((s) => s.user);
+  const [syncMsg, setSyncMsg] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  if (!user) {
+    return (
+      <div className="rounded-lg border border-border bg-card p-4">
+        <p className="text-sm text-muted-foreground">Войдите, чтобы оплатить PRO и видеть проекты, щиты и сметы на телефоне и компьютере.</p>
+        <Link to="/login" className="mt-3 inline-flex h-12 w-full items-center justify-center rounded-lg bg-muted font-medium">Войти или создать аккаунт</Link>
+      </div>
+    );
+  }
+  const paid = user.plan !== 'free';
+  const last = loadState().at;
+  const sync = async () => {
+    setBusy(true);
+    try {
+      await syncNow();
+      setSyncMsg('Синхронизировано');
+    } catch (e) {
+      setSyncMsg(e instanceof Error ? e.message : 'Не получилось');
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <div className="space-y-3 rounded-lg border border-border bg-card p-4">
+      <p className="font-medium">{user.email}</p>
+      {paid ? (
+        <>
+          <p className="text-sm text-muted-foreground">{syncMsg ?? (last ? `Синхронизация: ${new Date(last).toLocaleString('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}` : 'Данные синхронизируются автоматически')}</p>
+          <Button variant="secondary" className="w-full" disabled={busy} onClick={sync}>{busy ? 'Синхронизирую…' : 'Синхронизировать сейчас'}</Button>
+        </>
+      ) : <p className="text-sm text-muted-foreground">Синхронизация между устройствами — в PRO. Данные хранятся на этом устройстве.</p>}
+      <button type="button" className="h-10 text-sm text-muted-foreground underline-offset-2 hover:underline"
+        onClick={async () => { await signOut(); resetSyncState(); }}>Выйти</button>
     </div>
   );
 }
@@ -76,6 +118,10 @@ export function MoreScreen() {
       <section className="space-y-2">
         <h2 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Тариф</h2>
         <PlanCard />
+      </section>
+      <section className="space-y-2">
+        <h2 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Аккаунт</h2>
+        <AccountCard />
       </section>
       <section className="space-y-1 text-xs text-muted-foreground">
         <p>Нормы: {NORMS_VERSION.edition}</p>

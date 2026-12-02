@@ -31,10 +31,10 @@ export function PaywallSheet() {
       next?.();
     }
   };
-  const pay = () => {
-    track('paywall_cta', `pay_${period}`);
+  const pay = (method: 'sbp' | 'card' = 'sbp') => {
+    track('paywall_cta', `pay_${period}_${method}`);
     close();
-    navigate(`/pay?plan=${plan}&period=${period}`);
+    navigate(`/pay?plan=${plan}&period=${period}&method=${method}`);
   };
 
   return (
@@ -66,12 +66,12 @@ export function PaywallSheet() {
           <>
             <Button size="lg" className="mt-2 w-full" onClick={trial}>Попробовать {TRIAL_DAYS[plan]} {brigada ? 'дней' : 'дней'} бесплатно</Button>
             <p className="mt-1 text-center text-xs text-muted-foreground">Без карты. Через {TRIAL_DAYS[plan]} {brigada ? 'дней' : 'дней'} останется бесплатная версия, ничего не спишется.</p>
-            <button type="button" onClick={pay} className="mt-1 h-10 w-full text-sm font-medium underline-offset-2 hover:underline">Сразу оплатить через СБП</button>
+            <button type="button" onClick={() => pay()} className="mt-1 h-10 w-full text-sm font-medium underline-offset-2 hover:underline">Сразу оплатить через СБП</button>
           </>
         ) : (
           <>
-            <Button size="lg" className="mt-2 w-full" onClick={pay}>Оплатить через СБП</Button>
-            <button type="button" onClick={pay} className="mt-1 h-10 w-full text-sm text-muted-foreground underline-offset-2 hover:underline">Картой</button>
+            <Button size="lg" className="mt-2 w-full" onClick={() => pay()}>Оплатить через СБП</Button>
+            <button type="button" onClick={() => pay('card')} className="mt-1 h-10 w-full text-sm text-muted-foreground underline-offset-2 hover:underline">Картой</button>
           </>
         )}
         <button type="button" onClick={() => { track('paywall_cta', 'later'); close(); }} className="h-11 w-full text-sm text-muted-foreground">Не сейчас, оставить бесплатную версию</button>

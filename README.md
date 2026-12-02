@@ -7,7 +7,7 @@
 
 ```
 apps/web              клиент: React 18 + Vite 5 + Tailwind, PWA (injectManifest, src/sw.ts), Dexie
-apps/api              сервер фазы 2 (пока заглушка)
+apps/api              сервер: вход, оплата Т-Банк СБП / ЮKassa, синхронизация (docs/DEPLOY.md)
 packages/calc-core    расчётное ядро — перенесено из reference/calc 1:1, тесты в test/
 packages/norms-data   нормативные таблицы — перенесены из reference/norms 1:1
 packages/shared       общие типы (команды синхронизации)

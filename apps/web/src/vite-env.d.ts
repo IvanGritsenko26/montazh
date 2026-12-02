@@ -8,4 +8,5 @@ interface ImportMetaEnv {
   readonly VITE_SELLER_STATUS?: string;
   readonly VITE_SELLER_INN?: string;
   readonly VITE_SITE_URL?: string;
+  readonly VITE_API_URL?: string;
 }
