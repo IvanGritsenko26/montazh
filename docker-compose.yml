@@ -1,0 +1,53 @@
+# Всё на одном сервере: база, API, сайт с HTTPS. Запуск: cp .env.example .env, заполнить, docker compose up -d --build
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: montazh
+      POSTGRES_USER: montazh
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?задайте POSTGRES_PASSWORD в .env}
+    volumes: [db:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U montazh"]
+      interval: 5s
+      retries: 10
+
+  api:
+    build: { context: ., dockerfile: deploy/Dockerfile.api }
+    restart: unless-stopped
+    depends_on: { db: { condition: service_healthy } }
+    environment:
+      DATABASE_URL: postgresql://montazh:${POSTGRES_PASSWORD}@db:5432/montazh
+      JWT_SECRET: ${JWT_SECRET:?задайте JWT_SECRET в .env}
+      SITE_URL: https://${DOMAIN}
+      TBANK_TERMINAL_KEY: ${TBANK_TERMINAL_KEY:-}
+      TBANK_PASSWORD: ${TBANK_PASSWORD:-}
+      TBANK_TAXATION: ${TBANK_TAXATION:-}
+      TBANK_FFD_VERSION: ${TBANK_FFD_VERSION:-}
+      YOOKASSA_SHOP_ID: ${YOOKASSA_SHOP_ID:-}
+      YOOKASSA_SECRET_KEY: ${YOOKASSA_SECRET_KEY:-}
+      DEMO_PAYMENTS: ${DEMO_PAYMENTS:-0}
+
+  web:
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile.web
+      args:
+        VITE_YM_ID: ${VITE_YM_ID:-}
+        VITE_SITE_URL: https://${DOMAIN}
+        VITE_SUPPORT_TG: ${VITE_SUPPORT_TG:-}
+        VITE_SUPPORT_EMAIL: ${VITE_SUPPORT_EMAIL:-}
+        VITE_SELLER_NAME: ${VITE_SELLER_NAME:-}
+        VITE_SELLER_STATUS: ${VITE_SELLER_STATUS:-}
+        VITE_SELLER_INN: ${VITE_SELLER_INN:-}
+    restart: unless-stopped
+    depends_on: [api]
+    environment:
+      DOMAIN: ${DOMAIN:?задайте DOMAIN в .env}
+    ports: ["80:80", "443:443"]
+    volumes: [caddy:/data]
+
+volumes:
+  db:
+  caddy:

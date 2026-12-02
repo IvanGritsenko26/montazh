@@ -46,5 +46,6 @@ export default defineConfig({
     }),
   ],
   build: { target: 'es2020', sourcemap: false },
+  server: { proxy: { '/api': 'http://localhost:3000' } },
   ssr: { noExternal: [/^@montazh\//] },
 });

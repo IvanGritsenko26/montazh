@@ -13,6 +13,7 @@ import { LandingRoute } from '@/landing/LandingRoute';
 import { OnboardingScreen } from '@/screens/Onboarding';
 import { OfertaScreen, PrivacyScreen } from '@/screens/Legal';
 import { PayScreen } from '@/screens/Pay';
+import { LoginScreen } from '@/screens/Login';
 import { DemoScreen } from '@/screens/Demo';
 import { useSettings } from '@/stores/settings';
 
@@ -48,6 +49,7 @@ export const router = createBrowserRouter([
       { path: '/oferta', element: <OfertaScreen /> },
       { path: '/privacy', element: <PrivacyScreen /> },
       { path: '/pay', element: <PayScreen /> },
+      { path: '/login', element: <LoginScreen /> },
       { path: '/calc', element: <CalcHubScreen /> },
       { path: '/calc/:id', element: <S><CalcScreen /></S> },
       { path: '/board', element: <S><BoardScreen /></S> },

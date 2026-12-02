@@ -3,13 +3,11 @@
  * Service worker «Монтаж» (offline_and_sw):
  * - прекэш всех хэшированных ассетов + index.html + offline.html (версия = хэш сборки);
  * - навигация: NetworkFirst с таймаутом 3 с и cache: 'no-store' → index.html из прекэша → offline.html;
- * - мутации API не перехватываются (офлайн-логика — outbox в приложении, фаза 2);
+ * - запросы к API не перехватываются и не кэшируются;
  * - обновление только по согласию пользователя: SKIP_WAITING из тоста.
  */
 import { cleanupOutdatedCaches, matchPrecache, precacheAndRoute } from 'workbox-precaching';
 import { registerRoute } from 'workbox-routing';
-import { NetworkFirst } from 'workbox-strategies';
-import { ExpirationPlugin } from 'workbox-expiration';
 
 declare const self: ServiceWorkerGlobalScope;
 
@@ -34,15 +32,7 @@ registerRoute(
   },
 );
 
-// Фаза 2: GET к API — NetworkFirst, кэш 7 дней.
-registerRoute(
-  ({ url, request }) => url.pathname.startsWith('/api/') && request.method === 'GET',
-  new NetworkFirst({
-    cacheName: 'api-runtime',
-    networkTimeoutSeconds: 5,
-    plugins: [new ExpirationPlugin({ maxAgeSeconds: 7 * 24 * 3600, maxEntries: 200 })],
-  }),
-);
+// API не кэшируется: ответы личные (тариф, статус оплаты, синхронизация) и должны быть свежими.
 
 self.addEventListener('message', (event) => {
   if (event.data && event.data.type === 'SKIP_WAITING') self.skipWaiting();
