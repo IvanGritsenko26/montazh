@@ -1,0 +1,66 @@
+import { useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { Download, FolderOpen, Upload } from 'lucide-react';
+import { NORMS_VERSION } from '@montazh/norms-data/version';
+import { TopBar } from '@/components/layout/AppShell';
+import { Button } from '@/components/ui/button';
+import { SegGroup } from '@/components/calc-kit/kit';
+import { exportBackup, importBackup } from '@/db/schema';
+import { useSettings, type Theme } from '@/stores/settings';
+
+export function MoreScreen() {
+  const { theme, setTheme } = useSettings();
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [msg, setMsg] = useState<string | null>(null);
+
+  const download = async () => {
+    const data = await exportBackup();
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `montazh-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  };
+  const restore = async (file: File) => {
+    try {
+      const n = await importBackup(JSON.parse(await file.text()));
+      setMsg(`Восстановлено проектов: ${n}`);
+    } catch (e) {
+      setMsg(e instanceof Error ? e.message : 'Не удалось прочитать файл');
+    }
+  };
+
+  return (
+    <div className="space-y-8">
+      <TopBar title="Ещё" />
+      <section className="space-y-2">
+        <h2 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Проекты</h2>
+        <Link to="/projects" className="flex h-12 items-center gap-3 rounded-lg border border-border bg-card px-4"><FolderOpen className="h-5 w-5" />Мои проекты</Link>
+      </section>
+      <section className="space-y-2">
+        <h2 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Тема</h2>
+        <SegGroup<Theme> options={[{ value: 'system', label: 'Как в системе' }, { value: 'light', label: 'Светлая' }, { value: 'dark', label: 'Тёмная' }]} value={theme} onChange={setTheme} />
+        <p className="text-sm text-muted-foreground">Светлая лучше читается на солнце.</p>
+      </section>
+      <section className="space-y-2">
+        <h2 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Резервная копия</h2>
+        <div className="flex flex-wrap gap-2">
+          <Button variant="secondary" onClick={download}><Download className="h-4 w-4" />Скачать JSON</Button>
+          <Button variant="secondary" onClick={() => fileRef.current?.click()}><Upload className="h-4 w-4" />Восстановить</Button>
+          <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) restore(f); e.target.value = ''; }} />
+        </div>
+        {msg ? <p className="text-sm" role="status">{msg}</p> : null}
+      </section>
+      <section className="space-y-2">
+        <h2 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Тарифы</h2>
+        <p className="text-sm text-muted-foreground">Вход, синхронизация и оплата появятся во второй фазе. Все калькуляторы бесплатны навсегда.</p>
+      </section>
+      <section className="space-y-1 text-xs text-muted-foreground">
+        <p>Нормы: {NORMS_VERSION.edition}</p>
+        <p>Сверка: {NORMS_VERSION.checkedAt.split('-').reverse().join('.')}</p>
+        <p>Версия приложения: {__APP_VERSION__}</p>
+      </section>
+    </div>
+  );
+}

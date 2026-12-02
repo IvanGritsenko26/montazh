@@ -1,0 +1,9 @@
+{
+  "name": "@montazh/api",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": { "typecheck": "tsc -p .", "lint": "tsc -p .", "test": "echo 'api: фаза 2'", "build": "tsc -p ." },
+  "dependencies": { "@montazh/shared": "workspace:*" },
+  "devDependencies": { "typescript": "^5.6.3" }
+}

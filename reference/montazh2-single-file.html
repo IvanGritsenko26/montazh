@@ -1,0 +1,1738 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>МОНТАЖ 2 — нормы и расчёты для электромонтажника</title>
+<meta name="description" content="МОНТАЖ 2 — справочник и калькуляторы для электромонтажника: сечение кабеля, автомат, УЗО, падение напряжения, селективность, петля фаза-нуль, щиты. Ссылка на пункт ПУЭ в каждом расчёте. Офлайн, без регистрации.">
+<meta name="theme-color" content="#0b0d0e">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:site_name" content="МОНТАЖ 2">
+<meta property="og:title" content="МОНТАЖ 2 — нормы и расчёты для электромонтажника">
+<meta property="og:description" content="Интернет выдаёт форумы и мифы. МОНТАЖ 2 выдаёт нормы: сечение, автомат, УЗО, ΔU, селективность, петля фаза-нуль — с пунктом ПУЭ в каждом расчёте. Офлайн, без регистрации.">
+<meta property="og:image" content="og-cover.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"МОНТАЖ 2","applicationCategory":"UtilitiesApplication","operatingSystem":"Android, iOS, Web","inLanguage":"ru","description":"Справочник и калькуляторы для электромонтажника: сечение кабеля, автомат, УЗО, падение напряжения, селективность, петля фаза-нуль. Пункт ПУЭ в каждом расчёте. Офлайн.","offers":{"@type":"Offer","price":"0","priceCurrency":"RUB"}}
+</script>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+:root{
+  --bg:#0b0d0e; --bg2:#121517; --panel:#171a1d; --panel2:#1e2226;
+  --line:#2a2f34; --amber:#ffb300; --amber2:#ffcf7d; --amber-dim:#8a6a1e;
+  --text:#f0f1f2; --muted:#9aa3ab; --ok:#3fb950; --warn:#d29922; --danger:#f85149;
+  --radius:14px; --max:1080px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font:16px/1.55 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Inter,'Helvetica Neue',Arial,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--amber2);text-decoration:none}
+a:hover{text-decoration:underline}
+img{max-width:100%}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 16px}
+/* ---------- Сигнальная лента (hazard 45°) ---------- */
+.hazard{height:14px;background:repeating-linear-gradient(45deg,var(--amber) 0 18px,#101112 18px 36px);border-top:1px solid #000;border-bottom:1px solid #000;opacity:.92}
+.hazard.thin{height:8px}
+/* ---------- Шапка ---------- */
+header.top{position:sticky;top:0;z-index:50;background:rgba(11,13,14,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.topbar{display:flex;align-items:center;gap:14px;height:56px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.06em;font-size:18px;color:var(--text);text-decoration:none}
+.logo:hover{text-decoration:none}
+.logo .bolt{width:26px;height:26px;flex:0 0 26px;background:linear-gradient(180deg,var(--amber),#ff8f00);border-radius:6px;display:flex;align-items:center;justify-content:center;color:#111;font-size:15px;font-weight:900}
+.logo small{display:block;font-size:10px;color:var(--muted);letter-spacing:.14em;font-weight:600}
+nav.main{margin-left:auto;display:flex;gap:2px;overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:70vw}
+nav.main a{color:var(--muted);font-size:14px;font-weight:600;padding:8px 10px;border-radius:8px;white-space:nowrap}
+nav.main a:hover{color:var(--text);background:var(--panel);text-decoration:none}
+nav.main a.active{color:#111;background:var(--amber)}
+/* ---------- Общие блоки ---------- */
+section{padding:36px 0}
+h1{font-size:clamp(26px,5vw,42px);line-height:1.12;font-weight:800;letter-spacing:.01em}
+h2{font-size:clamp(20px,3.4vw,28px);font-weight:800;margin-bottom:8px}
+h3{font-size:18px;font-weight:700;margin:14px 0 6px}
+.sub{color:var(--muted);font-size:15px}
+.kicker{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--amber);margin-bottom:14px}
+.kicker::before{content:'';width:22px;height:3px;background:var(--amber);border-radius:2px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:linear-gradient(180deg,var(--amber),#ff9d00);color:#141414;font-weight:800;font-size:16px;padding:14px 26px;border-radius:12px;border:none;cursor:pointer;letter-spacing:.01em}
+.btn:hover{filter:brightness(1.06);text-decoration:none}
+.btn.ghost{background:transparent;color:var(--amber2);border:1px solid var(--amber-dim);font-weight:600}
+.micro{font-size:13px;color:var(--muted);margin-top:10px}
+.chip{display:inline-block;background:var(--panel2);border:1px solid var(--line);color:var(--amber2);font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;margin:2px 4px 2px 0}
+.chip.norm{cursor:pointer}
+.chip.doc{color:var(--muted)}
+/* ---------- Hero ---------- */
+.hero{padding:44px 0 28px}
+.hero .offer{font-size:clamp(24px,4.6vw,38px);font-weight:800;line-height:1.16}
+.hero .offer .norms{color:var(--amber)}
+.hero p.essence{margin-top:16px;font-size:17px;color:var(--text)}
+.hero p.essence b{color:var(--amber2)}
+.badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.badge{font-size:12px;font-weight:700;letter-spacing:.04em;color:var(--amber2);border:1px solid var(--amber-dim);border-radius:999px;padding:5px 12px;background:rgba(255,179,0,.06)}
+/* ---------- Мини-калькулятор на главной ---------- */
+.mini{margin-top:26px}
+.mini .row{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+label.f{display:block;font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.05em;text-transform:uppercase;margin-bottom:6px}
+input[type=number],input[type=text],select{background:#0e1113;border:1px solid var(--line);color:var(--text);border-radius:10px;padding:11px 12px;font-size:16px;width:100%;outline:none}
+input:focus,select:focus{border-color:var(--amber)}
+.mini .out{margin-top:14px;display:flex;gap:12px;flex-wrap:wrap}
+.stat{flex:1 1 150px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.stat .v{font-size:22px;font-weight:800;color:var(--amber)}
+.stat .k{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:700}
+/* ---------- Результат расчёта ---------- */
+.verdict{border-radius:12px;padding:14px 16px;margin-top:14px;border:1px solid}
+.verdict.ok{background:rgba(63,185,80,.08);border-color:rgba(63,185,80,.45)}
+.verdict.warning{background:rgba(210,153,34,.08);border-color:rgba(210,153,34,.5)}
+.verdict.danger{background:rgba(248,81,73,.08);border-color:rgba(248,81,73,.5)}
+.verdict .vtitle{font-weight:800;font-size:17px}
+.verdict.ok .vtitle{color:var(--ok)}
+.verdict.warning .vtitle{color:var(--warn)}
+.verdict.danger .vtitle{color:var(--danger)}
+.verdict ul{margin:8px 0 0 18px;color:var(--text)}
+.steps{margin-top:12px}
+.step{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:8px}
+.step .st-title{font-weight:700;font-size:14px}
+.step .st-formula{font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:13px;color:var(--amber2);margin-top:4px;white-space:pre-wrap}
+.step .st-sub{font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:13px;color:var(--text);margin-top:2px;white-space:pre-wrap}
+/* ---------- Хаб калькуляторов ---------- */
+.calc-tile{display:block;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+.calc-tile:hover{border-color:var(--amber-dim);text-decoration:none}
+.calc-tile .ic{font-size:22px}
+.calc-tile .t{font-weight:800;margin-top:6px}
+.calc-tile .d{color:var(--muted);font-size:13px;margin-top:4px}
+.form .frow{display:flex;flex-wrap:wrap;gap:12px}
+.form .frow>*{flex:1 1 150px}
+.radio-line{display:flex;gap:8px;flex-wrap:wrap}
+.radio-line label{cursor:pointer}
+.radio-line input{position:absolute;opacity:0;width:0}
+.radio-line .opt{display:inline-block;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:9px 14px;font-size:14px;font-weight:600;color:var(--muted)}
+.radio-line input:checked+.opt{background:var(--amber);color:#141414;border-color:var(--amber)}
+/* ---------- Справочник ---------- */
+.searchbox{position:relative;margin-bottom:14px}
+.searchbox input{padding-left:40px}
+.searchbox .ico{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted)}
+.doc-filter{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.norm-card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-top:14px}
+.norm-card .pt{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;margin-bottom:8px}
+.norm-card .point{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;font-weight:700;color:#111;background:var(--amber);border-radius:6px;padding:2px 8px}
+.norm-card .doc{font-size:12px;color:var(--muted)}
+.norm-card h3{margin:0 0 8px;font-size:17px}
+.norm-card p{color:var(--text);font-size:14.5px;margin-top:6px}
+.norm-card ul.facts{margin:8px 0 0 18px;font-size:14.5px}
+.norm-card .note{font-size:13px;color:var(--muted);margin-top:8px;font-style:italic}
+.tbl{width:100%;border-collapse:collapse;margin-top:10px;font-size:13px}
+.tbl caption{caption-side:top;text-align:left;font-size:12px;color:var(--muted);padding-bottom:6px;font-weight:600}
+.tbl th,.tbl td{border:1px solid var(--line);padding:6px 8px;text-align:center}
+.tbl th{background:var(--panel2);color:var(--amber2);font-weight:700}
+.tbl td:first-child,.tbl th:first-child{text-align:left}
+.tbl td.n{color:var(--muted)}
+.usedin{margin-top:10px}
+.usedin .chip{cursor:pointer}
+/* ---------- Таблицы-подсказки ---------- */
+.hintbox{background:rgba(255,179,0,.05);border:1px solid var(--amber-dim);border-radius:12px;padding:14px 16px;margin-top:14px}
+.hintbox b{color:var(--amber2)}
+/* ---------- Футер ---------- */
+footer{padding:26px 0 40px;color:var(--muted);font-size:13px}
+footer .up{margin-bottom:14px}
+.breadcrumb{font-size:13px;color:var(--muted);margin:14px 0 4px}
+.breadcrumb a{color:var(--muted)}
+.view{display:none}
+.view.on{display:block}
+@media (max-width:640px){
+  .topbar{height:52px}
+  .logo{font-size:16px;gap:8px}
+  .logo .bolt{width:22px;height:22px;flex:0 0 22px;font-size:13px}
+  .logo small{display:none}
+  nav.main{max-width:100%}
+  nav.main a{padding:8px 8px;font-size:13px}
+  section{padding:26px 0}
+}
+.print-only{display:none}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap topbar">
+    <a class="logo" href="#/" data-nav>
+      <span class="bolt">⚡</span>
+      <span>МОНТАЖ&nbsp;2<small>НОРМЫ · РАСЧЁТЫ</small></span>
+    </a>
+    <nav class="main" id="nav">
+      <a href="#/" data-nav>Главная</a>
+      <a href="#/calc" data-nav>Калькуляторы</a>
+      <a href="#/norms" data-nav>Справочник</a>
+      <a href="#/shchity" data-nav>Щиты</a>
+      <a href="#/elektro" data-nav>Электрика</a>
+      <a href="#/safety" data-nav>Безопасность</a>
+    </nav>
+  </div>
+</header>
+<div class="hazard"></div>
+<main id="app">
+
+<!-- ================= ГЛАВНАЯ ================= -->
+<div class="view" id="view-home">
+  <section class="hero wrap">
+    <div class="kicker">Справочник + калькулятор · работает офлайн · без регистрации</div>
+    <h1 class="offer">Интернет выдаёт форумы и мифы. <span class="norms">МОНТАЖ 2 выдаёт нормы</span> — с пунктом ПУЭ в каждом расчёте.</h1>
+    <p class="essence">Суть одной фразой: <b>МОНТАЖ 2 — это ПУЭ и ГОСТ, которые подсказывают и считают прямо на объекте</b>, в телефоне монтажника.</p>
+    <div class="badges">
+      <span class="badge">Офлайн</span>
+      <span class="badge">Без регистрации</span>
+      <span class="badge">ПУЭ, 7 изд.</span>
+      <span class="badge">ГОСТ Р 50571</span>
+      <span class="badge">База проверена 31.10.2026</span>
+    </div>
+    <p style="margin-top:22px">
+      <a class="btn" href="#/calc" data-nav>Открыть калькуляторы</a>
+      <a class="btn ghost" href="#/norms" data-nav style="margin-left:10px">Справочник норм</a>
+    </p>
+    <p class="micro">Без регистрации · без привязки карты · устанавливается на телефон как приложение и работает без сети.</p>
+
+    <div class="card mini" id="mini-calc">
+      <h2 style="font-size:19px">Проверьте прямо здесь: сечение → автомат</h2>
+      <p class="sub" style="margin-top:4px">Реальное расчётное ядро: нагрузка → поправки (табл. 1.3.3, 1.3.12 ПУЭ) → сечение (табл. 1.3.4–1.3.7) → автомат по правилу I<sub>B</sub> ≤ I<sub>n</sub> ≤ I<sub>Z</sub> (ГОСТ Р 50571.4.43, п. 433.1).</p>
+      <div class="row" style="margin-top:14px">
+        <div style="flex:1 1 140px">
+          <label class="f">Мощность, кВт</label>
+          <input type="number" id="mini-kw" value="5" step="0.1" min="0">
+        </div>
+        <div style="flex:0 0 130px">
+          <label class="f">Сеть</label>
+          <select id="mini-phases"><option value="1">1ф · 220 В</option><option value="3">3ф · 380 В</option></select>
+        </div>
+        <div style="flex:0 0 150px">
+          <label class="f">Жила</label>
+          <select id="mini-material"><option value="cu">Медь</option><option value="al">Алюминий</option></select>
+        </div>
+        <div style="flex:0 0 170px">
+          <label class="f">Прокладка</label>
+          <select id="mini-install"></select>
+        </div>
+      </div>
+      <div class="out" id="mini-out"></div>
+      <p class="micro">Полный расчёт — с поправками на температуру и пучки — в калькуляторе <a href="#/calc/cable" data-nav>«Сечение кабеля»</a>.</p>
+    </div>
+  </section>
+  <div class="hazard"></div>
+
+  <section class="wrap">
+    <div class="kicker">Боли, которые он закрывает</div>
+    <h2>Что МОНТАЖ 2 проверяет за 30 секунд</h2>
+    <p class="sub">Семь расчётов с пошаговым решением и ссылкой на пункт норматива. Никаких «так на форуме писали».</p>
+    <div class="grid g3" style="margin-top:18px">
+      <div class="card"><div class="ic" style="font-size:22px">🔌</div><h3>«Какое сечение брать?»</h3><p class="sub">Ток нагрузки → поправки на температуру и пучки → сечение по табл. 1.3.4–1.3.7 ПУЭ → автомат. <a href="#/calc/cable" data-nav>Калькулятор →</a></p></div>
+      <div class="card"><div class="ic" style="font-size:22px">🎚️</div><h3>«Выбивает автомат»</h3><p class="sub">Кривая B/C/D, зона мгновенного расцепления, пусковые токи двигателей и сварки. <a href="#/calc/breaker" data-nav>Калькулятор →</a></p></div>
+      <div class="card"><div class="ic" style="font-size:22px">🛡️</div><h3>«Какое УЗО и на сколько мА»</h3><p class="sub">Уставка по месту установки (7.1.79, 7.1.84) + проверка утечки, чтобы не щёлкало ложью. <a href="#/calc/rcd" data-nav>Калькулятор →</a></p></div>
+      <div class="card"><div class="ic" style="font-size:22px">💡</div><h3>«Дальние лампы тусклые»</h3><p class="sub">Падение напряжения: 3 % свет / 5 % прочие (табл. G.52.1) и подсказка сечения выше. <a href="#/calc/voltage-drop" data-nav>Калькулятор →</a></p></div>
+      <div class="card"><div class="ic" style="font-size:22px">🏠</div><h3>«Вводной гасит весь щит»</h3><p class="sub">Селективность пары «вводной → групповой»: ступени номиналов, зоны расцепления, УЗО по 7.1.73. <a href="#/calc/selectivity" data-nav>Калькулятор →</a></p></div>
+      <div class="card"><div class="ic" style="font-size:22px">📏</div><h3>«Кабель „занижен“?»</h3><p class="sub">Штангенциркуль → фактическое сечение, пороги 10/20 % и контроль по сопротивлению жилы. <a href="#/calc/diameter" data-nav>Калькулятор →</a></p></div>
+    </div>
+  </section>
+  <div class="hazard thin"></div>
+
+  <section class="wrap">
+    <div class="kicker">Нормативная база</div>
+    <h2>Каждое число — из документа</h2>
+    <p class="sub">В справочнике — 25 карточек пунктов с таблицами. Поиск понимает «узо», «просадка», «7.1.79», «сечение». Табличные данные проверены по первоисточникам 31.10.2026.</p>
+    <div style="margin-top:12px">
+      <span class="chip doc">ПУЭ, 7 изд.</span><span class="chip doc">СП 256.1325800.2016</span><span class="chip doc">ГОСТ Р 50571.5.52-2011</span><span class="chip doc">ГОСТ Р 50571.4.43-2012</span><span class="chip doc">СП 52.13330.2016</span><span class="chip doc">ГОСТ 32144-2013</span><span class="chip doc">ГОСТ IEC 60898-1-2020</span><span class="chip doc">ГОСТ 22483-2012</span>
+    </div>
+    <p style="margin-top:14px"><a class="btn ghost" href="#/norms" data-nav>Открыть справочник</a></p>
+  </section>
+  <div class="hazard thin"></div>
+
+  <section class="wrap">
+    <div class="kicker">Установка</div>
+    <h2>Открывается в браузере, ставится как приложение</h2>
+    <div class="grid g3" style="margin-top:14px">
+      <div class="card"><h3>Android · Chrome</h3><p class="sub">Меню (⋮) → «Установить приложение». Значок появится на рабочем столе.</p></div>
+      <div class="card"><h3>iPhone · Safari</h3><p class="sub">«Поделиться» → «На экран “Домой”». Работает как приложение, без App Store.</p></div>
+      <div class="card"><h3>Компьютер</h3><p class="sub">Просто откройте страницу — расчёты работают в любом браузере, установка необязательна.</p></div>
+    </div>
+    <div class="hintbox" style="margin-top:18px"><b>МОНТАЖ 2 не бухгалтерия.</b> Здесь нет актов КС-2/КС-3, учёта материалов и смет — только нормы, подсказки и расчёты для монтажника. Всё остальное — в ваших обычных инструментах.</div>
+  </section>
+</div>
+
+<!-- ================= КАЛЬКУЛЯТОРЫ ================= -->
+<div class="view" id="view-calc">
+  <section class="wrap">
+    <div id="calc-content"></div>
+  </section>
+</div>
+
+<!-- ================= СПРАВОЧНИК ================= -->
+<div class="view" id="view-norms">
+  <section class="wrap">
+    <div class="breadcrumb"><a href="#/" data-nav>Главная</a> → Справочник</div>
+    <div class="kicker">ПУЭ · СП · ГОСТ</div>
+    <h2>Справочник норм</h2>
+    <p class="sub">25 карточек пунктов с таблицами. Нажмите чип документа — отфильтруются карточки одного документа.</p>
+    <div class="searchbox">
+      <span class="ico">🔎</span>
+      <input type="text" id="norm-search" placeholder="Поиск: «узо», «просадка», «1.3.4», «пучок»…" autocomplete="off">
+    </div>
+    <div class="doc-filter" id="norm-docs"></div>
+    <div id="norm-list"></div>
+  </section>
+</div>
+
+<!-- ================= ЩИТЫ ================= -->
+<div class="view" id="view-shchity">
+  <section class="wrap">
+    <div class="breadcrumb"><a href="#/" data-nav>Главная</a> → Щиты</div>
+    <div class="kicker">ВРУ · ГРЩ · ЩЭ · ЩАВР · ЩУО · ТП</div>
+    <h2>Щитовое оборудование: что чем называется</h2>
+    <p class="sub">По ГОСТ Р 51321.1-2000, ГОСТ Р 51732-2001 и ПУЭ, изд. 7. Чтобы на объекте и в смете говорить одним языком.</p>
+
+    <div class="grid g2" style="margin-top:18px">
+      <div class="card"><h3>НКУ — общее слово для всего</h3><p class="sub">Низковольтное комплектное устройство: коммутационные аппараты + управление, защита, измерение, сигнализация, смонтированные изготовителем на единой основе (ГОСТ Р 51321.1-2000, п. 2.1.1). Конструктив: несущая конструкция, монтажная панель, оболочка (защита ≥ IP2X), дверь, перегородки между секциями (п. 2.4).</p></div>
+      <div class="card"><h3>ВРУ — ввод и учёт</h3><p class="sub">Вводно-распределительное устройство (ГОСТ Р 51732-2001, п. 3.1.1): приём, распределение и учёт 380/220 В + защита отходящих линий жилых и общественных зданий. Состав блоков: ввод (рубильник/ВН, автомат, трансформаторы тока, счётчик, ИКК), АВР, распределительные блоки. Исполнения: многопанельное (дома выше 5 этажей), однопанельное (до 5), шкафное (дом, коттедж).</p></div>
+      <div class="card"><h3>ГРЩ — главный щит здания</h3><p class="sub">Через ГРЩ снабжается всё здание или его обособленная часть (ПУЭ п. 7.1.4). Роль ГРЩ может выполнять ВРУ или щит НН подстанции: ГРЩ — это роль, а ВРУ — тип изделия по ГОСТ 51732. Собирают из панелей с вводами, секционным аппаратом, шинами, блоками учёта и АВР.</p></div>
+      <div class="card"><h3>РП и групповые щитки</h3><p class="sub">РП — щит с аппаратами защиты и коммутации отдельных электроприёмников или их групп (ПУЭ п. 7.1.5). Групповой щиток — защита групп светильников, розеток, стационарных приёмников (п. 7.1.6). Электрощитовое помещение — только для квалифицированного персонала (п. 7.1.9).</p></div>
+      <div class="card"><h3>ЩЭ — этажный щит</h3><p class="sub">Нижняя ступень распределения в жилом доме: поквартирное распределение и учёт, защита групповых линий квартир. Отсеки: вводно-учётный, распределительный, слаботочный (3/2/1); нишевое или накладное исполнение; на 2/4/6/8/12 квартир; IP31, УХЛ3/УХЛ4. Квартирный щиток (ЩК) — групповая защита внутри квартиры. Счётчики в ЩЭ не ставятся, когда учёт ведёт сетевая организация.</p></div>
+      <div class="card"><h3>ЩАВР — автоматический ввод резерва</h3><p class="sub">Два (или три) ввода с контролем напряжения, секционным аппаратом и контроллером/реле АВР. Для приёмников I категории надёжности. Бывают готовые шкафы (ШАВР) или сборка из блока АВР + контроллера.</p></div>
+      <div class="card"><h3>ЩУО / ЩАО — щиты освещения</h3><p class="sub">Управление внутренним и наружным освещением: вводной аппарат, модульные контакторы на группы, фотореле (ФР-7Е и др.), астрономические реле (включение по расчёту заката/рассвета), таймеры, кнопки ручного управления. ЩАО питает аварийное освещение с блоками аварийного питания (БАП). В помещении IP31, на улице IP54/IP65.</p></div>
+      <div class="card"><h3>ЩА / ШУ — щиты автоматики</h3><p class="sub">ЩА управляет инженерными системами здания: вентиляцией, отоплением, насосами, пожарозащитой; ШУ — технологическим оборудованием. Состав: контроллер, реле, пускатели/контакторы, питание 24 В, клеммники, канал диспетчеризации (GSM/Ethernet). Собирается под конкретный проект автоматизации.</p></div>
+      <div class="card"><h3>ТП / КТП / БКТП — трансформаторные</h3><p class="sub">Принимают 6–10 кВ, отдают 0,4 кВ. Состав: РУВН (камеры КСО, выключатели нагрузки, предохранители ПКТ), отсеки трансформаторов (ТМ/ТМГ масляные, ТСЛ сухие), РУНН (щит 0,4 кВ с автоматами отходящих линий). КТП — металлический кузов, 2КТП — два трансформатора, БКТП — блочная в бетоне для улицы.</p></div>
+    </div>
+
+    <h3 style="margin-top:26px">Категории надёжности электроснабжения (ПУЭ п. 1.2.18–1.2.21)</h3>
+    <p class="sub">Определяют состав щитов: без АВР или с ним, какой кабель на вводе.</p>
+    <div style="overflow-x:auto">
+    <table class="tbl" style="margin-top:10px">
+      <tr><th>Категория</th><th>Что это</th><th>Требования</th></tr>
+      <tr><td>I (+ особая группа)</td><td class="n">опасность для жизни, ущерб государству, пожарные приёмники</td><td>2 независимых взаимно резервирующих источника + АВР; для особой группы — третий источник (ДГУ, ИБП, АКБ)</td></tr>
+      <tr><td>II</td><td class="n">массовый недоотпуск продукции, простои</td><td>2 источника; допустим перерыв на время ручного включения резерва</td></tr>
+      <tr><td>III</td><td class="n">все остальные</td><td>1 источник; перерыв ≤ 24 ч</td></tr>
+    </table>
+    </div>
+    <p class="sub" style="margin-top:10px">Город и жилой дом — как правило II категория (с АВР на ВРУ); лифты и пожарные системы — I категория → появляются ЩАВР и огнестойкий кабель FRLS.</p>
+  </section>
+</div>
+
+<!-- ================= ЭЛЕКТРИКА ================= -->
+<div class="view" id="view-elektro">
+  <section class="wrap">
+    <div class="breadcrumb"><a href="#/" data-nav>Главная</a> → Электрика</div>
+    <div class="kicker">Кабель · Лотки · Трубы · Токи</div>
+    <h2>Электрика: марки, прокладка, токи</h2>
+    <p class="sub">По ГОСТ 31565-2012 (пожарная безопасность кабельных изделий), ФЗ-123 и ПУЭ гл. 2.1/2.3.</p>
+
+    <h3 style="margin-top:22px">Как читать марку кабеля</h3>
+    <p class="sub">[Материал жилы: без буквы — медь, А — алюминий] [изоляция: В — ПВХ, Пв — сшитый полиэтилен] [оболочка: В — ПВХ, П — полиэтилен] + добавки: <b>нг(А)</b> — не распространяет горение при групповой прокладке категории А (самые жёсткие требования), <b>LS</b> — низкое дымо- и газовыделение, <b>FR</b> — огнестойкий (термобарьер из слюдосодержащей ленты — работает в пламени заданное время), <b>HF</b> — без галогенов.</p>
+    <div style="overflow-x:auto">
+    <table class="tbl" style="margin-top:10px">
+      <tr><th>Марка</th><th>Что это</th><th>Где применяется</th></tr>
+      <tr><td>ВВГ</td><td class="n">медный силовой, ПВХ, 0,66/1 кВ</td><td>сухие/влажные помещения, тоннели, эстакады; НЕ в местах массового пребывания людей (там нужны нг)</td></tr>
+      <tr><td>ВВГнг(А)-LS</td><td class="n">+ не распространяет горение, низкое дымовыделение</td><td>базовый кабель зданий с массовым пребыванием людей (школы, больницы, ЖК), системы общего назначения</td></tr>
+      <tr><td>ВВГнг(А)-FRLS</td><td class="n">огнестойкий: термобарьерная лента на жилах</td><td>системы, которые ДОЛЖНЫ РАБОТАТЬ при пожаре: СОУЭ, дымоудаление, пожарные насосы, лифты, аварийное освещение, питание I категории</td></tr>
+      <tr><td>КВВГнг(А)-FRLS</td><td class="n">контрольный огнестойкий</td><td>цепи управления/сигнализации противопожарных систем</td></tr>
+      <tr><td>ПвВГнг(А)-LS</td><td class="n">изоляция из сшитого ПЭ</td><td>термостойкость выше — нагруженные линии</td></tr>
+      <tr><td>СИП-2 / СИП-4</td><td class="n">самонесущий изолированный, алюминий</td><td>ВЛИ 0,4 кВ: вводы в здания, уличные сети</td></tr>
+      <tr><td>ПуГВ (ПВ3)</td><td class="n">установочный гибкий провод, ПВХ</td><td>перемычки щитов, заземление, монтаж</td></tr>
+      <tr><td>КГ</td><td class="n">гибкий, резиновая изоляция</td><td>переносные и передвижные механизмы</td></tr>
+    </table>
+    </div>
+    <div class="hintbox"><b>Правило маркировки (ГОСТ 31565-2012):</b> типы нг(А)-LS / нг(А)-FRLS привязаны к объектам и системам. Ошибка в меньшую сторону не пройдёт экспертизу, в большую — переплата. Огнестойкость нужна только там, где цепь работает при пожаре.</div>
+
+    <h3 style="margin-top:26px">Лотки и трубы</h3>
+    <div class="grid g2">
+      <div class="card"><h3>Лотки</h3><p class="sub">Перфорированные — большинство кабелей внутри зданий; глухие — пыль и агрессивные среды; лестничные — силовые большие сечения, длинные пролёты; проволочные — слаботочка. Заполнение сечения лотка ~≤ 35–40 % (монтаж и тепловыделение); лотки соединяются и заземляются; слаботочка — отдельно или с перегородкой от силовых (наводки).</p></div>
+      <div class="card"><h3>Трубы защитные</h3><p class="sub">Гофра ПВХ лёгкая (320 Н) — открыто по стенам, за подвесными потолками; гофра тяжёлая (750–1250 Н) — заливка в бетон, под стяжкой; ПНД двустенная (SN16–SN57, ГОСТ Р 54475-2011) — в земле; металлорукав — горячие и взрывоопасные зоны. Труба должна обеспечивать протяжку: радиус изгиба и длина трассы — в пределах, иначе коробки и колодцы.</p></div>
+    </div>
+    <div class="hintbox" style="margin-top:14px"><b>Правила совместной прокладки:</b> радиус изгиба кабеля ≥ 10–15 наружных диаметров (ВВГ — 10 D); в земле — глубина 0,7 м, песчаная подушка, сигнальная лента; пересечения силовых и слаботочных — под прямым углом; проходы через стены — гильзы с огнестойкой заделкой.</div>
+
+    <h3 style="margin-top:26px">Токи: быстрый пересчёт кВт ↔ А</h3>
+    <p class="sub">Расчётная таблица по формуле I = P / (U · cosφ); для трёхфазной сети I = P / (√3 · U · cosφ). cosφ принят 1,0 (типовое для проверки «на глаз»); для двигателей берите cosφ из паспорта.</p>
+    <div style="overflow-x:auto"><table class="tbl" id="kw-table"></table></div>
+    <div class="hintbox"><b>Запомнить:</b> 1 кВт однофазной нагрузки 220 В при cosφ = 1 — это ≈ 4,55 А; 3 кВт — ≈ 13,6 А (автомат 16 А). Трёхфазная нагрузка 3 кВт при 380 В — ≈ 4,56 А на фазу.</div>
+  </section>
+</div>
+
+<!-- ================= БЕЗОПАСНОСТЬ ================= -->
+<div class="view" id="view-safety">
+  <section class="wrap">
+    <div class="breadcrumb"><a href="#/" data-nav>Главная</a> → Безопасность</div>
+    <div class="kicker">Группы допуска · Наряд-допуск</div>
+    <h2>Допуски и электробезопасность</h2>
+    <p class="sub">По «Правилам по охране труда при эксплуатации электроустановок» — приказ Минтруда России от 15.12.2020 № 903н. Проверяйте действующую редакцию.</p>
+
+    <h3 style="margin-top:20px">Группы по электробезопасности</h3>
+    <div style="overflow-x:auto">
+    <table class="tbl" style="margin-top:10px">
+      <tr><th>Группа</th><th>Кто и что может</th></tr>
+      <tr><td>II</td><td class="n">начальный уровень электротехнического персонала: работа в электроустановках до 1000 В под присмотром</td></tr>
+      <tr><td>III</td><td class="n">самостоятельный осмотр и обслуживание электроустановок до 1000 В; присваивается только с 18 лет, после стажа по группе II</td></tr>
+      <tr><td>IV</td><td class="n">ответственный за электрохозяйство до 1000 В (при определённых условиях), право обучения и инструктажа; для работ выше 1000 В — совместно с группой V</td></tr>
+      <tr><td>V</td><td class="n">работы в электроустановках выше 1000 В, организация и надзор</td></tr>
+    </table>
+    </div>
+    <div class="grid g2" style="margin-top:16px">
+      <div class="card"><h3>Удостоверение</h3><p class="sub">Результат проверки знаний фиксируется в удостоверении установленного образца; в нём указывается категория персонала (административно-технический, оперативный, оперативно-ремонтный, ремонтный, диспетчерский).</p></div>
+      <div class="card"><h3>Наряд-допуск</h3><p class="sub">Оформляется на работы в электроустановках, где требуются организационные и технические мероприятия: отключения, проверка отсутствия напряжения, вывешивание плакатов, ограждения. Например, проверку отсутствия напряжения на ВЛ выше 1000 В выполняют два работника (группы IV и III), на ВЛ до 1000 В — группа III.</p></div>
+      <div class="card"><h3>Очередная проверка знаний</h3><p class="sub">Проводится в установленные сроки; внеочередная — при нарушении требований охраны труда, перерыве в работе, по требованию инспектора или ответственного за электрохозяйство.</p></div>
+      <div class="card"><h3>Что это значит монтажнику</h3><p class="sub">До начала работ на существующих установках: наряд или распоряжение, целевой инструктаж, проверка отсутствия напряжения своими указателями, работа в СИЗ. Не уверены в схеме — не трогайте: «выключено» ≠ «обесточено».</p></div>
+    </div>
+    <div class="hintbox" style="margin-top:14px"><b>Полный текст правил:</b> приказ Минтруда России от 15.12.2020 № 903н (published: consultant.ru, документ «Правила по охране труда при эксплуатации электроустановок»). МОНТАЖ 2 — подсказка, а не замена обучению: группу подтверждает только учебный центр и комиссия работодателя.</div>
+  </section>
+</div>
+
+<footer>
+  <div class="wrap">
+    <div class="up"><a href="#/" data-nav>← На главную</a></div>
+    <p>МОНТАЖ 2 · справочник и калькуляторы для электромонтажника · нормативная база проверена 31.10.2026.</p>
+    <p style="margin-top:6px">Источники чисел: ПУЭ, 7 изд. (гл. 1.3, 1.7, 3.1, 7.1) · ГОСТ Р 50571.4.43-2012 · ГОСТ Р 50571.5.52-2011 · ГОСТ IEC 60898-1-2020 · ГОСТ 22483-2012 · ГОСТ 32144-2013 · СП 256.1325800.2016 · СП 52.13330.2016 · ГОСТ 31565-2012 · ГОСТ Р 51321.1-2000 · ГОСТ Р 51732-2001 · приказ Минтруда № 903н.</p>
+    <p style="margin-top:6px">Приложение — подсказка для монтажника. Окончательные решения принимает проект и ответственный за электрохозяйство.</p>
+  </div>
+</footer>
+</main>
+<noscript><div class="wrap" style="padding:20px">Для работы калькуляторов включите JavaScript.</div></noscript>
+
+<script>
+/* ===== НОРМАТИВНАЯ БАЗА КАК КОД (перенос из src/data/norms v8, проверено 31.10.2026) ===== */
+const BREAKER_RATINGS_A = [6, 10, 13, 16, 20, 25, 32, 40, 50, 63];
+const BREAKER_CURVES = [
+  { curve: 'B', minMultiple: 3, maxMultiple: 5, label: '3…5·In' },
+  { curve: 'C', minMultiple: 5, maxMultiple: 10, label: '5…10·In' },
+  { curve: 'D', minMultiple: 10, maxMultiple: 20, label: '10…20·In' },
+];
+const BREAKER_BREAKING_CAPACITY_KA = [4.5, 6, 10];
+const RCD_RATINGS_MA = [10, 30, 100, 300, 500];
+const RCD_TYPES = {
+  AC: 'Тип AC — только переменный ток утечки',
+  A: 'Тип A — переменный + пульсирующий (стиральные машины, ПК, диммеры)',
+};
+const PUE_7_1_79_MAX_SOCKET_RCD_MA = 30;
+const PUE_7_1_84_FIRE_RCD_MA = 300;
+const PUE_7_1_73_SELECTIVITY_FACTOR = 3;
+const PUE_7_1_83_LEAKAGE = { maxFraction: 1 / 3, perAmpereMa: 0.4, perMeterUa: 10 };
+const PUE_1_7_79_DISCONNECT_TIMES_S = { socket230V: 0.4, distribution: 5 };
+
+const PUE_1_3_4_COPPER_WIRE = [
+  { section: 0.5, open: 11, twoSingleInTube: null, threeSingleInTube: null, fourSingleInTube: null, oneTwoCoreInTube: null, oneThreeCoreInTube: null },
+  { section: 0.75, open: 15, twoSingleInTube: null, threeSingleInTube: null, fourSingleInTube: null, oneTwoCoreInTube: null, oneThreeCoreInTube: null },
+  { section: 1, open: 17, twoSingleInTube: 16, threeSingleInTube: 15, fourSingleInTube: 14, oneTwoCoreInTube: 15, oneThreeCoreInTube: 14 },
+  { section: 1.2, open: 20, twoSingleInTube: 18, threeSingleInTube: 16, fourSingleInTube: 15, oneTwoCoreInTube: 16, oneThreeCoreInTube: 14.5 },
+  { section: 1.5, open: 23, twoSingleInTube: 19, threeSingleInTube: 17, fourSingleInTube: 16, oneTwoCoreInTube: 18, oneThreeCoreInTube: 15 },
+  { section: 2, open: 26, twoSingleInTube: 24, threeSingleInTube: 22, fourSingleInTube: 20, oneTwoCoreInTube: 23, oneThreeCoreInTube: 19 },
+  { section: 2.5, open: 30, twoSingleInTube: 27, threeSingleInTube: 25, fourSingleInTube: 25, oneTwoCoreInTube: 25, oneThreeCoreInTube: 21 },
+  { section: 3, open: 34, twoSingleInTube: 32, threeSingleInTube: 28, fourSingleInTube: 26, oneTwoCoreInTube: 28, oneThreeCoreInTube: 24 },
+  { section: 4, open: 41, twoSingleInTube: 38, threeSingleInTube: 35, fourSingleInTube: 30, oneTwoCoreInTube: 32, oneThreeCoreInTube: 27 },
+  { section: 5, open: 46, twoSingleInTube: 42, threeSingleInTube: 39, fourSingleInTube: 34, oneTwoCoreInTube: 37, oneThreeCoreInTube: 31 },
+  { section: 6, open: 50, twoSingleInTube: 46, threeSingleInTube: 42, fourSingleInTube: 40, oneTwoCoreInTube: 40, oneThreeCoreInTube: 34 },
+  { section: 8, open: 62, twoSingleInTube: 54, threeSingleInTube: 51, fourSingleInTube: 46, oneTwoCoreInTube: 48, oneThreeCoreInTube: 43 },
+  { section: 10, open: 80, twoSingleInTube: 70, threeSingleInTube: 60, fourSingleInTube: 50, oneTwoCoreInTube: 55, oneThreeCoreInTube: 50 },
+  { section: 16, open: 100, twoSingleInTube: 85, threeSingleInTube: 80, fourSingleInTube: 75, oneTwoCoreInTube: 80, oneThreeCoreInTube: 70 },
+  { section: 25, open: 140, twoSingleInTube: 115, threeSingleInTube: 100, fourSingleInTube: 90, oneTwoCoreInTube: 100, oneThreeCoreInTube: 85 },
+  { section: 35, open: 170, twoSingleInTube: 135, threeSingleInTube: 125, fourSingleInTube: 115, oneTwoCoreInTube: 125, oneThreeCoreInTube: 100 },
+  { section: 50, open: 215, twoSingleInTube: 185, threeSingleInTube: 170, fourSingleInTube: 150, oneTwoCoreInTube: 160, oneThreeCoreInTube: 135 },
+  { section: 70, open: 270, twoSingleInTube: 225, threeSingleInTube: 210, fourSingleInTube: 185, oneTwoCoreInTube: 195, oneThreeCoreInTube: 175 },
+  { section: 95, open: 330, twoSingleInTube: 275, threeSingleInTube: 255, fourSingleInTube: 225, oneTwoCoreInTube: 245, oneThreeCoreInTube: 215 },
+  { section: 120, open: 385, twoSingleInTube: 315, threeSingleInTube: 290, fourSingleInTube: 260, oneTwoCoreInTube: 295, oneThreeCoreInTube: 250 },
+  { section: 150, open: 440, twoSingleInTube: 360, threeSingleInTube: 330, fourSingleInTube: null, oneTwoCoreInTube: null, oneThreeCoreInTube: null },
+  { section: 185, open: 510, twoSingleInTube: null, threeSingleInTube: null, fourSingleInTube: null, oneTwoCoreInTube: null, oneThreeCoreInTube: null },
+  { section: 240, open: 605, twoSingleInTube: null, threeSingleInTube: null, fourSingleInTube: null, oneTwoCoreInTube: null, oneThreeCoreInTube: null },
+  { section: 300, open: 695, twoSingleInTube: null, threeSingleInTube: null, fourSingleInTube: null, oneTwoCoreInTube: null, oneThreeCoreInTube: null },
+  { section: 400, open: 830, twoSingleInTube: null, threeSingleInTube: null, fourSingleInTube: null, oneTwoCoreInTube: null, oneThreeCoreInTube: null },
+];
+const PUE_1_3_5_ALUMINIUM_WIRE = [
+  { section: 2, open: 21, twoSingleInTube: 19, threeSingleInTube: 18, fourSingleInTube: 15, oneTwoCoreInTube: 17, oneThreeCoreInTube: 14 },
+  { section: 2.5, open: 24, twoSingleInTube: 20, threeSingleInTube: 19, fourSingleInTube: 19, oneTwoCoreInTube: 19, oneThreeCoreInTube: 16 },
+  { section: 3, open: 27, twoSingleInTube: 24, threeSingleInTube: 22, fourSingleInTube: 21, oneTwoCoreInTube: 22, oneThreeCoreInTube: 18 },
+  { section: 4, open: 32, twoSingleInTube: 28, threeSingleInTube: 28, fourSingleInTube: 23, oneTwoCoreInTube: 25, oneThreeCoreInTube: 21 },
+  { section: 5, open: 36, twoSingleInTube: 32, threeSingleInTube: 30, fourSingleInTube: 27, oneTwoCoreInTube: 28, oneThreeCoreInTube: 24 },
+  { section: 6, open: 39, twoSingleInTube: 36, threeSingleInTube: 32, fourSingleInTube: 30, oneTwoCoreInTube: 31, oneThreeCoreInTube: 26 },
+  { section: 8, open: 46, twoSingleInTube: 43, threeSingleInTube: 40, fourSingleInTube: 37, oneTwoCoreInTube: 38, oneThreeCoreInTube: 32 },
+  { section: 10, open: 60, twoSingleInTube: 50, threeSingleInTube: 47, fourSingleInTube: 39, oneTwoCoreInTube: 42, oneThreeCoreInTube: 38 },
+  { section: 16, open: 75, twoSingleInTube: 60, threeSingleInTube: 60, fourSingleInTube: 55, oneTwoCoreInTube: 60, oneThreeCoreInTube: 55 },
+  { section: 25, open: 105, twoSingleInTube: 85, threeSingleInTube: 80, fourSingleInTube: 70, oneTwoCoreInTube: 75, oneThreeCoreInTube: 65 },
+  { section: 35, open: 130, twoSingleInTube: 100, threeSingleInTube: 95, fourSingleInTube: 85, oneTwoCoreInTube: 95, oneThreeCoreInTube: 75 },
+  { section: 50, open: 165, twoSingleInTube: 140, threeSingleInTube: 130, fourSingleInTube: 120, oneTwoCoreInTube: 125, oneThreeCoreInTube: 105 },
+  { section: 70, open: 210, twoSingleInTube: 175, threeSingleInTube: 165, fourSingleInTube: 140, oneTwoCoreInTube: 150, oneThreeCoreInTube: 135 },
+  { section: 95, open: 255, twoSingleInTube: 215, threeSingleInTube: 200, fourSingleInTube: 175, oneTwoCoreInTube: 190, oneThreeCoreInTube: 165 },
+  { section: 120, open: 295, twoSingleInTube: 245, threeSingleInTube: 220, fourSingleInTube: 200, oneTwoCoreInTube: 230, oneThreeCoreInTube: 190 },
+  { section: 150, open: 340, twoSingleInTube: 275, threeSingleInTube: 255, fourSingleInTube: null, oneTwoCoreInTube: null, oneThreeCoreInTube: null },
+  { section: 185, open: 390, twoSingleInTube: null, threeSingleInTube: null, fourSingleInTube: null, oneTwoCoreInTube: null, oneThreeCoreInTube: null },
+  { section: 240, open: 465, twoSingleInTube: null, threeSingleInTube: null, fourSingleInTube: null, oneTwoCoreInTube: null, oneThreeCoreInTube: null },
+  { section: 300, open: 535, twoSingleInTube: null, threeSingleInTube: null, fourSingleInTube: null, oneTwoCoreInTube: null, oneThreeCoreInTube: null },
+  { section: 400, open: 645, twoSingleInTube: null, threeSingleInTube: null, fourSingleInTube: null, oneTwoCoreInTube: null, oneThreeCoreInTube: null },
+];
+const PUE_1_3_6_COPPER_CABLE = [
+  { section: 1.5, singleInAir: 23, twoCoreInAir: 19, twoCoreInGround: 33, threeCoreInAir: 19, threeCoreInGround: 27 },
+  { section: 2.5, singleInAir: 30, twoCoreInAir: 27, twoCoreInGround: 44, threeCoreInAir: 25, threeCoreInGround: 38 },
+  { section: 4, singleInAir: 41, twoCoreInAir: 38, twoCoreInGround: 55, threeCoreInAir: 35, threeCoreInGround: 49 },
+  { section: 6, singleInAir: 50, twoCoreInAir: 50, twoCoreInGround: 70, threeCoreInAir: 42, threeCoreInGround: 60 },
+  { section: 10, singleInAir: 80, twoCoreInAir: 70, twoCoreInGround: 105, threeCoreInAir: 55, threeCoreInGround: 90 },
+  { section: 16, singleInAir: 100, twoCoreInAir: 90, twoCoreInGround: 135, threeCoreInAir: 75, threeCoreInGround: 115 },
+  { section: 25, singleInAir: 140, twoCoreInAir: 115, twoCoreInGround: 175, threeCoreInAir: 95, threeCoreInGround: 150 },
+  { section: 35, singleInAir: 170, twoCoreInAir: 140, twoCoreInGround: 210, threeCoreInAir: 120, threeCoreInGround: 180 },
+  { section: 50, singleInAir: 215, twoCoreInAir: 175, twoCoreInGround: 265, threeCoreInAir: 145, threeCoreInGround: 225 },
+  { section: 70, singleInAir: 270, twoCoreInAir: 215, twoCoreInGround: 320, threeCoreInAir: 180, threeCoreInGround: 275 },
+  { section: 95, singleInAir: 325, twoCoreInAir: 260, twoCoreInGround: 385, threeCoreInAir: 220, threeCoreInGround: 330 },
+  { section: 120, singleInAir: 385, twoCoreInAir: 300, twoCoreInGround: 445, threeCoreInAir: 260, threeCoreInGround: 385 },
+  { section: 150, singleInAir: 440, twoCoreInAir: 350, twoCoreInGround: 505, threeCoreInAir: 305, threeCoreInGround: 435 },
+  { section: 185, singleInAir: 510, twoCoreInAir: 405, twoCoreInGround: 570, threeCoreInAir: 350, threeCoreInGround: 500 },
+  { section: 240, singleInAir: 605, twoCoreInAir: null, twoCoreInGround: null, threeCoreInAir: null, threeCoreInGround: null },
+];
+const PUE_1_3_7_ALUMINIUM_CABLE = [
+  { section: 2.5, singleInAir: 23, twoCoreInAir: 21, twoCoreInGround: 34, threeCoreInAir: 19, threeCoreInGround: 29 },
+  { section: 4, singleInAir: 31, twoCoreInAir: 29, twoCoreInGround: 42, threeCoreInAir: 27, threeCoreInGround: 38 },
+  { section: 6, singleInAir: 38, twoCoreInAir: 38, twoCoreInGround: 55, threeCoreInAir: 32, threeCoreInGround: 46 },
+  { section: 10, singleInAir: 60, twoCoreInAir: 55, twoCoreInGround: 80, threeCoreInAir: 42, threeCoreInGround: 70 },
+  { section: 16, singleInAir: 75, twoCoreInAir: 70, twoCoreInGround: 105, threeCoreInAir: 60, threeCoreInGround: 90 },
+  { section: 25, singleInAir: 105, twoCoreInAir: 90, twoCoreInGround: 135, threeCoreInAir: 75, threeCoreInGround: 115 },
+  { section: 35, singleInAir: 130, twoCoreInAir: 105, twoCoreInGround: 160, threeCoreInAir: 90, threeCoreInGround: 140 },
+  { section: 50, singleInAir: 165, twoCoreInAir: 135, twoCoreInGround: 205, threeCoreInAir: 110, threeCoreInGround: 175 },
+  { section: 70, singleInAir: 210, twoCoreInAir: 165, twoCoreInGround: 245, threeCoreInAir: 140, threeCoreInGround: 210 },
+  { section: 95, singleInAir: 250, twoCoreInAir: 200, twoCoreInGround: 295, threeCoreInAir: 170, threeCoreInGround: 255 },
+  { section: 120, singleInAir: 295, twoCoreInAir: 230, twoCoreInGround: 340, threeCoreInAir: 200, threeCoreInGround: 295 },
+  { section: 150, singleInAir: 340, twoCoreInAir: 270, twoCoreInGround: 390, threeCoreInAir: 235, threeCoreInGround: 335 },
+  { section: 185, singleInAir: 390, twoCoreInAir: 310, twoCoreInGround: 440, threeCoreInAir: 270, threeCoreInGround: 385 },
+  { section: 240, singleInAir: 465, twoCoreInAir: null, twoCoreInGround: null, threeCoreInAir: null, threeCoreInGround: null },
+];
+const PUE_1_3_7_FOUR_CORE_FACTOR = 0.92;
+const PUE_1_3_12_BUNDLE_DERATING = [
+  { arrangement: 'multilayer', singleCoreCount: '—', multiCoreCount: 'до 4', factorLowUtilization: 1.0, factorHighUtilization: null },
+  { arrangement: 'multilayer', singleCoreCount: '2', multiCoreCount: '5–6', factorLowUtilization: 0.85, factorHighUtilization: null },
+  { arrangement: 'multilayer', singleCoreCount: '3–9', multiCoreCount: '7–9', factorLowUtilization: 0.75, factorHighUtilization: null },
+  { arrangement: 'multilayer', singleCoreCount: '10–11', multiCoreCount: '10–11', factorLowUtilization: 0.7, factorHighUtilization: null },
+  { arrangement: 'multilayer', singleCoreCount: '12–14', multiCoreCount: '12–14', factorLowUtilization: 0.65, factorHighUtilization: null },
+  { arrangement: 'multilayer', singleCoreCount: '15–18', multiCoreCount: '15–18', factorLowUtilization: 0.6, factorHighUtilization: null },
+  { arrangement: 'single-layer', singleCoreCount: '2–4', multiCoreCount: '2–4', factorLowUtilization: null, factorHighUtilization: 0.67 },
+  { arrangement: 'single-layer', singleCoreCount: '5', multiCoreCount: '5', factorLowUtilization: null, factorHighUtilization: 0.6 },
+];
+const PUE_1_3_3_TEMP_CORRECTION_65C = [
+  { ambient: -5, factor: 1.32 }, { ambient: 0, factor: 1.27 }, { ambient: 5, factor: 1.22 },
+  { ambient: 10, factor: 1.17 }, { ambient: 15, factor: 1.12 }, { ambient: 20, factor: 1.06 },
+  { ambient: 25, factor: 1.0 }, { ambient: 30, factor: 0.94 }, { ambient: 35, factor: 0.87 },
+  { ambient: 40, factor: 0.79 }, { ambient: 45, factor: 0.71 }, { ambient: 50, factor: 0.61 },
+];
+const PUE_1_3_3_TEMP_CORRECTION_70C = [
+  { ambient: -5, factor: 1.29 }, { ambient: 0, factor: 1.24 }, { ambient: 5, factor: 1.2 },
+  { ambient: 10, factor: 1.15 }, { ambient: 15, factor: 1.11 }, { ambient: 20, factor: 1.05 },
+  { ambient: 25, factor: 1.0 }, { ambient: 30, factor: 0.94 }, { ambient: 35, factor: 0.88 },
+  { ambient: 40, factor: 0.81 }, { ambient: 45, factor: 0.74 }, { ambient: 50, factor: 0.67 },
+];
+const PUE_1_3_10_TABLE_CONDITIONS = { coreTempC: 65, airTempC: 25, groundTempC: 15 };
+
+const GOST_22483_COPPER_RESISTANCE = [
+  { section: 0.5, ohmPerKm: 36.0 }, { section: 0.75, ohmPerKm: 24.5 }, { section: 1, ohmPerKm: 18.1 },
+  { section: 1.5, ohmPerKm: 12.1 }, { section: 2.5, ohmPerKm: 7.41 }, { section: 4, ohmPerKm: 4.61 },
+  { section: 6, ohmPerKm: 3.08 }, { section: 10, ohmPerKm: 1.83 }, { section: 16, ohmPerKm: 1.15 },
+  { section: 25, ohmPerKm: 0.727 }, { section: 35, ohmPerKm: 0.524 }, { section: 50, ohmPerKm: 0.387 },
+  { section: 70, ohmPerKm: 0.268 }, { section: 95, ohmPerKm: 0.193 }, { section: 120, ohmPerKm: 0.153 },
+  { section: 150, ohmPerKm: 0.124 }, { section: 185, ohmPerKm: 0.0991 }, { section: 240, ohmPerKm: 0.0754 },
+];
+const GOST_22483_ALUMINIUM_RESISTANCE = [
+  { section: 2.5, ohmPerKm: 12.1 }, { section: 4, ohmPerKm: 7.41 }, { section: 6, ohmPerKm: 4.61 },
+  { section: 10, ohmPerKm: 3.08 }, { section: 16, ohmPerKm: 1.91 }, { section: 25, ohmPerKm: 1.2 },
+  { section: 35, ohmPerKm: 0.868 }, { section: 50, ohmPerKm: 0.641 }, { section: 70, ohmPerKm: 0.443 },
+  { section: 95, ohmPerKm: 0.32 }, { section: 120, ohmPerKm: 0.253 }, { section: 150, ohmPerKm: 0.206 },
+  { section: 185, ohmPerKm: 0.164 }, { section: 240, ohmPerKm: 0.125 },
+];
+const PHASE_ZERO_HEATING_FACTOR = 1.5;
+const PHASE_ZERO_TRANSFORMER_IMPEDANCE_OHM = { min: 0.05, max: 0.6 };
+const NOMINAL_CORE_DIAMETERS_MM = [
+  { section: 1.5, diameterMm: 1.38 }, { section: 2.5, diameterMm: 1.78 },
+  { section: 4, diameterMm: 2.25 }, { section: 6, diameterMm: 2.76 }, { section: 10, diameterMm: 3.57 },
+];
+const SECTION_UNDERSTATEMENT_THRESHOLDS = { warningFraction: 0.1, dangerFraction: 0.2 };
+
+const GOST_50571_5_52_VOLTAGE_DROP_LIMITS = {
+  typeA: { lighting: 3, other: 5 },
+  typeB: { lighting: 6, other: 8 },
+};
+const LONG_LINE_ALLOWANCE = { thresholdM: 100, perMeterPercent: 0.005, maxPercent: 0.5 };
+const GOST_32144_VOLTAGE_DEVIATION = { normal: 5, extreme: 10 };
+
+const APARTMENT_TEMPLATES = [
+  { id: 'lighting', title: 'Освещение', cable: 'ВВГнг(А)-LS 3×1,5', sectionMm2: 1.5, breakerA: 10, breakerCurve: 'B', note: 'Автомат 10 А (кривая B/C)' },
+  { id: 'sockets', title: 'Розетки', cable: 'ВВГнг(А)-LS 3×2,5', sectionMm2: 2.5, breakerA: 16, rcdMa: 30, rcdType: 'A', note: 'Автомат 16 А + УЗО 30 мА тип A' },
+  { id: 'hob', title: 'Варочная панель/духовка', cable: '3×4 или 3×6', sectionMm2: 6, breakerA: 32, rcdMa: 30, note: 'Автомат 25–32 А, УЗО 30 мА' },
+  { id: 'conditioner', title: 'Кондиционер', cable: '3×2,5', sectionMm2: 2.5, breakerA: 16, note: 'Автомат 16 А' },
+];
+const SP_256_GROUP_LINES = { minLightingMm2: 1.5, recommendedSocketsMm2: 2.5, normRef: 'СП 256.1325800.2016, п. 12.3' };
+
+const NORM_DOCS = [
+  { id: 'pue', short: 'ПУЭ 7 изд.', title: 'ПУЭ, 7-е издание — гл. 1.3, 1.7, 3.1, 7.1', edition: 'изм. 2017–2024 (приказы Минэнерго)', status: 'действует' },
+  { id: 'sp-256', short: 'СП 256', title: 'СП 256.1325800.2016 «Электроустановки жилых и общественных зданий»', edition: 'изм. № 1–8', status: 'действует' },
+  { id: 'gost-50571-5-52', short: 'ГОСТ Р 50571.5.52', title: 'ГОСТ Р 50571.5.52-2011 (МЭК 60364-5-52:2009)', edition: 'действует', status: 'действует' },
+  { id: 'gost-50571-4-43', short: 'ГОСТ Р 50571.4.43', title: 'ГОСТ Р 50571.4.43-2012 «Защита от сверхтока»', edition: 'действует', status: 'действует' },
+  { id: 'sp-52', short: 'СП 52.13330', title: 'СП 52.13330.2016 «Естественное и искусственное освещение»', edition: 'Изм. № 1 (2020), Изм. № 2 (2022)', status: 'действует' },
+  { id: 'gost-32144', short: 'ГОСТ 32144', title: 'ГОСТ 32144-2013 «Качество электрической энергии»', edition: 'действует', status: 'действует' },
+  { id: 'gost-60898', short: 'ГОСТ IEC 60898-1', title: 'ГОСТ IEC 60898-1-2020 (автоматические выключатели бытовые)', edition: 'действует', status: 'действует' },
+  { id: 'gost-22483', short: 'ГОСТ 22483', title: 'ГОСТ 22483-2012 (МЭК 60228, жилы кабелей)', edition: 'действует', status: 'действует' },
+];
+
+/* Карточки справочника: тексты статичны, таблицы собираются из массивов выше. */
+const NORM_CARDS = [
+  { id: 'pue-1-3-4', docId: 'pue', point: 'табл. 1.3.4', title: 'Допустимые длительные токи: провода и шнуры с медными жилами (ПВХ/резина)',
+    body: ['Длительно допустимые токи (А) для проводов и шнуров с медными жилами с ПВХ и резиновой изоляцией — по способам прокладки.', 'Условия таблицы (п. 1.3.10): жилы +65 °C, воздух +25 °C, земля +15 °C.'],
+    table: { kind: 'wire', mat: 'cu' },
+    tags: ['ток', 'сечение', 'медь', 'провод', 'шнур', 'пвх', 'резина', 'прокладка', 'труба', 'открыто', 'ввг', 'нагрузка', 'кабель'],
+    usedIn: [['Сечение кабеля', '/calc/cable'], ['Автомат и УЗО', '/calc/breaker'], ['Шаблоны квартиры', '/calc/apartment']] },
+  { id: 'pue-1-3-5', docId: 'pue', point: 'табл. 1.3.5', title: 'Допустимые длительные токи: провода с алюминиевыми жилами (ПВХ/резина)',
+    body: ['Длительно допустимые токи (А) для проводов с алюминиевыми жилами. Колонки — те же способы прокладки, что в табл. 1.3.4.', 'Условия таблицы (п. 1.3.10): жилы +65 °C, воздух +25 °C, земля +15 °C.'],
+    table: { kind: 'wire', mat: 'al' },
+    tags: ['ток', 'сечение', 'алюминий', 'провод', 'прокладка', 'труба', 'нагрузка', 'старый фонд', 'аввг'],
+    usedIn: [['Сечение кабеля', '/calc/cable']] },
+  { id: 'pue-1-3-6', docId: 'pue', point: 'табл. 1.3.6', title: 'Допустимые длительные токи: кабели с медными жилами (до 1 кВ)',
+    body: ['Длительно допустимые токи (А) для кабелей с медными жилами до 1 кВ — в воздухе и в земле.', 'Условия таблицы (п. 1.3.10): жилы +65 °C, воздух +25 °C, земля +15 °C.'],
+    table: { kind: 'cable', mat: 'cu' },
+    tags: ['ток', 'сечение', 'медь', 'кабель', 'земля', 'воздух', 'траншея', 'ввг', 'прокладка', 'ввод'],
+    usedIn: [['Сечение кабеля', '/calc/cable']] },
+  { id: 'pue-1-3-7', docId: 'pue', point: 'табл. 1.3.7', title: 'Допустимые длительные токи: кабели с алюминиевыми жилами (до 1 кВ)',
+    body: ['Длительно допустимые токи (А) для кабелей с алюминиевыми жилами до 1 кВ. Колонки те же, что у табл. 1.3.6.', 'Условия таблицы (п. 1.3.10): жилы +65 °C, воздух +25 °C, земля +15 °C.'],
+    note: 'Для четырёхжильных кабелей с пластмассовой изоляцией — коэффициент 0,92 к токам трёхжильных.',
+    table: { kind: 'cable', mat: 'al' },
+    tags: ['ток', 'сечение', 'алюминий', 'кабель', 'земля', 'воздух', 'аввг', 'четырёхжильный'],
+    usedIn: [['Сечение кабеля', '/calc/cable']] },
+  { id: 'pue-1-3-3', docId: 'pue', point: 'табл. 1.3.3', title: 'Поправочные коэффициенты на температуру среды',
+    body: ['Поправки к длительно допустимым токам при температуре среды, отличной от условной +25 °C.', 'Применяются к токам таблиц 1.3.4–1.3.7 при прокладке в жарком или холодном климате.'],
+    table: { kind: 'temp' },
+    tags: ['температура', 'поправка', 'коэффициент', 'жара', 'климат', 'пвх', 'сшитый полиэтилен', 'коррекция'],
+    usedIn: [['Сечение кабеля', '/calc/cable']] },
+  { id: 'pue-1-3-10', docId: 'pue', point: 'п. 1.3.10', title: 'Условия таблиц допустимых токов',
+    body: ['Таблицы 1.3.4–1.3.7 приведены для условий: жилы +65 °C, воздух +25 °C, земля +15 °C.', 'При других температурах среды применяются поправки табл. 1.3.3, при прокладке пучками — снижающие коэффициенты табл. 1.3.12.'],
+    tags: ['условия', 'температура', 'жилы', 'воздух', 'земля', 'таблицы токов'],
+    usedIn: [['Сечение кабеля', '/calc/cable']] },
+  { id: 'pue-1-3-12', docId: 'pue', point: 'табл. 1.3.12', title: 'Снижающие коэффициенты при прокладке в коробах пучками',
+    body: ['Снижающие коэффициенты для проводов и кабелей, прокладываемых в коробах пучками (многослойно и однослойно).'],
+    table: { kind: 'bundle' },
+    tags: ['пучок', 'короб', 'снижающий коэффициент', 'лоток', 'группа кабелей', 'прокладка'],
+    usedIn: [['Сечение кабеля', '/calc/cable']] },
+  { id: 'pue-3-1-4', docId: 'pue', point: 'п. 3.1.4', title: 'Автомат защищает кабель, а не нагрузку',
+    body: ['Номинал автомата выбирается по длительно допустимому току защищаемого проводника.', 'Практический вывод: сначала выбирают сечение кабеля (табл. 1.3.4–1.3.7 с поправками), затем автомат с In ≤ IZ — см. правило координации ГОСТ Р 50571.4.43-2012, п. 433.1.'],
+    tags: ['автомат', 'выключатель', 'защита кабеля', 'номинал', 'сверхток', 'перегрузка'],
+    usedIn: [['Автомат и УЗО', '/calc/breaker'], ['Сечение кабеля', '/calc/cable']] },
+  { id: 'pue-1-7-79', docId: 'pue', point: 'п. 1.7.79', title: 'Время автоматического отключения питания',
+    body: ['Нормируемое время автоматического отключения питания при повреждении изоляции.'],
+    facts: ['0,4 с — для цепей 220/230 В (розетки до 32 А)', '5 с — для распределительных цепей'],
+    tags: ['отключение', '0,4', 'время', 'петля фаза-нуль', 'кз', 'короткое замыкание', 'защита', 'заземление'],
+    usedIn: [['Петля фаза-нуль', '/calc/phase-zero']] },
+  { id: 'pue-7-1-48', docId: 'pue', point: 'п. 7.1.48', title: 'Розетки в ванных комнатах квартир',
+    body: ['Розетки в ванных квартир — только в зоне 3, через разделительный трансформатор или УЗО ≤ 30 мА.'],
+    tags: ['ванная', 'розетка', 'зона 3', 'узо', 'дифавтомат', 'разделительный трансформатор', 'влага', 'санузел'],
+    usedIn: [['Автомат и УЗО', '/calc/rcd']] },
+  { id: 'pue-7-1-72', docId: 'pue', point: 'п. 7.1.72', title: 'Когда УЗО обязательно',
+    body: ['УЗО обязательно, если автомат не обеспечивает отключение за 0,4 с при 220 В — проверяется расчётом петли фаза-нуль.', 'Если ток однофазного КЗ меньше верхней границы электромагнитного расцепителя, автомат не отключит КЗ вовремя — требуется УЗО, увеличение сечения или снижение номинала автомата.'],
+    tags: ['узо', 'дифавтомат', 'обязательно', 'петля фаза-нуль', '0,4', 'кз', 'отключение', 'утечка'],
+    usedIn: [['Петля фаза-нуль', '/calc/phase-zero'], ['Автомат и УЗО', '/calc/rcd']] },
+  { id: 'pue-7-1-73', docId: 'pue', point: 'п. 7.1.73', title: 'Селективность УЗО',
+    body: ['У вышестоящего УЗО уставка и время срабатывания — не менее чем в 3 раза больше, чем у нижестоящего.', 'Иначе при утечке отключится вводное УЗО и погаснет весь объект вместо одной группы.'],
+    tags: ['узо', 'дифавтомат', 'селективность', 'вводной', 'групповой', 'выбивает', 'уставка'],
+    usedIn: [['Селективность защит', '/calc/selectivity']] },
+  { id: 'pue-7-1-78', docId: 'pue', point: 'п. 7.1.78', title: 'Типы УЗО: AC и A',
+    body: ['Тип AC — реагирует только на переменный ток утечки.', 'Тип A — переменный + пульсирующий ток утечки; для стиральных машин, ПК, диммеров применяют тип A.'],
+    tags: ['узо', 'дифавтомат', 'тип ac', 'тип a', 'пульсирующий', 'стиральная машина', 'диммер', 'утечка'],
+    usedIn: [['Автомат и УЗО', '/calc/rcd']] },
+  { id: 'pue-7-1-79', docId: 'pue', point: 'п. 7.1.79', title: 'Розеточные группы — УЗО ≤ 30 мА',
+    body: ['В групповых линиях, питающих розетки, применяют УЗО с номинальным отключающим дифференциальным током не более 30 мА.', 'Ряд уставок IΔn: 10, 30, 100, 300, 500 мА.'],
+    tags: ['узо', 'дифавтомат', 'розетки', '30 ма', 'уставка', 'утечка', 'группа'],
+    usedIn: [['Автомат и УЗО', '/calc/rcd']] },
+  { id: 'pue-7-1-82', docId: 'pue', point: 'п. 7.1.82', title: 'Обязательное УЗО ≤ 30 мА',
+    body: ['УЗО ≤ 30 мА обязательно для розеток вне помещений и в особо опасных помещениях / помещениях с повышенной опасностью (зона 3 ванных).'],
+    tags: ['узо', 'дифавтомат', 'обязательно', 'улица', 'особо опасное', 'ванная', 'зона 3', 'утечка'],
+    usedIn: [['Автомат и УЗО', '/calc/rcd']] },
+  { id: 'pue-7-1-83', docId: 'pue', point: 'п. 7.1.83', title: 'Суммарный ток утечки',
+    body: ['Суммарная утечка сети и приёмников не должна превышать 1/3 номинального отключающего дифференциального тока УЗО IΔn.', 'Расчёт утечки: 0,4 мА на 1 А нагрузки + 10 мкА на 1 м фазного проводника.'],
+    tags: ['узо', 'дифавтомат', 'утечка', 'расчёт утечки', 'ложные срабатывания', '1/3'],
+    usedIn: [['Автомат и УЗО', '/calc/rcd']] },
+  { id: 'pue-7-1-84', docId: 'pue', point: 'п. 7.1.84', title: 'Противопожарное УЗО на вводе',
+    body: ['Противопожарное УЗО на вводе — с уставкой до 300 мА.'],
+    tags: ['узо', 'дифавтомат', 'противопожарное', 'ввод', '300 ма', 'уставка'],
+    usedIn: [['Автомат и УЗО', '/calc/rcd'], ['Селективность защит', '/calc/selectivity']] },
+  { id: 'sp-256-12-3', docId: 'sp-256', point: 'п. 12.3', title: 'Сечения групповых линий в жилых зданиях',
+    body: ['В жилых зданиях сечение медных жил групповых линий — не менее 1,5 мм² (освещение); для розеточных линий рекомендуется 2,5 мм².'],
+    tags: ['сечение', 'групповые линии', 'жилые здания', 'освещение', 'розетки', 'минимум', 'квартира'],
+    usedIn: [['Шаблоны квартиры', '/calc/apartment'], ['Сечение кабеля', '/calc/cable']] },
+  { id: 'sp-256-10-2', docId: 'sp-256', point: 'п. 10.2', title: 'Норма падения напряжения групповых сетей',
+    body: ['Пункт нормирует падение напряжения групповых сетей; конкретные пределы — по ГОСТ Р 50571.5.52-2011, приложение G (освещение 3 %, прочие приёмники 5 %).'],
+    tags: ['падение напряжения', 'групповые сети', 'норма', 'просадка'],
+    usedIn: [['Падение напряжения', '/calc/voltage-drop']] },
+  { id: 'gost-50571-g', docId: 'gost-50571-5-52', point: 'прил. G, табл. G.52.1', title: 'Нормы падения напряжения',
+    body: ['Максимальное падение напряжения в установке: тип A — питание от общей сети НН; тип B — собственный источник НН.', 'При длине линии более 100 м допускается +0,005 % на каждый метр свыше 100 м (не более +0,5 %).'],
+    table: { kind: 'drop-limits' },
+    tags: ['падение напряжения', 'просадка', 'освещение', '3 %', '5 %', 'длинная линия', 'дельта u'],
+    usedIn: [['Падение напряжения', '/calc/voltage-drop']] },
+  { id: 'gost-50571-433-1', docId: 'gost-50571-4-43', point: 'п. 433.1', title: 'Координация автомата и кабеля',
+    body: ['Условия защиты от сверхтока: IB ≤ In ≤ IZ и I2 ≤ 1,45·IZ, где IB — расчётный ток нагрузки, In — номинал автомата, IZ — длительно допустимый ток кабеля, I2 — условный ток отключения.', 'Согласуется с ПУЭ 3.1.4: автомат защищает кабель.'],
+    tags: ['координация', 'автомат', 'кабель', 'сверхток', 'перегрузка', 'ib', 'in', 'iz', 'защита'],
+    usedIn: [['Автомат и УЗО', '/calc/breaker'], ['Сечение кабеля', '/calc/cable']] },
+  { id: 'sp-52', docId: 'sp-52', point: 'документ', title: 'Естественное и искусственное освещение',
+    body: ['Свод правил по естественному и искусственному освещению зданий и помещений. Действует с изменениями № 1 (2020) и № 2 (2022).', 'Для электромонтажных расчётов освещения см. также норму падения напряжения для сетей освещения — ГОСТ Р 50571.5.52-2011, приложение G (3 %), и минимальное сечение линий освещения — СП 256.1325800.2016, п. 12.3 (1,5 мм²).'],
+    tags: ['освещение', 'свет', 'светильники', 'нормы освещённости'] },
+  { id: 'gost-32144', docId: 'gost-32144', point: 'документ', title: 'Отклонение напряжения (качество электроэнергии)',
+    body: ['Нормы отклонения напряжения в электрической сети.'],
+    facts: ['Нормально допустимое отклонение: ±5 %', 'Предельно допустимое отклонение: ±10 %'],
+    tags: ['напряжение', 'отклонение', 'качество электроэнергии', 'просадка', 'сеть', '220', '230'],
+    usedIn: [['Падение напряжения', '/calc/voltage-drop']] },
+  { id: 'gost-60898', docId: 'gost-60898', point: 'документ', title: 'Автоматические выключатели бытовые: номиналы и кривые',
+    body: ['Ряд номинальных токов In модульных автоматов до 63 А: 6, 10, 13, 16, 20, 25, 32, 40, 50, 63 А.', 'Отключающая способность бытовых серий: 4,5 / 6 / 10 кА.'],
+    table: { kind: 'curves' },
+    tags: ['автомат', 'выключатель', 'номинал', 'кривая b', 'кривая c', 'кривая d', 'расцепитель', 'ка', 'отключающая способность', '6–63'],
+    usedIn: [['Автомат и УЗО', '/calc/breaker'], ['Селективность защит', '/calc/selectivity']] },
+  { id: 'gost-22483', docId: 'gost-22483', point: 'документ', title: 'Жилы кабелей: сопротивление и контроль сечения',
+    body: ['Погонное сопротивление жил R0 при 20 °C (класс 1–2) и номинальные диаметры монолитных медных жил для контроля штангенциркулем: S = π·d²/4.', 'Занижение сечения > 10 % — предупреждение; > 20 % — опасно, кабель не соответствует ГОСТ 22483-2012 (контроль также по удельному сопротивлению).', 'В рабочем режиме сопротивление выше; для расчёта петли фаза-нуль применяют коэффициент 1,5 к сопротивлению при 20 °C как запас на нагрев и переходные сопротивления (практика по ПУЭ 1.7.79).'],
+    table: { kind: 'resistance' },
+    tags: ['сопротивление', 'жила', 'диаметр', 'штангенциркуль', 'занижение', 'сечение', 'медь', 'алюминий', 'ом/км', 'петля фаза-нуль', 'контроль кабеля'],
+    usedIn: [['Сечение по диаметру', '/calc/diameter'], ['Петля фаза-нуль', '/calc/phase-zero']] },
+];
+
+const SEARCH_SYNONYMS = {
+  'узо': ['дифавтомат', 'диф', 'утечка', 'дифференциальн'],
+  'диф': ['узо', 'утечка', 'дифференциальн'],
+  'дифавтомат': ['узо', 'утечка', 'дифференциальн'],
+  'утечка': ['узо', 'дифавтомат', 'дифференциальн'],
+  'автомат': ['выключател', 'расцепител'],
+  'ванная': ['зона 3', 'санузел'],
+  'просадка': ['падение напряжения'],
+  'сечение': ['мм²', 'кабель'],
+  'занижение': ['диаметр', 'штангенциркуль'],
+};
+
+/* ===== РАСЧЁТНОЕ ЯДРО (порт src/lib/calc v8, проверено тестами 31.10.2026) ===== */
+const SQRT3 = Math.sqrt(3);
+
+function fmt(n, digits = 2) {
+  if (!Number.isFinite(n)) return '—';
+  return n.toFixed(digits).replace('.', ',');
+}
+function fmtSection(mm2) {
+  return String(mm2).replace('.', ',') + ' мм²';
+}
+function fmtK(k) { return fmt(k, 2); }
+
+/* ---------- Справочные функции ---------- */
+function getCurrentTable(kind, material) {
+  if (kind === 'wire') return material === 'cu' ? PUE_1_3_4_COPPER_WIRE : PUE_1_3_5_ALUMINIUM_WIRE;
+  return material === 'cu' ? PUE_1_3_6_COPPER_CABLE : PUE_1_3_7_ALUMINIUM_CABLE;
+}
+function getTableRef(kind, material) {
+  const t = kind === 'wire' ? (material === 'cu' ? '1.3.4' : '1.3.5') : (material === 'cu' ? '1.3.6' : '1.3.7');
+  return { label: 'ПУЭ 7 изд., табл. ' + t, anchor: 'pue-' + t.replace(/\./g, '-') };
+}
+function getColumnCurrent(row, column) {
+  return row[column] ?? null;
+}
+function getTempFactor(ambientC, insulationC = 65) {
+  const table = insulationC === 65 ? PUE_1_3_3_TEMP_CORRECTION_65C : PUE_1_3_3_TEMP_CORRECTION_70C;
+  let best = table[0];
+  for (const point of table) {
+    if (Math.abs(point.ambient - ambientC) < Math.abs(best.ambient - ambientC)) best = point;
+  }
+  return best.factor;
+}
+function parseRange(label) {
+  const s = label.trim();
+  if (s === '—' || s === '') return null;
+  if (s.startsWith('до ')) { const max = Number(s.slice(3)); return Number.isFinite(max) ? [1, max] : null; }
+  const dash = s.includes('–') ? '–' : (s.includes('-') ? '-' : null);
+  if (dash) { const [a, b] = s.split(dash).map((x) => Number(x.trim())); return Number.isFinite(a) && Number.isFinite(b) ? [a, b] : null; }
+  const n = Number(s);
+  return Number.isFinite(n) ? [n, n] : null;
+}
+function getBundleFactor(count, conductor = 'multi') {
+  if (!Number.isFinite(count) || count <= 1) return 1;
+  const n = Math.round(count);
+  for (const row of PUE_1_3_12_BUNDLE_DERATING) {
+    if (row.arrangement !== 'multilayer') continue;
+    const label = conductor === 'single' ? row.singleCoreCount : row.multiCoreCount;
+    const range = parseRange(label);
+    if (!range) continue;
+    if (n >= range[0] && n <= range[1]) return row.factorLowUtilization ?? 1;
+  }
+  const last = PUE_1_3_12_BUNDLE_DERATING.filter((r) => r.arrangement === 'multilayer').pop();
+  return last ? (last.factorLowUtilization ?? 1) : 1;
+}
+function calcLoadCurrent(input) {
+  const voltageV = input.voltageV ?? (input.phases === 1 ? 220 : 380);
+  if (input.mode === 'current') return { ib: input.currentA ?? 0, voltageV };
+  const powerW = (input.powerKw ?? 0) * 1000;
+  const cosPhi = input.cosPhi > 0 ? input.cosPhi : 1;
+  const ib = input.phases === 1 ? powerW / (voltageV * cosPhi) : powerW / (SQRT3 * voltageV * cosPhi);
+  return { ib, voltageV };
+}
+function defaultBundleConductor(column) {
+  return ['twoSingleInTube', 'threeSingleInTube', 'fourSingleInTube', 'singleInAir'].includes(column) ? 'single' : 'multi';
+}
+function getResistanceTable(material) {
+  return material === 'cu' ? GOST_22483_COPPER_RESISTANCE : GOST_22483_ALUMINIUM_RESISTANCE;
+}
+function getResistance(material, sectionMm2) {
+  const p = getResistanceTable(material).find((p) => p.section === sectionMm2);
+  return p ? p.ohmPerKm : null;
+}
+function getBaseLimit(loadType, networkType = 'A') {
+  const limits = networkType === 'A' ? GOST_50571_5_52_VOLTAGE_DROP_LIMITS.typeA : GOST_50571_5_52_VOLTAGE_DROP_LIMITS.typeB;
+  return loadType === 'lighting' ? limits.lighting : limits.other;
+}
+function getLongLineBonus(lengthM) {
+  if (lengthM <= LONG_LINE_ALLOWANCE.thresholdM) return 0;
+  return Math.min(LONG_LINE_ALLOWANCE.perMeterPercent * (lengthM - LONG_LINE_ALLOWANCE.thresholdM), LONG_LINE_ALLOWANCE.maxPercent);
+}
+function calcDropVolts(phases, currentA, lengthM, r0, cosPhi) {
+  const factor = phases === 1 ? 2 : SQRT3;
+  return (factor * currentA * lengthM * r0 * cosPhi) / 1000;
+}
+
+/* ---------- 1. Сечение кабеля (calcCable) ---------- */
+function calcCable(input) {
+  const { ib, voltageV } = calcLoadCurrent(input);
+  const tableRef = getTableRef(input.kind, input.material);
+  const table = getCurrentTable(input.kind, input.material);
+  const kTemp = getTempFactor(input.ambientC ?? 25, input.insulationC ?? 65);
+  const bundleCount = input.bundleCount ?? 1;
+  const kBundle = getBundleFactor(bundleCount, input.bundleConductor ?? defaultBundleConductor(input.column));
+  const kTotal = kTemp * kBundle;
+  const warnings = [];
+  const steps = [];
+
+  if (input.mode === 'power') {
+    const powerW = (input.powerKw ?? 0) * 1000;
+    if (input.phases === 1) {
+      steps.push({ title: 'Ток нагрузки', formula: 'I = P / (U · cosφ)', substitution: 'I = ' + fmt(powerW, 0) + ' / (' + fmt(voltageV, 0) + ' · ' + fmt(input.cosPhi) + ') = ' + fmt(ib) + ' А', norm: { label: 'ПУЭ 7 изд., гл. 1.3', anchor: 'pue-1-3-4' } });
+    } else {
+      steps.push({ title: 'Ток нагрузки (трёхфазная сеть)', formula: 'I = P / (√3 · U_л · cosφ)', substitution: 'I = ' + fmt(powerW, 0) + ' / (' + fmt(SQRT3) + ' · ' + fmt(voltageV, 0) + ' · ' + fmt(input.cosPhi) + ') = ' + fmt(ib) + ' А', norm: { label: 'ПУЭ 7 изд., гл. 1.3', anchor: 'pue-1-3-4' } });
+    }
+  } else {
+    steps.push({ title: 'Ток нагрузки задан', substitution: 'I_B = ' + fmt(ib) + ' А', norm: { label: 'ПУЭ 7 изд., гл. 1.3', anchor: 'pue-1-3-4' } });
+  }
+
+  steps.push({ title: 'Поправочные коэффициенты', formula: 'k = k_т · k_пучка', substitution: 'k_т = ' + fmtK(kTemp) + ' (среда ' + fmt(input.ambientC ?? 25, 0) + ' °C, табл. 1.3.3); k_пучка = ' + fmtK(kBundle) + ' (' + (bundleCount > 1 ? fmt(bundleCount, 0) + ' в пучке, табл. 1.3.12' : 'пучка нет') + ')', norm: { label: 'ПУЭ, табл. 1.3.3 / 1.3.12', anchor: 'pue-1-3-3' } });
+
+  if (ib <= 0) {
+    return { status: 'danger', ib, voltageV, kTemp, kBundle, kTotal, sectionMm2: null, izTable: null, izCorrected: null, breakerA: null, coordinationOk: null, sectionUncorrectedMm2: null, tableRef, warnings: ['Введите мощность или ток нагрузки больше нуля.'], steps };
+  }
+
+  const fixedBreaker = typeof input.breakerA === 'number' ? input.breakerA : null;
+  if (fixedBreaker !== null && fixedBreaker < ib) {
+    warnings.push('Выбранный автомат ' + fmt(fixedBreaker, 0) + ' А меньше тока нагрузки ' + fmt(ib) + ' А — он будет отключаться. Увеличьте номинал.');
+  }
+
+  function pickSection(k) {
+    const skipped = [];
+    for (const row of table) {
+      const iz = getColumnCurrent(row, input.column);
+      if (iz === null) continue;
+      const izCorr = iz * k;
+      if (izCorr < ib) { skipped.push({ section: row.section, iz }); continue; }
+      if (fixedBreaker !== null) {
+        if (fixedBreaker >= ib && fixedBreaker <= izCorr) return { sectionMm2: row.section, izTable: iz, izCorrected: izCorr, breakerA: fixedBreaker, skipped };
+        skipped.push({ section: row.section, iz });
+        continue;
+      }
+      const inAuto = BREAKER_RATINGS_A.find((r) => r >= ib);
+      if (inAuto === undefined) return { sectionMm2: null, izTable: null, izCorrected: null, breakerA: null, skipped };
+      if (inAuto <= izCorr) return { sectionMm2: row.section, izTable: iz, izCorrected: izCorr, breakerA: inAuto, skipped };
+      skipped.push({ section: row.section, iz });
+    }
+    return { sectionMm2: null, izTable: null, izCorrected: null, breakerA: fixedBreaker, skipped };
+  }
+
+  const corrected = pickSection(kTotal);
+  const uncorrected = pickSection(1);
+
+  const requiredBreaker = fixedBreaker ?? (BREAKER_RATINGS_A.find((r) => r >= ib) ?? null);
+  if (requiredBreaker !== null) {
+    steps.push({ title: 'Требуемый длительный ток кабеля', formula: "I'_Z = I_n / (k_т · k_пучка)", substitution: "I'_Z = " + fmt(requiredBreaker, 0) + ' / (' + fmtK(kTemp) + ' · ' + fmtK(kBundle) + ') = ' + fmt(requiredBreaker / kTotal) + ' А', norm: { label: 'ПУЭ 3.1.4', anchor: 'pue-3-1-4' } });
+  }
+
+  if (corrected.sectionMm2 !== null) {
+    const explain = corrected.skipped.map((s) => fmtSection(s.section) + ' держит ' + fmt(s.iz * kTotal) + ' А < ' + fmt(requiredBreaker ?? ib) + ' А — мало; ').join('');
+    steps.push({ title: 'Выбор сечения по таблице', formula: 'I_Z · k_т · k_пучка ≥ I_n (' + tableRef.label + ')', substitution: explain + fmtSection(corrected.sectionMm2) + ': ' + fmt(corrected.izTable ?? 0) + ' · ' + fmtK(kTemp) + ' · ' + fmtK(kBundle) + ' = ' + fmt(corrected.izCorrected ?? 0) + ' А ≥ ' + fmt(requiredBreaker ?? ib) + ' А — подходит', norm: { label: tableRef.label, anchor: tableRef.anchor } });
+  } else {
+    warnings.push('Ни одно сечение из таблицы ПУЭ не покрывает нагрузку с учётом поправок — нужна линия большего сечения вне диапазона таблицы или разбиение нагрузки.');
+  }
+
+  const coordinationOk = corrected.sectionMm2 !== null && corrected.breakerA !== null
+    ? ib <= corrected.breakerA && corrected.breakerA <= (corrected.izCorrected ?? 0)
+    : null;
+  if (coordinationOk !== null) {
+    steps.push({ title: 'Проверка защиты кабеля автоматом', formula: 'I_B ≤ I_n ≤ I_Z', substitution: fmt(ib) + ' ≤ ' + fmt(corrected.breakerA ?? 0, 0) + ' ≤ ' + fmt(corrected.izCorrected ?? 0) + ' А ' + (coordinationOk ? '✓ — автомат защищает кабель' : '✗ — автомат НЕ защищает кабель'), norm: { label: 'ГОСТ Р 50571.4.43, п. 433.1', anchor: 'gost-50571-433-1' } });
+  }
+
+  let status = 'ok';
+  if (corrected.sectionMm2 === null || coordinationOk === false) status = 'danger';
+  else if (kTotal < 1 && corrected.sectionMm2 !== null && uncorrected.sectionMm2 !== null && corrected.sectionMm2 > uncorrected.sectionMm2) {
+    status = 'warning';
+    warnings.push('Поправки (k = ' + fmtK(kTotal) + ') снизили допустимый ток: сечение увеличено с ' + fmtSection(uncorrected.sectionMm2) + ' до ' + fmtSection(corrected.sectionMm2) + '.');
+  }
+
+  return { status, ib, voltageV, kTemp, kBundle, kTotal, sectionMm2: corrected.sectionMm2, izTable: corrected.izTable, izCorrected: corrected.izCorrected, breakerA: corrected.breakerA, coordinationOk, sectionUncorrectedMm2: uncorrected.sectionMm2, tableRef, warnings, steps };
+}
+
+/* ---------- 2. Автомат (calcBreaker) ---------- */
+function calcBreaker(input) {
+  const warnings = [];
+  const steps = [];
+  const iz = input.iz ?? null;
+  if (input.ib <= 0) {
+    return { status: 'danger', ratingA: null, curve: input.curve, tripMinA: null, tripMaxA: null, coordinationOk: null, i2Ok: null, warnings: ['Введите ток нагрузки больше нуля.'], steps };
+  }
+  if (iz !== null && iz < input.ib) {
+    warnings.push('Кабель перегружен ещё до автомата: I_Z = ' + fmt(iz) + ' А < I_B = ' + fmt(input.ib) + ' А. Сначала увеличьте сечение линии.');
+  }
+  const rating = BREAKER_RATINGS_A.find((r) => r >= input.ib) ?? null;
+  const curveMeta = BREAKER_CURVES.find((c) => c.curve === input.curve) ?? BREAKER_CURVES[1];
+  const tripMin = rating !== null ? curveMeta.minMultiple * rating : null;
+  const tripMax = rating !== null ? curveMeta.maxMultiple * rating : null;
+
+  steps.push({ title: 'Правило координации автомата и кабеля', formula: 'I_B ≤ I_n ≤ I_Z и I_2 ≤ 1,45·I_Z', substitution: iz !== null && rating !== null ? fmt(input.ib) + ' ≤ ' + fmt(rating, 0) + ' ≤ ' + fmt(iz) + ' А' : 'I_B = ' + fmt(input.ib) + ' А → ближайший номинал ≥ I_B', norm: { label: 'ГОСТ Р 50571.4.43-2012, п. 433.1', anchor: 'gost-50571-433-1' } });
+
+  if (rating !== null) {
+    const idx = BREAKER_RATINGS_A.indexOf(rating);
+    const lo = BREAKER_RATINGS_A[Math.max(0, idx - 2)];
+    const hi = BREAKER_RATINGS_A[Math.min(BREAKER_RATINGS_A.length - 1, idx + 2)];
+    steps.push({ title: 'Выбор ступени из ряда номиналов', formula: 'I_n ≥ I_B (ГОСТ IEC 60898-1-2020)', substitution: 'Ряд: …' + fmt(lo, 0) + ', ' + fmt(rating, 0) + ' ← выбран, ' + fmt(hi, 0) + '… (' + fmt(input.ib) + ' ≤ ' + fmt(rating, 0) + ' А)', norm: { label: 'ГОСТ IEC 60898-1-2020', anchor: 'gost-60898' } });
+  }
+
+  let coordinationOk = null;
+  let i2Ok = null;
+  if (iz !== null && rating !== null) {
+    coordinationOk = input.ib <= rating && rating <= iz;
+    i2Ok = rating <= iz;
+    steps.push({ title: 'Проверка по кабелю линии', formula: 'I_n ≤ I_Z и I_2 ≤ 1,45·I_Z', substitution: fmt(rating, 0) + ' ≤ ' + fmt(iz) + ' А ' + (input.sectionMm2 ? '(I_Z ' + fmtSection(input.sectionMm2) + ') ' : '') + (coordinationOk ? '✓' : '✗ — автомат не защищает кабель, увеличьте сечение'), norm: { label: 'ПУЭ 3.1.4', anchor: 'pue-3-1-4' } });
+    if (!coordinationOk) warnings.push('Автомат ' + fmt(rating, 0) + ' А не защищает кабель (I_Z = ' + fmt(iz) + ' А). Увеличьте сечение или снизьте номинал (если позволяет нагрузка).');
+  }
+
+  if (rating !== null && tripMin !== null && tripMax !== null) {
+    steps.push({ title: 'Характеристика расцепления ' + input.curve, formula: curveMeta.label + ' (мгновенный расцепитель)', substitution: curveMeta.minMultiple + '…' + curveMeta.maxMultiple + ' · ' + fmt(rating, 0) + ' = ' + fmt(tripMin, 0) + '…' + fmt(tripMax, 0) + ' А — пусковой ток ниже ' + fmt(tripMin, 0) + ' А не расцепит автомат мгновенно', norm: { label: 'ГОСТ IEC 60898-1-2020', anchor: 'gost-60898' } });
+  }
+
+  if (input.hasMotorLoads && input.curve !== 'D') {
+    warnings.push('Есть двигатели/сварка: рассмотрите кривую D (10…20·In) или поднимите номинал на ступень, чтобы пусковой ток не выбивал автомат.');
+  }
+  if (rating === null) warnings.push('Ток нагрузки выше 63 А — модульный ряд ГОСТ IEC 60898-1-2020 не подходит, нужен автомат в литом корпусе.');
+
+  let status = 'ok';
+  if (rating === null || coordinationOk === false || (iz !== null && iz < input.ib)) status = 'danger';
+  else if (warnings.length > 0) status = 'warning';
+
+  return { status, ratingA: rating, curve: input.curve, tripMinA: tripMin, tripMaxA: tripMax, coordinationOk, i2Ok, warnings, steps };
+}
+
+/* ---------- 3. УЗО (calcRcd) ---------- */
+const RCD_LOCATIONS = [
+  { id: 'sockets', label: 'Розетки комнат', requiredMaxMa: PUE_7_1_79_MAX_SOCKET_RCD_MA, recommendedMa: 30, normText: 'Розеточные группы — УЗО с уставкой до 30 мА.', norm: { label: 'ПУЭ 7.1.79', anchor: 'pue-7-1-79' } },
+  { id: 'bathroom', label: 'Ванная / санузел (зона 3)', requiredMaxMa: PUE_7_1_79_MAX_SOCKET_RCD_MA, recommendedMa: 10, normText: 'Розетки в ванных — только зона 3, через разделительный трансформатор или УЗО до 30 мА; рекомендуется 10 мА.', norm: { label: 'ПУЭ 7.1.48, 7.1.82', anchor: 'pue-7-1-48' } },
+  { id: 'outdoor', label: 'Улица / розетки вне помещений', requiredMaxMa: PUE_7_1_79_MAX_SOCKET_RCD_MA, recommendedMa: 30, normText: 'УЗО до 30 мА обязательно для розеток вне помещений и в особо опасных помещениях.', norm: { label: 'ПУЭ 7.1.82', anchor: 'pue-7-1-82' } },
+  { id: 'main', label: 'Ввод (противопожарное)', requiredMaxMa: PUE_7_1_84_FIRE_RCD_MA, recommendedMa: PUE_7_1_84_FIRE_RCD_MA, normText: 'Противопожарное УЗО на вводе — до 300 мА; для небольших объектов допустимо 100 мА.', norm: { label: 'ПУЭ 7.1.84', anchor: 'pue-7-1-84' } },
+  { id: 'kids', label: 'Детская', requiredMaxMa: PUE_7_1_79_MAX_SOCKET_RCD_MA, recommendedMa: 10, normText: 'Розеточные группы — УЗО до 30 мА (7.1.79); в детской рекомендуется более чувствительное УЗО 10 мА.', norm: { label: 'ПУЭ 7.1.79', anchor: 'pue-7-1-79' } },
+];
+function calcLeakageMa(loadA, lengthM) {
+  return PUE_7_1_83_LEAKAGE.perAmpereMa * loadA + (PUE_7_1_83_LEAKAGE.perMeterUa / 1000) * lengthM;
+}
+function calcRcd(input) {
+  const meta = RCD_LOCATIONS.find((l) => l.id === input.location) ?? RCD_LOCATIONS[0];
+  const warnings = [];
+  const steps = [];
+  const ratingMa = meta.recommendedMa;
+  const leakageMa = calcLeakageMa(input.loadA, input.lengthM);
+  const leakageLimitMa = PUE_7_1_83_LEAKAGE.maxFraction * ratingMa;
+  const leakageOk = leakageMa <= leakageLimitMa;
+
+  steps.push({ title: 'Требуемая уставка по месту установки', substitution: meta.label + ': ' + meta.normText + ' → I_Δn = ' + fmt(ratingMa, 0) + ' мА', norm: meta.norm });
+  steps.push({ title: 'Расчёт суммарной утечки', formula: 'I_ут = 0,4 мА · I_B + 10 мкА · L', substitution: 'I_ут = 0,4 · ' + fmt(input.loadA) + ' + 0,01 · ' + fmt(input.lengthM, 0) + ' = ' + fmt(leakageMa) + ' мА', norm: { label: 'ПУЭ 7.1.83', anchor: 'pue-7-1-83' } });
+  steps.push({ title: 'Проверка на ложные срабатывания', formula: 'I_ут ≤ 1/3 · I_Δn', substitution: fmt(leakageMa) + ' ≤ ' + fmt(leakageLimitMa) + ' мА (1/3 · ' + fmt(ratingMa, 0) + ') ' + (leakageOk ? '✓ — ложных срабатываний не будет' : '✗ — утечка выше допуска'), norm: { label: 'ПУЭ 7.1.83', anchor: 'pue-7-1-83' } });
+  steps.push({ title: 'Тип УЗО: ' + input.rcdType, substitution: RCD_TYPES[input.rcdType], norm: { label: 'ПУЭ 7.1.78', anchor: 'pue-7-1-78' } });
+
+  if (!leakageOk) warnings.push('Утечка ' + fmt(leakageMa) + ' мА превышает 1/3 уставки (' + fmt(leakageLimitMa) + ' мА) — возможны ложные срабатывания. Разбейте группу на две линии или сократите длину.');
+  if (input.location === 'main') warnings.push('Селективность с групповыми УЗО: у вводного уставка и время срабатывания ≥ 3× от нижестоящих (ПУЭ 7.1.73) — проверьте в калькуляторе селективности.');
+  if (input.rcdType === 'AC' && ['sockets', 'kids', 'bathroom'].includes(input.location)) warnings.push('Для розеток с электроникой (стиральная машина, ПК, диммеры) рекомендуется тип A — он реагирует и на пульсирующий ток утечки (ПУЭ 7.1.78).');
+
+  const status = !leakageOk ? 'warning' : (warnings.length > 0 && input.rcdType === 'AC' ? 'warning' : 'ok');
+  return { status, ratingMa, requiredMaxMa: meta.requiredMaxMa, leakageMa, leakageLimitMa, leakageOk, rcdType: input.rcdType, rcdTypeNote: RCD_TYPES[input.rcdType], locationMeta: meta, warnings, steps };
+}
+
+/* ---------- 4. Падение напряжения (calcVoltageDrop) ---------- */
+function calcVoltageDrop(input) {
+  const voltageV = input.voltageV ?? (input.phases === 1 ? 220 : 380);
+  const cosPhi = input.cosPhi > 0 ? input.cosPhi : 1;
+  const currentA = input.mode === 'power'
+    ? (input.phases === 1 ? ((input.powerKw ?? 0) * 1000) / (voltageV * cosPhi) : ((input.powerKw ?? 0) * 1000) / (SQRT3 * voltageV * cosPhi))
+    : (input.currentA ?? 0);
+  const limitBasePc = getBaseLimit(input.loadType, input.networkType ?? 'A');
+  const longLineBonusPc = getLongLineBonus(input.lengthM);
+  const limitPc = limitBasePc + longLineBonusPc;
+  const steps = [];
+  const r0 = getResistance(input.material, input.sectionMm2);
+
+  steps.push({ title: 'Погонное сопротивление жилы', substitution: r0 !== null ? 'R0 = ' + fmt(r0) + ' Ом/км для ' + fmtSection(input.sectionMm2) + ' ' + (input.material === 'cu' ? 'Cu' : 'Al') + ' при 20 °C' : 'Сечение ' + fmtSection(input.sectionMm2) + ' отсутствует в таблице ГОСТ 22483-2012', norm: { label: 'ГОСТ 22483-2012', anchor: 'gost-22483' } });
+
+  if (r0 === null || currentA <= 0 || input.lengthM <= 0) {
+    return { status: 'danger', currentA, voltageV, r0, deltaUv: 0, deltaUpc: 0, limitPc, limitBasePc, longLineBonusPc, withinLimit: false, suggestions: [], steps };
+  }
+
+  const deltaUv = calcDropVolts(input.phases, currentA, input.lengthM, r0, cosPhi);
+  const formula = input.phases === 1 ? 'ΔU = 2·I·L·R0·cosφ / 1000' : 'ΔU = √3·I·L·R0·cosφ / 1000';
+  const factorText = input.phases === 1 ? '2' : fmt(SQRT3);
+  steps.push({ title: 'Падение напряжения (' + (input.phases === 1 ? 'однофазная линия' : 'трёхфазная линия') + ')', formula, substitution: 'ΔU = ' + factorText + '·' + fmt(currentA) + '·' + fmt(input.lengthM, 0) + '·' + fmt(r0) + '·' + fmt(cosPhi) + ' / 1000 = ' + fmt(deltaUv, 3) + ' В' });
+
+  const deltaUpc = (deltaUv / voltageV) * 100;
+  steps.push({ title: 'В процентах от номинала', formula: 'ΔU% = ΔU / U_ном · 100', substitution: 'ΔU% = ' + fmt(deltaUv, 3) + ' / ' + fmt(voltageV, 0) + ' · 100 = ' + fmt(deltaUpc, 3) + ' %' });
+
+  const withinLimit = deltaUpc <= limitPc;
+  const loadLabel = input.loadType === 'lighting' ? 'освещение' : 'силовая нагрузка';
+  steps.push({ title: 'Сверка с нормой', formula: longLineBonusPc > 0 ? 'норма = ' + fmt(limitBasePc, 0) + ' % + ' + fmt(longLineBonusPc) + ' % (длина > 100 м) = ' + fmt(limitPc) + ' %' : 'норма для «' + loadLabel + '» = ' + fmt(limitBasePc, 0) + ' %', substitution: fmt(deltaUpc) + ' % ' + (withinLimit ? '≤' : '>') + ' ' + fmt(limitPc) + ' % — ' + (withinLimit ? 'норма выполняется ✓' : 'норма НЕ выполняется'), norm: { label: 'ГОСТ Р 50571.5.52, табл. G.52.1', anchor: 'gost-50571-g' } });
+
+  const suggestions = [];
+  if (!withinLimit) {
+    const bigger = getResistanceTable(input.material).filter((p) => p.section > input.sectionMm2);
+    for (const point of bigger) {
+      const du = calcDropVolts(input.phases, currentA, input.lengthM, point.ohmPerKm, cosPhi);
+      const dpc = (du / voltageV) * 100;
+      const ok = dpc <= limitPc;
+      suggestions.push({ sectionMm2: point.section, r0: point.ohmPerKm, deltaUv: du, deltaUpc: dpc, ok });
+      if (ok) break;
+    }
+    const firstOk = suggestions.find((s) => s.ok);
+    if (firstOk) {
+      steps.push({ title: 'Ступень сечения выше', formula: 'R0(' + fmtSection(firstOk.sectionMm2) + ') = ' + fmt(firstOk.r0) + ' Ом/км', substitution: 'ΔU = ' + fmt(firstOk.deltaUv, 3) + ' В = ' + fmt(firstOk.deltaUpc, 3) + ' % ≤ ' + fmt(limitPc) + ' % ✓', norm: { label: 'ГОСТ 22483-2012', anchor: 'gost-22483' } });
+    }
+  }
+
+  return { status: withinLimit ? 'ok' : 'danger', currentA, voltageV, r0, deltaUv, deltaUpc, limitPc, limitBasePc, longLineBonusPc, withinLimit, suggestions, steps };
+}
+
+/* ---------- 5. Селективность (calcSelectivity) ---------- */
+function tripZone(breaker) {
+  const def = BREAKER_CURVES.find((c) => c.curve === breaker.curve);
+  const minA = def.minMultiple * breaker.ratingA;
+  const maxA = def.maxMultiple * breaker.ratingA;
+  return { minA, maxA, label: breaker.curve + breaker.ratingA + ': ' + fmt(minA, 0) + '…' + fmt(maxA, 0) + ' А' };
+}
+function deviceName(device) {
+  return device.kind === 'breaker'
+    ? device.curve + device.ratingA
+    : 'УЗО ' + device.settingMa + ' мА' + (device.selectiveS ? ' (тип S)' : '');
+}
+const WORST = { ok: 0, warning: 1, danger: 2 };
+function worstOf(checks) {
+  return checks.reduce((acc, c) => (WORST[c.status] > WORST[acc] ? c.status : acc), 'ok');
+}
+function calcSelectivity(input) {
+  const { upstream, downstream, ikzA } = input;
+  if (upstream.kind === 'breaker' && downstream.kind === 'breaker') return checkBreakerPair(upstream, downstream, ikzA);
+  if (upstream.kind === 'rcd' && downstream.kind === 'rcd') return checkRcdPair(upstream, downstream);
+  return {
+    status: 'ok', verdict: 'Конкуренции по срабатыванию нет',
+    checks: [{ id: 'mixed', title: 'Аппараты разных типов', status: 'ok', text: 'Автомат и УЗО защищают от разных видов повреждений (сверхток и утечка) — конкуренции по срабатыванию между ними нет.' }],
+    suggestions: [],
+  };
+}
+function checkBreakerPair(upstream, downstream, ikzA) {
+  const checks = [];
+  const suggestions = [];
+  const upIdx = BREAKER_RATINGS_A.indexOf(upstream.ratingA);
+  const downIdx = BREAKER_RATINGS_A.indexOf(downstream.ratingA);
+  const steps = upIdx >= 0 && downIdx >= 0 ? upIdx - downIdx : undefined;
+
+  if (upstream.ratingA <= downstream.ratingA) {
+    checks.push({ id: 'rating', title: 'Ступень номиналов', status: 'danger', text: 'Номинал вводного (' + upstream.ratingA + ' А) не больше группового (' + downstream.ratingA + ' А): при перегрузке может отключиться вводной и обесточить весь щит.' });
+  } else if (steps !== undefined && steps < 2) {
+    checks.push({ id: 'rating', title: 'Ступень номиналов', status: 'warning', text: 'Между номиналами одна ступень ряда (' + upstream.ratingA + ' А → ' + downstream.ratingA + ' А). Для полной селективности по перегрузке рекомендуется не менее 2 ступеней.' });
+  } else {
+    checks.push({ id: 'rating', title: 'Ступень номиналов', status: 'ok', text: upstream.ratingA + ' А → ' + downstream.ratingA + ' А: ' + (steps ?? '≥2') + ' ступени ряда — по перегрузке вводной сработает позже группового.' });
+  }
+
+  const upZone = tripZone(upstream);
+  const downZone = tripZone(downstream);
+  const overlap = upZone.minA <= downZone.maxA;
+  checks.push({ id: 'em-zone', title: 'Зоны мгновенного расцепления', status: overlap ? 'warning' : 'ok', text: overlap
+    ? 'Зоны перекрываются (' + downZone.label + ' и ' + upZone.label + '): селективность по КЗ частичная — при большом токе КЗ могут сработать оба аппарата.'
+    : 'Нижняя граница вводного (' + fmt(upZone.minA, 0) + ' А) выше верхней границы группового (' + fmt(downZone.maxA, 0) + ' А): зоны не перекрываются — по КЗ сработает только групповой.' });
+
+  if (ikzA !== undefined && ikzA > 0) {
+    const downInstant = ikzA >= downZone.maxA;
+    const upInstant = ikzA >= upZone.maxA;
+    if (upInstant && downInstant) {
+      checks.push({ id: 'ikz', title: 'Проверка при I_кз = ' + fmt(ikzA, 0) + ' А', status: 'danger', text: 'Оба автомата в зоне мгновенного расцепления (' + fmt(downZone.maxA, 0) + ' А и ' + fmt(upZone.maxA, 0) + ' А < ' + fmt(ikzA, 0) + ' А): выбьет оба или случайный — обесточится весь щит.' });
+    } else if (downInstant) {
+      checks.push({ id: 'ikz', title: 'Проверка при I_кз = ' + fmt(ikzA, 0) + ' А', status: 'ok', text: fmt(ikzA, 0) + ' А ≥ ' + fmt(downZone.maxA, 0) + ' А и < ' + fmt(upZone.maxA, 0) + ' А: групповой расцепится мгновенно (< 0,1 с), вводной — нет.' });
+    } else {
+      checks.push({ id: 'ikz', title: 'Проверка при I_кз = ' + fmt(ikzA, 0) + ' А', status: 'warning', text: 'Ток КЗ ниже зон мгновенного расцепления обоих автоматов: отключение возможно только тепловым расцепителем — проверьте петлю фаза-нуль.' });
+    }
+  }
+
+  if (overlap || upstream.ratingA <= downstream.ratingA) {
+    for (const rating of BREAKER_RATINGS_A) {
+      const candidate = { kind: 'breaker', ratingA: rating, curve: upstream.curve };
+      if (rating <= downstream.ratingA) continue;
+      if (tripZone(candidate).minA > downZone.maxA) {
+        suggestions.push({ title: 'Повысить вводной до ' + candidate.curve + candidate.ratingA, upstream: candidate });
+        break;
+      }
+    }
+    const downCurves = downstream.curve === 'B' ? ['B'] : ['B', downstream.curve];
+    outer: for (const c of downCurves) {
+      for (let i = BREAKER_RATINGS_A.length - 1; i >= 0; i--) {
+        const rating = BREAKER_RATINGS_A[i];
+        if (rating >= downstream.ratingA) continue;
+        const candidate = { kind: 'breaker', ratingA: rating, curve: c };
+        if (tripZone(candidate).maxA < upZone.minA) {
+          suggestions.push({ title: 'Понизить групповой до ' + candidate.curve + candidate.ratingA, downstream: candidate });
+          break outer;
+        }
+      }
+    }
+    suggestions.push({ title: 'Вводной — только как рубильник (без защитной функции)' });
+  }
+
+  const status = worstOf(checks);
+  const verdict = status === 'ok' ? 'Селективность по КЗ обеспечена' : (status === 'warning' ? 'Селективность частичная' : 'Полной селективности нет');
+  return { status, verdict, checks, zones: { upstream: upZone, downstream: downZone, overlap }, ratingSteps: steps, suggestions };
+}
+function checkRcdPair(upstream, downstream) {
+  const requiredMa = downstream.settingMa * PUE_7_1_73_SELECTIVITY_FACTOR;
+  const ratingOk = upstream.settingMa >= requiredMa;
+  const suggestions = [];
+  let status, text;
+  if (!ratingOk) {
+    status = 'danger';
+    text = 'Уставка вводного УЗО (' + upstream.settingMa + ' мА) меньше требуемых ≥ 3×' + downstream.settingMa + ' = ' + requiredMa + ' мА: при утечке сработают оба УЗО — обесточится весь щит (ПУЭ 7.1.73).';
+    const suggestedMa = RCD_RATINGS_MA.find((r) => r >= requiredMa) ?? requiredMa;
+    suggestions.push({ title: 'Вводное УЗО — ' + suggestedMa + ' мА селективное (тип S)', upstream: { kind: 'rcd', settingMa: suggestedMa, selectiveS: true } });
+  } else if (!upstream.selectiveS) {
+    status = 'warning';
+    text = 'Уставки разнесены (' + upstream.settingMa + ' мА ≥ 3×' + downstream.settingMa + ' = ' + requiredMa + ' мА), но без выдержки времени (тип S) селективность по времени не гарантирована — оба УЗО могут сработать одновременно.';
+    suggestions.push({ title: 'Вводное УЗО — селективное исполнение (тип S)', upstream: { ...upstream, selectiveS: true } });
+  } else {
+    status = 'ok';
+    text = upstream.settingMa + ' мА (тип S) ≥ 3×' + downstream.settingMa + ' = ' + requiredMa + ' мА: уставка и время срабатывания разнесены не менее чем в 3 раза (ПУЭ 7.1.73).';
+  }
+  const checks = [{ id: 'rcd', title: 'Селективность УЗО (ПУЭ 7.1.73)', status, text }];
+  const finalStatus = worstOf(checks);
+  return {
+    status: finalStatus, checks, suggestions,
+    verdict: finalStatus === 'ok' ? 'Селективность УЗО обеспечена' : (finalStatus === 'warning' ? 'Селективность УЗО неполная' : 'Селективность УЗО не обеспечена'),
+  };
+}
+
+/* ---------- 6. Петля фаза-нуль (calcPhaseZero) ---------- */
+const PHASE_ZERO_VOLTAGE_V = 220;
+function findR0(material, sectionMm2) {
+  const p = getResistanceTable(material === 'Cu' ? 'cu' : 'al').find((p) => p.section === sectionMm2);
+  if (!p) throw new Error('Сечение ' + sectionMm2 + ' мм² (' + material + ') отсутствует в таблице ГОСТ 22483-2012');
+  return p.ohmPerKm;
+}
+function findCurve(curve) {
+  const found = BREAKER_CURVES.find((c) => c.curve === curve);
+  if (!found) throw new Error('Неизвестная кривая расцепления: ' + curve);
+  return found;
+}
+function loopAt(material, sectionMm2, lengthM, zExternalOhm) {
+  const r0 = findR0(material, sectionMm2);
+  const zLine = (2 * lengthM * r0 * PHASE_ZERO_HEATING_FACTOR) / 1000;
+  const zTotal = zLine + zExternalOhm;
+  return { r0, zLine, zTotal, iSc: PHASE_ZERO_VOLTAGE_V / zTotal };
+}
+function calcPhaseZero(input) {
+  const { lengthM, sectionMm2, material, breakerRatingA, curve, zExternalOhm } = input;
+  if (!(lengthM > 0)) throw new Error('Длина линии должна быть больше нуля');
+  if (!(zExternalOhm >= 0)) throw new Error('Z_внеш не может быть отрицательным');
+  const curveDef = findCurve(curve);
+  const requiredIscA = curveDef.maxMultiple * breakerRatingA;
+  const { r0, zLine, zTotal, iSc } = loopAt(material, sectionMm2, lengthM, zExternalOhm);
+  const passes = iSc >= requiredIscA;
+  const marginPercent = (iSc / requiredIscA - 1) * 100;
+  const result = { r0OhmPerKm: r0, heatingFactor: PHASE_ZERO_HEATING_FACTOR, zLineOhm: zLine, zTotalOhm: zTotal, iScA: iSc, requiredIscA, marginPercent, disconnectTimeS: PUE_1_7_79_DISCONNECT_TIMES_S.socket230V, passes, status: passes ? 'ok' : 'danger' };
+  if (!passes) result.suggestions = buildPzSuggestions(input, requiredIscA);
+  return result;
+}
+function buildPzSuggestions(input, requiredIscA) {
+  const { material, sectionMm2, lengthM, zExternalOhm, breakerRatingA, curve } = input;
+  const table = getResistanceTable(material === 'Cu' ? 'cu' : 'al').map((p) => p.section).filter((s) => s > sectionMm2).sort((a, b) => a - b);
+  let biggerSection;
+  for (const s of table) {
+    const at = loopAt(material, s, lengthM, zExternalOhm);
+    if (at.iSc >= requiredIscA) { biggerSection = { sectionMm2: s, zTotalOhm: at.zTotal, iScA: at.iSc }; break; }
+  }
+  const iSc = loopAt(material, sectionMm2, lengthM, zExternalOhm).iSc;
+  const combos = [];
+  const curveOrder = ['B', 'C', 'D'];
+  for (const c of curveOrder) {
+    const def = findCurve(c);
+    if (def.minMultiple > findCurve(curve).minMultiple) continue;
+    for (const rating of BREAKER_RATINGS_A) {
+      if (rating > breakerRatingA) continue;
+      const req = def.maxMultiple * rating;
+      if (req <= iSc) combos.push({ ratingA: rating, curve: c, requiredIscA: req });
+    }
+  }
+  combos.sort((a, b) => b.requiredIscA - a.requiredIscA);
+  return { biggerSection, softerBreaker: combos[0], rcdRequired: true };
+}
+
+/* ---------- 7. Сечение по диаметру (calcDiameter) ---------- */
+function areaOfDiameter(d) { return (Math.PI * d * d) / 4; }
+function nominalDiameter(sectionMm2) {
+  const p = NOMINAL_CORE_DIAMETERS_MM.find((p) => p.section === sectionMm2);
+  return p ? p.diameterMm : undefined;
+}
+function statusOfUnderstatement(fraction) {
+  if (fraction > SECTION_UNDERSTATEMENT_THRESHOLDS.dangerFraction) return 'danger';
+  if (fraction > SECTION_UNDERSTATEMENT_THRESHOLDS.warningFraction) return 'warning';
+  return 'ok';
+}
+function calcDiameter(input) {
+  const { declaredSectionMm2, wireDiameterMm, wiresCount, material = 'Cu' } = input;
+  if (!(declaredSectionMm2 > 0)) throw new Error('Заявленное сечение должно быть больше нуля');
+  if (!(wireDiameterMm > 0)) throw new Error('Диаметр должен быть больше нуля');
+  if (!Number.isInteger(wiresCount) || wiresCount < 1) throw new Error('Число проволок — целое, не меньше 1');
+  const actualSectionMm2 = wiresCount * areaOfDiameter(wireDiameterMm);
+  const understatementFraction = (declaredSectionMm2 - actualSectionMm2) / declaredSectionMm2;
+  const status = statusOfUnderstatement(understatementFraction);
+  const result = { actualSectionMm2, understatementFraction, understatementPercent: understatementFraction * 100, status, nominalDiameterMm: wiresCount === 1 ? nominalDiameter(declaredSectionMm2) : undefined };
+  const table = getResistanceTable(material === 'Cu' ? 'cu' : 'al');
+  const normPoint = table.find((p) => p.section === declaredSectionMm2);
+  if (normPoint && actualSectionMm2 > 0) {
+    const expectedOhmPerKm = (normPoint.ohmPerKm * declaredSectionMm2) / actualSectionMm2;
+    result.resistance = { normOhmPerKm: normPoint.ohmPerKm, expectedOhmPerKm, exceeds: expectedOhmPerKm > normPoint.ohmPerKm };
+  }
+  return result;
+}
+
+/* ===== UI: роутер, справочник, калькуляторы ===== */
+'use strict';
+function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+function num(id) { const el = document.getElementById(id); if (!el) return null; const v = parseFloat(el.value.replace(',', '.')); return Number.isFinite(v) ? v : null; }
+function str(id) { const el = document.getElementById(id); return el ? el.value : ''; }
+
+/* ---------- Справочник: рендер таблиц карточек ---------- */
+const WIRE_COLUMNS = ['Открыто', 'Два однож. в трубе', 'Три однож. в трубе', 'Четыре однож. в трубе', 'Один двухж. в трубе', 'Один трёхж. в трубе'];
+const CABLE_COLUMNS = ['Однож. в воздухе', 'Двухж. в воздухе', 'Двухж. в земле', 'Трёхж. в воздухе', 'Трёхж. в земле'];
+const ARRANGEMENT_LABEL = { multilayer: 'Многослойно и пучками', 'single-layer': 'Однослойно' };
+
+function buildCardTable(t) {
+  const nf = (n) => String(n).replace('.', ',');
+  if (t.kind === 'wire') {
+    const rows = (t.mat === 'cu' ? PUE_1_3_4_COPPER_WIRE : PUE_1_3_5_ALUMINIUM_WIRE).map((r) => [nf(r.section), r.open, r.twoSingleInTube, r.threeSingleInTube, r.fourSingleInTube, r.oneTwoCoreInTube, r.oneThreeCoreInTube].map((v) => (v === null ? '—' : nf(v))));
+    return { first: 'Сечение, мм²', cols: WIRE_COLUMNS, rows };
+  }
+  if (t.kind === 'cable') {
+    const rows = (t.mat === 'cu' ? PUE_1_3_6_COPPER_CABLE : PUE_1_3_7_ALUMINIUM_CABLE).map((r) => [nf(r.section), r.singleInAir, r.twoCoreInAir, r.twoCoreInGround, r.threeCoreInAir, r.threeCoreInGround].map((v) => (v === null ? '—' : nf(v))));
+    return { first: 'Сечение, мм²', cols: CABLE_COLUMNS, rows };
+  }
+  if (t.kind === 'temp') {
+    return { first: 'Жилы', cols: PUE_1_3_3_TEMP_CORRECTION_65C.map((p) => (p.ambient > 0 ? '+' + p.ambient : String(p.ambient))), rows: [
+      ['+65 °C (ПВХ)', ...PUE_1_3_3_TEMP_CORRECTION_65C.map((p) => nf(p.factor))],
+      ['+70 °C (сшитый полиэтилен и др.)', ...PUE_1_3_3_TEMP_CORRECTION_70C.map((p) => nf(p.factor))],
+    ] };
+  }
+  if (t.kind === 'bundle') {
+    const rows = PUE_1_3_12_BUNDLE_DERATING.map((r) => [ARRANGEMENT_LABEL[r.arrangement] ?? r.arrangement, r.singleCoreCount, r.multiCoreCount, r.factorLowUtilization === null ? '—' : nf(r.factorLowUtilization), r.factorHighUtilization === null ? '—' : nf(r.factorHighUtilization)]);
+    return { first: 'Способ', cols: ['Одножильных', 'Многожильных', 'Коэфф. (k_исп ≤ 0,7)', 'Коэфф. (k_исп > 0,7)'], rows };
+  }
+  if (t.kind === 'drop-limits') {
+    return { first: 'Тип питания', cols: ['Освещение', 'Прочие электроприёмники'], rows: [
+      ['Тип A (общая сеть НН)', '3 %', '5 %'],
+      ['Тип B (собственный источник НН)', '6 %', '8 %'],
+    ] };
+  }
+  if (t.kind === 'curves') {
+    return { first: 'Кривая', cols: ['Диапазон кратности к In'], rows: BREAKER_CURVES.map((c) => [c.curve, c.label]) };
+  }
+  if (t.kind === 'resistance') {
+    const rowsCu = GOST_22483_COPPER_RESISTANCE.map((p) => [nf(p.section), nf(p.ohmPerKm)]);
+    const rowsAl = GOST_22483_ALUMINIUM_RESISTANCE.map((p) => [nf(p.section), nf(p.ohmPerKm)]);
+    const rowsDia = NOMINAL_CORE_DIAMETERS_MM.map((p) => [nf(p.section), nf(p.diameterMm)]);
+    return { multi: [
+      { caption: 'Медные жилы (класс 1–2), R0 при 20 °C', first: 'Сечение, мм²', cols: ['R0, Ом/км'], rows: rowsCu },
+      { caption: 'Алюминиевые жилы, R0 при 20 °C', first: 'Сечение, мм²', cols: ['R0, Ом/км'], rows: rowsAl },
+      { caption: 'Номинальные диаметры монолитных медных жил (класс 1)', first: 'Сечение, мм²', cols: ['Диаметр, мм'], rows: rowsDia },
+    ] };
+  }
+  return null;
+}
+function tableHTML(first, cols, rows, caption) {
+  const head = '<tr><th>' + esc(first) + '</th>' + cols.map((c) => '<th>' + esc(c) + '</th>').join('') + '</tr>';
+  const body = rows.map((r) => '<tr>' + r.map((v, i) => '<td' + (i === 0 ? ' class="n"' : '') + '>' + esc(v) + '</td>').join('') + '</tr>').join('');
+  return '<table class="tbl">' + (caption ? '<caption>' + esc(caption) + '</caption>' : '') + head + body + '</table>';
+}
+function cardHTML(card) {
+  let html = '<div class="norm-card" id="' + esc(card.id) + '"><div class="pt"><span class="point">' + esc(card.point) + '</span><span class="doc">' + esc(docById(card.docId).short) + '</span></div><h3>' + esc(card.title) + '</h3>';
+  (card.body ?? []).forEach((p) => { html += '<p>' + esc(p) + '</p>'; });
+  if (card.facts) html += '<ul class="facts">' + card.facts.map((f) => '<li>' + esc(f) + '</li>').join('') + '</ul>';
+  if (card.table) {
+    const t = buildCardTable(card.table);
+    if (t && t.multi) t.multi.forEach((m) => { html += tableHTML(m.first, m.cols, m.rows, m.caption); });
+    else if (t) html += tableHTML(t.first, t.cols, t.rows);
+  }
+  if (card.note) html += '<div class="note">' + esc(card.note) + '</div>';
+  if (card.usedIn) html += '<div class="usedin">' + card.usedIn.map((u) => '<a class="chip norm" href="#' + esc(u[1]) + '" data-nav>' + esc(u[0]) + ' →</a>').join('') + '</div>';
+  return html + '</div>';
+}
+function docById(docId) { return NORM_DOCS.find((d) => d.id === docId) || { short: '' }; }
+
+/* ---------- Справочник: поиск (порт searchNorms) ---------- */
+function normalizeQuery(q) { return q.toLowerCase().replace(/,/g, '.').replace(/\s+/g, ' ').trim(); }
+const HAYSTACK_CACHE = new Map();
+function haystack(card) {
+  let h = HAYSTACK_CACHE.get(card.id);
+  if (!h) {
+    h = normalizeQuery([card.point, card.title, ...(card.body ?? []), ...(card.facts ?? []), ...card.tags, docById(card.docId).short + ' ' + docById(card.docId).title].join(' | '));
+    HAYSTACK_CACHE.set(card.id, h);
+  }
+  return h;
+}
+function searchNorms(query) {
+  const q = normalizeQuery(query);
+  if (!q) return NORM_CARDS;
+  const pointQuery = q.replace(/^(п\.?|пункт|табл\.?|таблица)\s*/, '');
+  if (/^[\d.]+$/.test(pointQuery) && /\d/.test(pointQuery)) {
+    return NORM_CARDS.filter((c) => c.point.replace(/^табл\.?\s*|^п\.?\s*/, '').startsWith(pointQuery));
+  }
+  const tokens = q.split(' ').filter(Boolean);
+  return NORM_CARDS.filter((card) => {
+    const h = haystack(card);
+    return tokens.every((t) => {
+      if (h.includes(t)) return true;
+      if (!/\d/.test(t) && t.length >= 5 && h.includes(t.slice(0, -2))) return true;
+      const syns = SEARCH_SYNONYMS[t];
+      return syns ? syns.some((s) => h.includes(s)) : false;
+    });
+  });
+}
+let normDocFilter = 'all';
+function renderNorms() {
+  const list = document.getElementById('norm-list');
+  const q = document.getElementById('norm-search').value;
+  let cards = searchNorms(q);
+  if (normDocFilter !== 'all') cards = cards.filter((c) => c.docId === normDocFilter);
+  const docsEl = document.getElementById('norm-docs');
+  if (!docsEl.children.length) {
+    docsEl.innerHTML = '<button class="chip norm" data-doc="all">Все документы</button>' + NORM_DOCS.map((d) => '<button class="chip norm" data-doc="' + d.id + '">' + esc(d.short) + '</button>').join('');
+    docsEl.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-doc]');
+      if (!b) return;
+      normDocFilter = b.dataset.doc;
+      [...docsEl.children].forEach((el) => { el.style.background = el.dataset.doc === normDocFilter ? 'var(--amber)' : ''; el.style.color = el.dataset.doc === normDocFilter ? '#111' : ''; });
+      renderNorms();
+    });
+  }
+  [...docsEl.children].forEach((el) => { el.style.background = el.dataset.doc === normDocFilter ? 'var(--amber)' : ''; el.style.color = el.dataset.doc === normDocFilter ? '#111' : ''; });
+  list.innerHTML = cards.length ? cards.map(cardHTML).join('') : '<div class="card">Ничего не найдено. Попробуйте «узо», «сечение», «просадка» или номер пункта, например «7.1.79».</div>';
+  return list.children.length;
+}
+function scrollNormAnchor(anchor) {
+  requestAnimationFrame(() => {
+    const el = document.getElementById(anchor);
+    if (el) {
+      el.scrollIntoView({ block: 'start' });
+      el.style.borderColor = 'var(--amber)';
+      setTimeout(() => { el.style.borderColor = ''; }, 2500);
+    }
+  });
+}
+
+/* ---------- Калькуляторы: метаданные ---------- */
+const INSTALLATION_OPTIONS = [
+  { id: 'wire-open', label: 'Провод — открыто (в воздухе)', kind: 'wire', column: 'open', tableLabel: 'табл. 1.3.4/1.3.5' },
+  { id: 'wire-one-three-tube', label: 'Провод в трубе — один трёхжильный', kind: 'wire', column: 'oneThreeCoreInTube', tableLabel: 'табл. 1.3.4/1.3.5' },
+  { id: 'wire-one-two-tube', label: 'Провод в трубе — один двухжильный', kind: 'wire', column: 'oneTwoCoreInTube', tableLabel: 'табл. 1.3.4/1.3.5' },
+  { id: 'wire-two-single-tube', label: 'Два одножильных в трубе', kind: 'wire', column: 'twoSingleInTube', tableLabel: 'табл. 1.3.4/1.3.5' },
+  { id: 'wire-three-single-tube', label: 'Три одножильных в трубе', kind: 'wire', column: 'threeSingleInTube', tableLabel: 'табл. 1.3.4/1.3.5' },
+  { id: 'wire-four-single-tube', label: 'Четыре одножильных в трубе', kind: 'wire', column: 'fourSingleInTube', tableLabel: 'табл. 1.3.4/1.3.5' },
+  { id: 'cable-three-air', label: 'Кабель в воздухе — трёхжильный', kind: 'cable', column: 'threeCoreInAir', tableLabel: 'табл. 1.3.6/1.3.7' },
+  { id: 'cable-two-air', label: 'Кабель в воздухе — двухжильный', kind: 'cable', column: 'twoCoreInAir', tableLabel: 'табл. 1.3.6/1.3.7' },
+  { id: 'cable-single-air', label: 'Кабель в воздухе — одножильные', kind: 'cable', column: 'singleInAir', tableLabel: 'табл. 1.3.6/1.3.7' },
+  { id: 'cable-two-ground', label: 'Кабель в земле — двухжильный', kind: 'cable', column: 'twoCoreInGround', tableLabel: 'табл. 1.3.6/1.3.7' },
+  { id: 'cable-three-ground', label: 'Кабель в земле — трёхжильный', kind: 'cable', column: 'threeCoreInGround', tableLabel: 'табл. 1.3.6/1.3.7' },
+];
+function optHTML(v, label, sel) { return '<option value="' + esc(v) + '"' + (sel === v ? ' selected' : '') + '>' + esc(label) + '</option>'; }
+function radioLine(name, options, checked) {
+  return '<div class="radio-line">' + options.map((o) => '<label><input type="radio" name="' + name + '" value="' + esc(o.v) + '"' + (o.v === checked ? ' checked' : '') + '><span class="opt">' + esc(o.l) + '</span></label>').join('') + '</div>';
+}
+function radioVal(name, fallback) {
+  const el = document.querySelector('input[name="' + name + '"]:checked');
+  return el ? el.value : fallback;
+}
+const VERDICT_TITLE = { ok: 'Норма выполняется', warning: 'Есть замечания', danger: 'Норма НЕ выполняется' };
+function verdictHTML(res, titleLines) {
+  const cls = res.status === 'ok' ? 'ok' : (res.status === 'warning' ? 'warning' : 'danger');
+  let html = '<div class="verdict ' + cls + '"><div class="vtitle">' + VERDICT_TITLE[cls] + (titleLines ? ' · ' + titleLines : '') + '</div>';
+  if (res.warnings && res.warnings.length) html += '<ul>' + res.warnings.map((w) => '<li>' + esc(w) + '</li>').join('') + '</ul>';
+  html += '</div>';
+  return html;
+}
+function stepsHTML(steps) {
+  if (!steps || !steps.length) return '';
+  return '<div class="steps"><div class="kicker" style="margin-bottom:6px">Пошаговое решение</div>' + steps.map((s) => {
+    let h = '<div class="step"><div class="st-title">' + esc(s.title) + '</div>';
+    if (s.formula) h += '<div class="st-formula">' + esc(s.formula) + '</div>';
+    if (s.substitution) h += '<div class="st-sub">' + esc(s.substitution) + '</div>';
+    if (s.norm) h += '<div style="margin-top:6px"><a class="chip norm" href="#/norms" data-norm="' + esc(s.norm.anchor) + '">' + esc(s.norm.label) + '</a></div>';
+    return h + '</div>';
+  }).join('') + '</div>';
+}
+
+const CALC_DEFS = {
+  cable: {
+    icon: '🔌', title: 'Сечение кабеля', short: 'Ток нагрузки → сечение → автомат',
+    desc: 'Сечение по длительно допустимому току ПУЭ (табл. 1.3.4–1.3.7) с поправками на температуру (1.3.3) и пучки (1.3.12); автомат — по правилу IB ≤ In ≤ IZ (ГОСТ Р 50571.4.43, п. 433.1).',
+    form() {
+      return '<div class="card form">' +
+        '<div class="frow" style="margin-bottom:12px"><div style="flex:2 1 260px"><label class="f">Режим ввода</label>' + radioLine('c-mode', [{ v: 'power', l: 'Мощность, кВт' }, { v: 'current', l: 'Ток, А' }], 'power') + '</div></div>' +
+        '<div class="frow"><div id="c-power-w"><label class="f">Мощность, кВт</label><input type="number" id="c-kw" value="5" step="0.1" min="0"></div>' +
+        '<div id="c-current-w" style="display:none"><label class="f">Ток нагрузки, А</label><input type="number" id="c-i" value="20" step="0.5" min="0"></div>' +
+        '<div><label class="f">Сеть</label><select id="c-phases"><option value="1">1ф · 220 В</option><option value="3">3ф · 380 В</option></select></div>' +
+        '<div><label class="f">cos φ</label><input type="number" id="c-cos" value="1" step="0.05" min="0.1" max="1"></div>' +
+        '<div><label class="f">Жила</label><select id="c-mat"><option value="cu">Медь</option><option value="al">Алюминий</option></select></div></div>' +
+        '<div class="frow" style="margin-top:12px"><div style="flex:2 1 280px"><label class="f">Тип линии и прокладка</label><select id="c-install">' + INSTALLATION_OPTIONS.map((o) => optHTML(o.id, o.label + ' · ' + o.tableLabel, 'cable-three-air')).join('') + '</select></div>' +
+        '<div><label class="f">Среда, °C</label><select id="c-temp">' + [-5, 0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50].map((t) => optHTML(t, (t > 0 ? '+' : '') + t, 25)).join('') + '</select></div>' +
+        '<div><label class="f">В пучке, шт.</label><input type="number" id="c-bundle" value="1" min="1" max="30" step="1"></div>' +
+        '<div><label class="f">Автомат</label><select id="c-brk"><option value="auto">Подобрать по правилу</option>' + BREAKER_RATINGS_A.map((r) => optHTML(r, r + ' А (задан)')).join('') + '</select></div></div>' +
+        '<div class="frow" style="margin-top:12px"><div><label class="f">Изоляция жил</label><select id="c-ins"><option value="65">65 °C (ПВХ)</option><option value="70">70 °C (СПЭ)</option></select></div></div>' +
+        '<p style="margin-top:14px"><button class="btn" id="c-go">Рассчитать</button></p></div><div id="c-out"></div>';
+    },
+    init(root) {
+      root.querySelectorAll('input[name="c-mode"]').forEach((r) => r.addEventListener('change', () => {
+        const mode = radioVal('c-mode', 'power');
+        document.getElementById('c-power-w').style.display = mode === 'power' ? '' : 'none';
+        document.getElementById('c-current-w').style.display = mode === 'current' ? '' : 'none';
+      }));
+      document.getElementById('c-go').addEventListener('click', runCalc);
+    },
+    compute() {
+      const mode = radioVal('c-mode', 'power');
+      const inst = INSTALLATION_OPTIONS.find((o) => o.id === str('c-install'));
+      const brkRaw = str('c-brk');
+      return calcCable({
+        mode, powerKw: num('c-kw') ?? 0, currentA: num('c-i') ?? 0,
+        phases: Number(str('c-phases')), cosPhi: num('c-cos') ?? 1,
+        material: str('c-mat'), kind: inst.kind, column: inst.column,
+        ambientC: Number(str('c-temp')), bundleCount: num('c-bundle') ?? 1,
+        breakerA: brkRaw === 'auto' ? 'auto' : Number(brkRaw),
+        insulationC: Number(str('c-ins')),
+      });
+    },
+    render(res) {
+      const head = res.sectionMm2 !== null
+        ? 'Сечение ' + fmtSection(res.sectionMm2) + ' · автомат ' + fmt(res.breakerA, 0) + ' А · I_Z = ' + fmt(res.izCorrected) + ' А (с поправками)'
+        : 'Подходящего сечения нет';
+      const extra = '<div class="out" style="margin-top:14px">' +
+        '<div class="stat"><div class="k">Ток нагрузки IB</div><div class="v">' + fmt(res.ib) + ' А</div></div>' +
+        '<div class="stat"><div class="k">Автомат In</div><div class="v">' + (res.breakerA !== null ? fmt(res.breakerA, 0) + ' А' : '—') + '</div></div>' +
+        '<div class="stat"><div class="k">Сечение</div><div class="v">' + (res.sectionMm2 !== null ? fmtSection(res.sectionMm2) : '—') + '</div></div>' +
+        '<div class="stat"><div class="k">IZ с поправками</div><div class="v">' + (res.izCorrected !== null ? fmt(res.izCorrected) + ' А' : '—') + '</div></div></div>';
+      return verdictHTML(res, head) + extra + stepsHTML(res.steps);
+    },
+  },
+  breaker: {
+    icon: '🎚️', title: 'Автомат и защита линии', short: 'Номинал и кривая расцепления',
+    desc: 'Номинал из ряда ГОСТ IEC 60898-1-2020, зона мгновенного расцепления B/C/D, проверка координации с кабелем: IB ≤ In ≤ IZ (ГОСТ Р 50571.4.43, п. 433.1; ПУЭ 3.1.4).',
+    form() {
+      return '<div class="card form">' +
+        '<div class="frow"><div><label class="f">Ток нагрузки IB, А</label><input type="number" id="b-ib" value="20" step="0.5" min="0"></div>' +
+        '<div><label class="f">Кривая расцепления</label><select id="b-curve"><option value="B">B — 3…5·In (свет, розетки)</option><option value="C" selected>C — 5…10·In (общего назначения)</option><option value="D">D — 10…20·In (двигатели, сварка)</option></select></div>' +
+        '<div><label class="f">IZ кабеля, А (если известен)</label><input type="number" id="b-iz" value="" step="1" min="0" placeholder="можно оставить пустым"></div></div>' +
+        '<div style="margin-top:12px"><label class="f">Двигатели / сварка в нагрузке</label>' + radioLine('b-motor', [{ v: 'no', l: 'Нет' }, { v: 'yes', l: 'Есть' }], 'no') + '</div>' +
+        '<p style="margin-top:14px"><button class="btn" id="b-go">Подобрать автомат</button></p></div><div id="b-out"></div>';
+    },
+    compute() {
+      const iz = num('b-iz');
+      return calcBreaker({ ib: num('b-ib') ?? 0, curve: str('b-curve'), iz: iz, hasMotorLoads: radioVal('b-motor', 'no') === 'yes' });
+    },
+    render(res) {
+      const head = res.ratingA !== null ? 'Автомат ' + res.curve + fmt(res.ratingA, 0) + ' А' + (res.tripMaxA !== null ? ' · мгновенное расцепление ' + fmt(res.tripMinA, 0) + '…' + fmt(res.tripMaxA, 0) + ' А' : '') : 'Автомат подобрать не удалось';
+      return verdictHTML(res, head) + stepsHTML(res.steps);
+    },
+  },
+  rcd: {
+    icon: '🛡️', title: 'УЗО: уставка и утечка', short: 'Сколько мА и не будет ли ложных срабатываний',
+    desc: 'Уставка по месту установки (ПУЭ 7.1.48, 7.1.79, 7.1.82, 7.1.84) и проверка суммарной утечки: 0,4 мА · I_B + 10 мкА · L ≤ 1/3 · IΔn (ПУЭ 7.1.83).',
+    form() {
+      return '<div class="card form">' +
+        '<div class="frow"><div style="flex:2 1 260px"><label class="f">Где стоит линия</label><select id="r-loc">' + RCD_LOCATIONS.map((l) => optHTML(l.id, l.label, 'sockets')).join('') + '</select></div>' +
+        '<div><label class="f">Ток нагрузки, А</label><input type="number" id="r-load" value="16" step="0.5" min="0"></div>' +
+        '<div><label class="f">Длина фазного проводника, м</label><input type="number" id="r-len" value="50" step="1" min="0"></div>' +
+        '<div><label class="f">Тип УЗО</label><select id="r-type"><option value="A">A — + пульсирующий (рекомендуется)</option><option value="AC">AC — только переменный</option></select></div></div>' +
+        '<p style="margin-top:14px"><button class="btn" id="r-go">Проверить УЗО</button></p></div><div id="r-out"></div>';
+    },
+    compute() {
+      return calcRcd({ location: str('r-loc'), loadA: num('r-load') ?? 0, lengthM: num('r-len') ?? 0, rcdType: str('r-type') });
+    },
+    render(res) {
+      const head = 'УЗО ' + res.ratingMa + ' мА · утечка ' + fmt(res.leakageMa) + ' мА из допуска ' + fmt(res.leakageLimitMa) + ' мА';
+      return verdictHTML(res, head) + stepsHTML(res.steps);
+    },
+  },
+  'voltage-drop': {
+    icon: '💡', title: 'Падение напряжения', short: 'Дойдёт ли до дальнего конца',
+    desc: 'ΔU = 2·I·L·R0·cosφ/1000 (1ф) или √3·I·L·R0·cosφ/1000 (3ф); нормы 3 % свет / 5 % прочие (тип A) по табл. G.52.1 ГОСТ Р 50571.5.52, + добавка за длину свыше 100 м.',
+    form() {
+      return '<div class="card form">' +
+        '<div class="frow"><div><label class="f">Режим ввода</label>' + radioLine('v-mode', [{ v: 'power', l: 'Мощность, кВт' }, { v: 'current', l: 'Ток, А' }], 'current') + '</div>' +
+        '<div id="v-kw-w" style="display:none"><label class="f">Мощность, кВт</label><input type="number" id="v-kw" value="3" step="0.1" min="0"></div>' +
+        '<div id="v-i-w"><label class="f">Ток нагрузки, А</label><input type="number" id="v-i" value="10" step="0.5" min="0"></div>' +
+        '<div><label class="f">Сеть</label><select id="v-phases"><option value="1">1ф · 220 В</option><option value="3">3ф · 380 В</option></select></div>' +
+        '<div><label class="f">cos φ</label><input type="number" id="v-cos" value="1" step="0.05" min="0.1" max="1"></div></div>' +
+        '<div class="frow" style="margin-top:12px"><div><label class="f">Длина линии, м</label><input type="number" id="v-len" value="50" step="1" min="0"></div>' +
+        '<div><label class="f">Сечение, мм²</label><select id="v-sec">' + GOST_22483_COPPER_RESISTANCE.map((p) => optHTML(p.section, fmtSection(p.section), 2.5)).join('') + '</select></div>' +
+        '<div><label class="f">Жила</label><select id="v-mat"><option value="cu">Медь</option><option value="al">Алюминий</option></select></div>' +
+        '<div><label class="f">Нагрузка</label><select id="v-load"><option value="lighting">Освещение (3 %)</option><option value="other">Прочие (5 %)</option></select></div>' +
+        '<div><label class="f">Тип питания</label><select id="v-net"><option value="A">A — общая сеть НН</option><option value="B">B — собственный источник</option></select></div></div>' +
+        '<p style="margin-top:14px"><button class="btn" id="v-go">Посчитать ΔU</button></p></div><div id="v-out"></div>';
+    },
+    init(root) {
+      root.querySelectorAll('input[name="v-mode"]').forEach((r) => r.addEventListener('change', () => {
+        const mode = radioVal('v-mode', 'current');
+        document.getElementById('v-kw-w').style.display = mode === 'power' ? '' : 'none';
+        document.getElementById('v-i-w').style.display = mode === 'current' ? '' : 'none';
+      }));
+      document.getElementById('v-go').addEventListener('click', runCalc);
+    },
+    compute() {
+      const mode = radioVal('v-mode', 'current');
+      return calcVoltageDrop({ phases: Number(str('v-phases')), mode, powerKw: num('v-kw') ?? 0, currentA: num('v-i') ?? 0, cosPhi: num('v-cos') ?? 1, lengthM: num('v-len') ?? 0, sectionMm2: num('v-sec') ?? 2.5, material: str('v-mat'), loadType: str('v-load'), networkType: str('v-net') });
+    },
+    render(res) {
+      const head = 'ΔU = ' + fmt(res.deltaUpc, 2) + ' % (' + fmt(res.deltaUv, 2) + ' В) при норме ' + fmt(res.limitPc, 2) + ' %';
+      let html = verdictHTML(res, head) + '<div class="out" style="margin-top:14px">' +
+        '<div class="stat"><div class="k">Ток</div><div class="v">' + fmt(res.currentA) + ' А</div></div>' +
+        '<div class="stat"><div class="k">R0 жилы</div><div class="v">' + (res.r0 !== null ? fmt(res.r0) + ' Ом/км' : '—') + '</div></div>' +
+        '<div class="stat"><div class="k">Норма</div><div class="v">' + fmt(res.limitPc, 2) + ' %</div></div></div>';
+      if (res.suggestions && res.suggestions.length) {
+        html += '<div class="hintbox"><b>Ступени сечения выше:</b> ' + res.suggestions.map((s) => fmtSection(s.sectionMm2) + ' → ' + fmt(s.deltaUpc, 2) + ' %' + (s.ok ? ' ✓' : '')).join(' · ') + '</div>';
+      }
+      return html + stepsHTML(res.steps);
+    },
+  },
+  selectivity: {
+    icon: '🏠', title: 'Селективность защит', short: 'Вводной → групповой: кто отключится первым',
+    desc: 'Пара автоматов: ступени номиналов и зоны мгновенного расцепления (ГОСТ IEC 60898-1-2020). Пара УЗО: уставка и время вышестоящего ≥ 3× нижестоящего (ПУЭ 7.1.73).',
+    form() {
+      const devForm = (p) => '<div style="flex:1 1 260px"><label class="f">' + (p === 'u' ? 'Вводной (вышестоящий)' : 'Групповой (нижестоящий)') + '</label>' +
+        '<select id="s-' + p + '-type"><option value="breaker">Автомат</option><option value="rcd">УЗО</option></select>' +
+        '<div style="margin-top:8px"><label class="f">Номинал/уставка</label><select id="s-' + p + '-val">' + BREAKER_RATINGS_A.map((r) => optHTML(r, r + ' А', p === 'u' ? 40 : 16)).join('') + RCD_RATINGS_MA.map((r) => optHTML('rcd' + r, 'УЗО ' + r + ' мА')).join('') + '</select></div>' +
+        '<div style="margin-top:8px"><label class="f">Кривая (для автомата)</label><select id="s-' + p + '-curve">' + ['B', 'C', 'D'].map((c) => optHTML(c, c, p === 'u' ? 'C' : 'C')).join('') + '</select></div>' +
+        '<div style="margin-top:8px"><label class="f">Селективное УЗО тип S</label><select id="s-' + p + '-s"><option value="no">Нет</option><option value="yes">Да (тип S)</option></select></div></div>';
+      return '<div class="card form"><div class="frow">' + devForm('u') + devForm('d') + '</div>' +
+        '<div class="frow" style="margin-top:12px"><div><label class="f">Ток КЗ у группового, А (необязательно)</label><input type="number" id="s-ikz" value="" min="0" placeholder="можно оставить пустым"></div></div>' +
+        '<p style="margin-top:14px"><button class="btn" id="s-go">Проверить селективность</button></p></div><div id="s-out"></div>';
+    },
+    init(root) {
+      ['u', 'd'].forEach((p) => {
+        document.getElementById('s-' + p + '-type').addEventListener('change', () => {
+          const isRcd = document.getElementById('s-' + p + '-type').value === 'rcd';
+          document.getElementById('s-' + p + '-curve').disabled = isRcd;
+          document.getElementById('s-' + p + '-s').disabled = !isRcd;
+        });
+      });
+      document.getElementById('s-go').addEventListener('click', runCalc);
+    },
+    compute() {
+      const dev = (p) => {
+        if (str('s-' + p + '-type') === 'rcd') {
+          const ma = Number(str('s-' + p + '-val').replace('rcd', ''));
+          return { kind: 'rcd', settingMa: ma, selectiveS: str('s-' + p + '-s') === 'yes' };
+        }
+        return { kind: 'breaker', ratingA: Number(str('s-' + p + '-val')), curve: str('s-' + p + '-curve') };
+      };
+      const ikz = num('s-ikz');
+      return calcSelectivity({ upstream: dev('u'), downstream: dev('d'), ikzA: ikz === null ? undefined : ikz });
+    },
+    render(res) {
+      const title = { ok: 'Норма выполняется', warning: 'Есть замечания', danger: 'Норма НЕ выполняется' }[res.status];
+      let html = '<div class="verdict ' + res.status + '"><div class="vtitle">' + title + ' · ' + esc(res.verdict) + '</div></div>';
+      html += '<div class="steps">' + res.checks.map((c) => '<div class="step"><div class="st-title">' + esc(c.title) + '</div><div class="st-sub" style="font-family:inherit">' + esc(c.text) + '</div></div>').join('') + '</div>';
+      if (res.suggestions && res.suggestions.length) html += '<div class="hintbox"><b>Как исправить:</b><ul style="margin:6px 0 0 18px">' + res.suggestions.map((s) => '<li>' + esc(s.title) + '</li>').join('') + '</ul></div>';
+      html += stepsHTML([]);
+      return html;
+    },
+  },
+  'phase-zero': {
+    icon: '⚡', title: 'Петля фаза-нуль', short: 'Отключит ли автомат КЗ за 0,4 с',
+    desc: 'Z_линии = 2·L·R0·1,5/1000 + Z_внеш → I_кз = 220 В / Z_п. Проверка: I_кз ≥ верхняя граница зоны ЭМ-расцепителя (ПУЭ 1.7.79 — 0,4 с для 220 В; иначе УЗО обязательно по ПУЭ 7.1.72).',
+    form() {
+      return '<div class="card form">' +
+        '<div class="frow"><div><label class="f">Длина линии, м</label><input type="number" id="p-len" value="50" step="1" min="1"></div>' +
+        '<div><label class="f">Сечение, мм²</label><select id="p-sec">' + GOST_22483_COPPER_RESISTANCE.map((p) => optHTML(p.section, fmtSection(p.section), 2.5)).join('') + '</select></div>' +
+        '<div><label class="f">Жила</label><select id="p-mat"><option value="Cu">Медь</option><option value="Al">Алюминий</option></select></div></div>' +
+        '<div class="frow" style="margin-top:12px"><div><label class="f">Автомат, А</label><select id="p-brk">' + BREAKER_RATINGS_A.map((r) => optHTML(r, r + ' А', 16)).join('') + '</select></div>' +
+        '<div><label class="f">Кривая</label><select id="p-curve"><option value="B">B</option><option value="C" selected>C</option><option value="D">D</option></select></div>' +
+        '<div><label class="f">Z_внеш (трансформатор+сеть), Ом</label><input type="number" id="p-z" value="0.1" step="0.01" min="0"></div></div>' +
+        '<p style="margin-top:14px"><button class="btn" id="p-go">Проверить петлю</button></p></div><div id="p-out"></div>';
+    },
+    compute() {
+      return calcPhaseZero({ lengthM: num('p-len') ?? 0, sectionMm2: num('p-sec') ?? 2.5, material: str('p-mat'), breakerRatingA: Number(str('p-brk')), curve: str('p-curve'), zExternalOhm: num('p-z') ?? 0 });
+    },
+    render(res) {
+      const head = 'I_кз = ' + fmt(res.iScA, 0) + ' А при требуемых ' + fmt(res.requiredIscA, 0) + ' А · запас ' + fmt(res.marginPercent, 0) + ' %';
+      let html = '<div class="verdict ' + res.status + '"><div class="vtitle">' + (res.passes ? 'Отключение обеспечено' : 'Норма НЕ выполняется') + ' · ' + head + '</div><ul><li>' +
+        esc('Z_линии = ' + fmt(res.zLineOhm, 3) + ' Ом (коэфф. нагрева 1,5) · Z_п = ' + fmt(res.zTotalOhm, 3) + ' Ом · нормируемое время отключения ' + fmt(res.disconnectTimeS, 1) + ' с (ПУЭ 1.7.79).') + '</li></ul></div>';
+      if (!res.passes && res.suggestions) {
+        const s = res.suggestions;
+        const items = [];
+        if (s.biggerSection) items.push('Увеличить сечение до ' + fmtSection(s.biggerSection.sectionMm2) + ' → I_кз = ' + fmt(s.biggerSection.iScA, 0) + ' А');
+        if (s.softerBreaker) items.push('Снизить автомат до ' + s.softerBreaker.curve + s.softerBreaker.ratingA + ' (требует ' + fmt(s.softerBreaker.requiredIscA, 0) + ' А)');
+        items.push('УЗО обязательно по ПУЭ 7.1.72, если автомат не обеспечивает отключение за 0,4 с');
+        html += '<div class="hintbox"><b>Как исправить:</b><ul style="margin:6px 0 0 18px">' + items.map((i) => '<li>' + esc(i) + '</li>').join('') + '</ul></div>';
+      }
+      return html;
+    },
+  },
+  diameter: {
+    icon: '📏', title: 'Сечение по диаметру', short: 'Проверка кабеля штангенциркулем',
+    desc: 'S = n·π·d²/4 (d — диаметр одной проволоки, n — их число). Занижение ≤ 10 % — норма; 10–20 % — предупреждение; > 20 % — кабель не соответствует ГОСТ 22483-2012. Дополнительно контроль по сопротивлению жилы.',
+    form() {
+      return '<div class="card form">' +
+        '<div class="frow"><div><label class="f">Заявленное сечение, мм²</label><select id="d-sec">' + [1.5, 2.5, 4, 6, 10].map((s) => optHTML(s, fmtSection(s), 2.5)).join('') + '</select></div>' +
+        '<div><label class="f">Диаметр одной проволоки, мм</label><input type="number" id="d-dia" value="1.78" step="0.01" min="0.1"></div>' +
+        '<div><label class="f">Проволок в жиле</label><input type="number" id="d-n" value="1" step="1" min="1"></div>' +
+        '<div><label class="f">Жила</label><select id="d-mat"><option value="Cu">Медь</option><option value="Al">Алюминий</option></select></div></div>' +
+        '<p style="margin-top:14px"><button class="btn" id="d-go">Проверить кабель</button></p></div><div id="d-out"></div>';
+    },
+    compute() {
+      return calcDiameter({ declaredSectionMm2: num('d-sec') ?? 2.5, wireDiameterMm: num('d-dia') ?? 0, wiresCount: Math.round(num('d-n') ?? 1), material: str('d-mat') });
+    },
+    render(res) {
+      const title = { ok: 'Норма', warning: 'Предупреждение', danger: 'Опасно: несоответствие ГОСТ 22483-2012' }[res.status];
+      let html = '<div class="verdict ' + res.status + '"><div class="vtitle">' + title + '</div><ul><li>' +
+        esc('Фактическое сечение ' + fmt(res.actualSectionMm2, 2) + ' мм² при заявленном ' + fmtSection(res.declaredSectionMm2 ?? num('d-sec') ?? 0) + ' — занижение ' + fmt(res.understatementPercent, 1) + ' %.') + '</li>';
+      if (res.nominalDiameterMm) html += '<li>' + esc('Эталонный диаметр моножилы (класс 1) для этого сечения — ' + fmt(res.nominalDiameterMm, 2) + ' мм.') + '</li>';
+      if (res.resistance) html += '<li>' + esc('Контроль по сопротивлению: норма R0 ' + fmt(res.resistance.normOhmPerKm) + ' Ом/км, ожидаемо при фактическом сечении — ' + fmt(res.resistance.expectedOhmPerKm) + ' Ом/км ' + (res.resistance.exceeds ? '(выше нормы — сечение занижено)' : '') + '.') + '</li>';
+      html += '</ul></div>';
+      if (res.status === 'warning') html += '<div class="hintbox">Занижение 10–20 %: допустимый ток такого кабеля снижайте пропорционально фактическому сечению.</div>';
+      if (res.status === 'danger') html += '<div class="hintbox">Занижение больше 20 % — кабель не соответствует ГОСТ 22483-2012: не закладывать в работу, контроль также по удельному сопротивлению.</div>';
+      return html;
+    },
+  },
+  apartment: {
+    icon: '🏠', title: 'Шаблоны квартиры', short: 'Типовые группы: кабель, автомат, УЗО',
+    desc: 'Практика, согласованная с ПУЭ 7.1 и СП 256.1325800.2016. Готовые ответы для типовой квартиры — проверьте свой проект по калькуляторам выше.',
+    form() { return ''; },
+    render() {
+      const rows = APARTMENT_TEMPLATES.map((t) => '<tr><td>' + esc(t.title) + '</td><td class="n">' + esc(t.cable) + '</td><td>' + esc(fmtSection(t.sectionMm2)) + '</td><td>' + esc((t.breakerCurve ? t.breakerCurve : '') + t.breakerA + ' А') + '</td><td>' + esc(t.rcdMa ? t.rcdMa + ' мА тип ' + (t.rcdType ?? '') : '—') + '</td><td class="n">' + esc(t.note ?? '') + '</td></tr>').join('');
+      return '<div class="card"><div style="overflow-x:auto"><table class="tbl"><tr><th>Группа</th><th>Кабель</th><th>Сечение</th><th>Автомат</th><th>УЗО</th><th>Примечание</th></tr>' + rows + '</table></div>' +
+        '<div class="hintbox" style="margin-top:12px"><b>Минимумы СП 256.1325800.2016, п. 12.3:</b> линии освещения — не менее 1,5 мм² (медь), розеточные линии — 2,5 мм² (рекомендация). Норма падения напряжения групповых сетей — СП 256, п. 10.2.</div></div>';
+    },
+  },
+};
+
+function runCalc() {
+  const active = currentCalcId;
+  const def = CALC_DEFS[active];
+  const out = document.getElementById(active === 'cable' ? 'c-out' : active === 'breaker' ? 'b-out' : active === 'rcd' ? 'r-out' : active === 'voltage-drop' ? 'v-out' : active === 'selectivity' ? 's-out' : active === 'phase-zero' ? 'p-out' : 'd-out');
+  if (!def || !out) return;
+  try {
+    const res = def.compute();
+    out.innerHTML = def.render(res);
+  } catch (e) {
+    out.innerHTML = '<div class="verdict danger"><div class="vtitle">Ошибка расчёта</div><ul><li>' + esc(e.message) + '</li></ul></div>';
+  }
+}
+
+let currentCalcId = null;
+const CALC_LIST = [
+  ['cable', 'Сечение кабеля'],
+  ['breaker', 'Автомат'],
+  ['rcd', 'УЗО'],
+  ['voltage-drop', 'Падение напряжения'],
+  ['selectivity', 'Селективность'],
+  ['phase-zero', 'Петля фаза-нуль'],
+  ['diameter', 'Сечение по диаметру'],
+  ['apartment', 'Шаблоны квартиры'],
+];
+function renderCalc(id) {
+  const root = document.getElementById('calc-content');
+  if (id === 'hub' || !CALC_DEFS[id]) {
+    root.innerHTML = '<div class="kicker">7 расчётов + справочник квартиры</div><h2>Калькуляторы</h2><p class="sub">Считают офлайн, каждое число со ссылкой на пункт норматива.</p><div class="grid g3" style="margin-top:16px">' +
+      CALC_LIST.map(([cid, name]) => { const d = CALC_DEFS[cid]; return '<a class="calc-tile" href="#/calc/' + cid + '" data-nav><span class="ic">' + d.icon + '</span><div class="t">' + esc(d.title) + '</div><div class="d">' + esc(d.short) + '</div></a>'; }).join('') + '</div>';
+    currentCalcId = null;
+    return;
+  }
+  const def = CALC_DEFS[id];
+  currentCalcId = id;
+  root.innerHTML = '<div class="breadcrumb"><a href="#/calc" data-nav>Калькуляторы</a> → ' + esc(def.title) + '</div>' +
+    '<div class="kicker">' + def.icon + ' ' + esc(def.short) + '</div><h2>' + esc(def.title) + '</h2><p class="sub">' + esc(def.desc) + '</p>' +
+    '<div style="margin-top:16px">' + def.form() + '</div>';
+  if (def.init) def.init(root);
+  if (def.compute) runCalc();
+  else document.getElementById('calc-content').insertAdjacentHTML('beforeend', def.render());
+  document.querySelectorAll('#calc-content a.chip[data-norm], #calc-content a.chip.norm[href^="#/norms"]').forEach((a) => a.addEventListener('click', () => { sessionStorage.setItem('normAnchor', a.dataset.norm || ''); }));
+}
+
+/* ---------- Таблица кВт ↔ А ---------- */
+function renderKwTable() {
+  const el = document.getElementById('kw-table');
+  if (!el) return;
+  const kws = [0.5, 1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10, 12, 15];
+  el.innerHTML = '<tr><th>Мощность, кВт</th>' + kws.map((k) => '<th>' + fmt(k, 1) + '</th>').join('') + '</tr>' +
+    '<tr><td>1ф · 220 В · cosφ = 1 → I, А</td>' + kws.map((k) => '<td>' + fmt((k * 1000) / 220, 1) + '</td>').join('') + '</tr>' +
+    '<tr><td>3ф · 380 В · cosφ = 1 → I, А</td>' + kws.map((k) => '<td>' + fmt((k * 1000) / (SQRT3 * 380), 1) + '</td>').join('') + '</tr>';
+}
+
+/* ---------- Мини-калькулятор на главной ---------- */
+function initMiniCalc() {
+  const sel = document.getElementById('mini-install');
+  const miniOpts = ['cable-three-air', 'cable-two-air', 'cable-three-ground', 'wire-open', 'wire-one-three-tube'];
+  sel.innerHTML = miniOpts.map((id) => { const o = INSTALLATION_OPTIONS.find((x) => x.id === id); return optHTML(o.id, o.label, 'cable-three-air'); }).join('');
+  const run = () => {
+    const inst = INSTALLATION_OPTIONS.find((o) => o.id === sel.value);
+    const res = calcCable({ mode: 'power', powerKw: num('mini-kw') ?? 0, phases: Number(str('mini-phases')), cosPhi: 1, material: str('mini-material'), kind: inst.kind, column: inst.column, ambientC: 25, bundleCount: 1, breakerA: 'auto', insulationC: 65 });
+    document.getElementById('mini-out').innerHTML =
+      '<div class="stat"><div class="k">Ток нагрузки</div><div class="v">' + fmt(res.ib) + ' А</div></div>' +
+      '<div class="stat"><div class="k">Сечение</div><div class="v">' + (res.sectionMm2 !== null ? fmtSection(res.sectionMm2) : '—') + '</div></div>' +
+      '<div class="stat"><div class="k">Автомат</div><div class="v">' + (res.breakerA !== null ? fmt(res.breakerA, 0) + ' А' : '—') + '</div></div>' +
+      '<div class="stat"><div class="k">IZ с поправками</div><div class="v">' + (res.izCorrected !== null ? fmt(res.izCorrected) + ' А' : '—') + '</div></div>';
+  };
+  ['mini-kw', 'mini-phases', 'mini-material', 'mini-install'].forEach((id) => document.getElementById(id).addEventListener('input', run));
+  run();
+}
+
+/* ---------- Роутер ---------- */
+const VIEWS = ['home', 'calc', 'norms', 'shchity', 'elektro', 'safety'];
+function route() {
+  const h = location.hash.replace(/^#/, '') || '/';
+  const parts = h.split('/').filter(Boolean);
+  let view = 'home';
+  let param = null;
+  if (parts[0] === 'calc') { view = 'calc'; param = parts[1] || 'hub'; }
+  else if (VIEWS.includes(parts[0])) { view = parts[0]; }
+  VIEWS.forEach((v) => document.getElementById('view-' + v).classList.toggle('on', v === view));
+  document.querySelectorAll('nav.main a').forEach((a) => {
+    const href = a.getAttribute('href').replace('#', '');
+    const active = (view === 'calc' && (href === '/calc' || (param && href === '/calc/' + param))) || (href === '/' + (view === 'home' ? '' : view)) || (href === '/' && view === 'home');
+    a.classList.toggle('active', view === 'calc' ? href === '/calc' : active);
+  });
+  if (view === 'calc') renderCalc(param);
+  if (view === 'norms') {
+    renderNorms();
+    const anchor = sessionStorage.getItem('normAnchor');
+    if (anchor) { sessionStorage.removeItem('normAnchor'); scrollNormAnchor(anchor); }
+    else window.scrollTo({ top: 0 });
+  } else if (view !== 'calc') {
+    window.scrollTo({ top: 0 });
+  }
+  if (view === 'elektro') renderKwTable();
+}
+window.addEventListener('hashchange', route);
+
+document.addEventListener('click', (e) => {
+  const chip = e.target.closest('a.chip[data-norm]');
+  if (chip) sessionStorage.setItem('normAnchor', chip.dataset.norm);
+});
+
+/* ---------- Инициализация ---------- */
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+function boot() {
+  initMiniCalc();
+  route();
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  }
+}
+
+</script>
+</body>
+</html>
