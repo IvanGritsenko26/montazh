@@ -15,8 +15,10 @@ const template = readFileSync(join(dist, 'index.html'), 'utf8');
 const site = (process.env.VITE_SITE_URL || '').replace(/\/$/, '');
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 
+const paths = [];
 for (const seg of segments) {
   const { html, title, description, path } = render(seg);
+  paths.push(path);
   const head = [
     `<title>${esc(title)}</title>`,
     `<meta name="description" content="${esc(description)}" />`,
@@ -35,3 +37,21 @@ for (const seg of segments) {
   console.log(`пре-рендер ${path} → ${out.replace(root + '/', '')} (${Math.round(page.length / 1024)} КБ)`);
 }
 rmSync(join(root, 'dist-ssr'), { recursive: true, force: true });
+
+// Карта сайта и robots.txt с адресом карты — чтобы Яндекс и Google нашли все посадки.
+// Без VITE_SITE_URL (локальная сборка) остаётся robots.txt из public/.
+if (site) {
+  const today = new Date().toISOString().slice(0, 10);
+  const urls = paths
+    .map((p) => `  <url>\n    <loc>${site}${p}</loc>\n    <lastmod>${today}</lastmod>\n    <priority>${p === '/' ? '1.0' : '0.8'}</priority>\n  </url>`)
+    .join('\n');
+  writeFileSync(
+    join(dist, 'sitemap.xml'),
+    `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`,
+  );
+  writeFileSync(
+    join(dist, 'robots.txt'),
+    `User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: ${site}/sitemap.xml\n`,
+  );
+  console.log(`карта сайта: ${paths.length} адреса → dist/sitemap.xml, robots.txt`);
+}
