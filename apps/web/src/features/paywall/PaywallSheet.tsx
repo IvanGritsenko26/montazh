@@ -11,6 +11,7 @@ import { cn } from '@/lib/utils';
 import { track } from '@/lib/track';
 import { usePlanStore } from '@/stores/plan';
 import { PAYWALL_TITLE, usePaywall } from './paywall';
+import { platform } from '@/features/platform/platform';
 
 export function PaywallSheet() {
   const { open, trigger, context, onUnlock, close } = usePaywall();
@@ -18,6 +19,8 @@ export function PaywallSheet() {
   const [period, setPeriod] = useState<BillingPeriod>('year');
   const navigate = useNavigate();
   if (!open) return null;
+  const p = platform();
+  const payLabel = p === 'telegram' ? 'Оплатить звёздами Telegram' : p === 'max' ? 'Оплатить на сайте по СБП' : 'Оплатить через СБП';
   const brigada = trigger === 'brigada';
   const plan = brigada ? 'brigada' : 'pro';
   const benefits = brigada ? PLAN_FEATURES.brigada.slice(1, 4) : [PLAN_FEATURES.pro[0]!, PLAN_FEATURES.pro[2]!, PLAN_FEATURES.pro[1]!];
@@ -66,17 +69,17 @@ export function PaywallSheet() {
           <>
             <Button size="lg" className="mt-2 w-full" onClick={trial}>Попробовать {TRIAL_DAYS[plan]} {brigada ? 'дней' : 'дней'} бесплатно</Button>
             <p className="mt-1 text-center text-xs text-muted-foreground">Без карты. Через {TRIAL_DAYS[plan]} {brigada ? 'дней' : 'дней'} останется бесплатная версия, ничего не спишется.</p>
-            <button type="button" onClick={() => pay()} className="mt-1 h-10 w-full text-sm font-medium underline-offset-2 hover:underline">Сразу оплатить через СБП</button>
+            <button type="button" onClick={() => pay()} className="mt-1 h-10 w-full text-sm font-medium underline-offset-2 hover:underline">{p === 'telegram' ? 'Сразу оплатить звёздами' : p === 'max' ? 'Сразу оплатить на сайте' : 'Сразу оплатить через СБП'}</button>
           </>
         ) : (
           <>
-            <Button size="lg" className="mt-2 w-full" onClick={() => pay()}>Оплатить через СБП</Button>
-            <button type="button" onClick={() => pay('card')} className="mt-1 h-10 w-full text-sm text-muted-foreground underline-offset-2 hover:underline">Картой</button>
+            <Button size="lg" className="mt-2 w-full" onClick={() => pay()}>{payLabel}</Button>
+            {p === 'pwa' ? <button type="button" onClick={() => pay('card')} className="mt-1 h-10 w-full text-sm text-muted-foreground underline-offset-2 hover:underline">Картой</button> : null}
           </>
         )}
         <button type="button" onClick={() => { track('paywall_cta', 'later'); close(); }} className="h-11 w-full text-sm text-muted-foreground">Не сейчас, оставить бесплатную версию</button>
         <p className="text-center text-[11px] text-muted-foreground">
-          Отмена в 1 тап в профиле · <Link to="/oferta" onClick={close} className="underline">Оферта</Link> · Оплата по СБП или картой
+          Без автосписаний · <Link to="/oferta" onClick={close} className="underline">Оферта</Link>{p === 'pwa' ? ' · Оплата по СБП или картой' : ''}
         </p>
       </div>
     </div>

@@ -12,6 +12,7 @@ import type { Db } from './db.js';
 import { authRoutes } from './routes/auth.js';
 import { billingRoutes } from './routes/billing.js';
 import { syncRoutes } from './routes/sync.js';
+import { platformRoutes } from './routes/platform.js';
 
 export const COOKIE = 'mz';
 
@@ -53,5 +54,6 @@ export async function buildApp(db: Db, cfg: Config, opts: { logger?: boolean } =
   await app.register(authRoutes);
   await app.register(billingRoutes);
   await app.register(syncRoutes);
+  await app.register(platformRoutes);
   return app;
 }

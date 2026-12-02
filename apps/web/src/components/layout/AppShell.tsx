@@ -5,7 +5,7 @@ import { OfflineBadge } from './OfflineBadge';
 import { UpdateToast } from './UpdateToast';
 import { InstallPrompt } from './InstallPrompt';
 import { PaywallSheet } from '@/features/paywall/PaywallSheet';
-import { useAccountSync } from '@/features/sync/useSync';
+import { useAccountSync, usePlatformBackButton } from '@/features/sync/useSync';
 
 const TABS = [
   { to: '/home', label: 'Главная', icon: Home },
@@ -18,6 +18,7 @@ const TABS = [
 export function AppShell() {
   const { pathname } = useLocation();
   useAccountSync();
+  usePlatformBackButton();
   return (
     <div className="min-h-dvh lg:flex">
       {/* Боковое меню на ширине ≥ 1024 px */}

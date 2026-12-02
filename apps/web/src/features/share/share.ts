@@ -1,5 +1,9 @@
-/** «Поделиться»: Web Share API, иначе — копирование в буфер. Возвращает, что произошло. */
+/** «Поделиться»: в мессенджере — его средствами, иначе Web Share API или копирование в буфер. */
+import { platformShare } from '@/features/platform/platform';
+
 export async function shareOrCopy(data: { title: string; text?: string; url?: string }): Promise<'shared' | 'copied' | 'failed'> {
+  const viaApp = await platformShare(data.text ?? data.title, data.url);
+  if (viaApp) return viaApp;
   try {
     if (navigator.share) {
       await navigator.share(data);

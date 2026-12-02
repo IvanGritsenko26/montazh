@@ -13,19 +13,33 @@ const Creds = z.object({
   source: z.string().trim().max(40).optional(),
 });
 
-interface UserRow { id: string; email: string | null; name: string | null; plan: string; plan_until: Date | null; plan_lifetime: boolean; trial_used: boolean; pass_hash?: string | null }
+interface UserRow { id: string; email: string | null; name: string | null; tg_id?: string | null; max_id?: string | null; plan: string; plan_until: Date | null; plan_lifetime: boolean; trial_used: boolean; pass_hash?: string | null }
 
 export function userView(u: UserRow) {
-  return { id: u.id, email: u.email, name: u.name, trialUsed: u.trial_used, ...planView(u) };
+  return { id: u.id, email: u.email, name: u.name, trialUsed: u.trial_used, telegram: !!u.tg_id, max: !!u.max_id, ...planView(u) };
+}
+
+export const USER_COLS = 'id, email, name, plan, plan_until, plan_lifetime, trial_used, tg_id, max_id';
+
+/**
+ * Сессия — httpOnly-cookie (SameSite=Lax). Токен возвращается и в ответе: мини-апп
+ * в iframe Telegram Web может не получить cookie и шлёт его в заголовке Authorization.
+ */
+export async function setSession(app: FastifyInstance, reply: FastifyReply, userId: string): Promise<string> {
+  const token = await reply.jwtSign({ sub: userId });
+  reply.setCookie(COOKIE, token, {
+    path: '/', httpOnly: true, sameSite: 'lax', secure: app.cfg.cookieSecure, maxAge: 180 * 24 * 3600,
+  });
+  return token;
+}
+
+export async function loadUser(app: FastifyInstance, id: string) {
+  const r = await app.db.query<UserRow>(`SELECT ${USER_COLS} FROM users WHERE id = $1`, [id]);
+  return r.rows[0] ? userView(r.rows[0]) : null;
 }
 
 export async function authRoutes(app: FastifyInstance) {
-  const setSession = async (reply: FastifyReply, userId: string) => {
-    const token = await reply.jwtSign({ sub: userId });
-    reply.setCookie(COOKIE, token, {
-      path: '/', httpOnly: true, sameSite: 'lax', secure: app.cfg.cookieSecure, maxAge: 180 * 24 * 3600,
-    });
-  };
+  const setSession_ = (reply: FastifyReply, userId: string) => setSession(app, reply, userId);
   const strict = { config: { rateLimit: { max: 10, timeWindow: '1 minute' } } };
 
   app.post('/api/auth/register', strict, async (req, reply) => {
@@ -37,10 +51,10 @@ export async function authRoutes(app: FastifyInstance) {
     const id = randomUUID();
     const r = await app.db.query<UserRow>(
       `INSERT INTO users (id, email, pass_hash, name, first_source) VALUES ($1, $2, $3, $4, $5)
-       RETURNING id, email, name, plan, plan_until, plan_lifetime, trial_used`,
+       RETURNING ${USER_COLS}`,
       [id, email, await hashPassword(password), name ?? null, source ?? null],
     );
-    await setSession(reply, id);
+    await setSession_(reply, id);
     return { user: userView(r.rows[0]!) };
   });
 
@@ -48,13 +62,13 @@ export async function authRoutes(app: FastifyInstance) {
     const p = Creds.pick({ email: true, password: true }).safeParse(req.body);
     if (!p.success) return reply.code(400).send({ error: 'Проверьте e-mail и пароль' });
     const r = await app.db.query<UserRow>(
-      'SELECT id, email, name, plan, plan_until, plan_lifetime, trial_used, pass_hash FROM users WHERE email = $1', [p.data.email],
+      `SELECT ${USER_COLS}, pass_hash FROM users WHERE email = $1`, [p.data.email],
     );
     const u = r.rows[0];
     if (!u || !(await verifyPassword(p.data.password, u.pass_hash ?? null))) {
       return reply.code(401).send({ error: 'Неверный e-mail или пароль' });
     }
-    await setSession(reply, u.id);
+    await setSession_(reply, u.id);
     return { user: userView(u) };
   });
 
@@ -64,10 +78,8 @@ export async function authRoutes(app: FastifyInstance) {
   });
 
   app.get('/api/me', { preHandler: app.requireUser }, async (req, reply) => {
-    const r = await app.db.query<UserRow>(
-      'SELECT id, email, name, plan, plan_until, plan_lifetime, trial_used FROM users WHERE id = $1', [req.user.sub],
-    );
-    if (!r.rows[0]) return reply.code(401).send({ error: 'Войдите в аккаунт' });
-    return { user: userView(r.rows[0]) };
+    const user = await loadUser(app, req.user.sub);
+    if (!user) return reply.code(401).send({ error: 'Войдите в аккаунт' });
+    return { user };
   });
 }

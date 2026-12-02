@@ -12,9 +12,19 @@ export interface Config {
   maxBotToken: string;
   /** Демо-оплата без ключей: только вне production или при DEMO_PAYMENTS=1 */
   demoPayments: boolean;
+  /** Секрет вебхука бота (заголовок X-Telegram-Bot-Api-Secret-Token) */
+  telegramWebhookSecret: string;
+  /** Цены в Telegram Stars — утверждает владелец; пока не заданы, оплаты в Telegram нет */
+  starsPrices: { month: number; year: number; lifetime: number } | null;
+  supportEmail: string;
 }
 
 const env = (k: string) => process.env[k]?.trim() ?? '';
+
+function stars(): Config['starsPrices'] {
+  const m = Number(env('STARS_PRO_MONTH')), y = Number(env('STARS_PRO_YEAR')), l = Number(env('STARS_PRO_LIFETIME'));
+  return m > 0 && y > 0 && l > 0 ? { month: Math.round(m), year: Math.round(y), lifetime: Math.round(l) } : null;
+}
 
 export function loadConfig(): Config {
   const jwtSecret = env('JWT_SECRET');
@@ -33,6 +43,9 @@ export function loadConfig(): Config {
     yookassa: ys && yk ? { shopId: ys, secretKey: yk } : null,
     telegramBotToken: env('TELEGRAM_BOT_TOKEN'),
     maxBotToken: env('MAX_BOT_TOKEN'),
+    telegramWebhookSecret: env('TELEGRAM_WEBHOOK_SECRET'),
+    starsPrices: stars(),
+    supportEmail: env('SUPPORT_EMAIL'),
     demoPayments: env('DEMO_PAYMENTS') === '1' || (process.env.NODE_ENV !== 'production' && env('DEMO_PAYMENTS') !== '0'),
   };
 }
