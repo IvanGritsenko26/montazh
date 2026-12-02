@@ -1,7 +1,10 @@
 /** «Нагрузка линии»: список потребителей → Σ кВт → ток → сечение и автомат (calcLoad). */
 import { useMemo, useState } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
-import { BOARD_GROUP_PRESETS } from '@montazh/norms-data/board';
+import { BOARD_GROUP_PRESETS, CABLE_PRICE_PER_M, DEVICE_PRICES } from '@montazh/norms-data/board';
+import { ToEstimateButton } from '@/components/ToEstimateButton';
+import { lineMaterialPrices, rowsFromLine } from '@/features/estimate/model';
+import { useOverrides, useRegionK } from '@/stores/estimate';
 import { cableBrandLabel } from '@montazh/norms-data/cableBrands';
 import { INSTALLATION_OPTIONS, type InstallationColumn } from '@montazh/calc-core/cable';
 import { calcLoad, type LoadItem } from '@montazh/calc-core/load';
@@ -27,6 +30,9 @@ export function LoadCalc({ onOpenNorm }: CalcProps) {
   const [cosPhi, setCosPhi] = useState('0,95');
   const [installId, setInstallId] = useState('wire-one-three-tube');
   const [libId, setLibId] = useState(LIBRARY[0]!.id);
+  const [lengthM, setLengthM] = useState('15');
+  const regionK = useRegionK();
+  const overrides = useOverrides();
   const install = INSTALLATION_OPTIONS.find((o) => o.id === installId) ?? INSTALLATION_OPTIONS[0]!;
   const phases = phasesStr === '3' ? 3 : 1;
 
@@ -72,6 +78,7 @@ export function LoadCalc({ onOpenNorm }: CalcProps) {
         <CalcField label="Способ прокладки"><SelectInput value={installId} onChange={setInstallId} options={INSTALLATION_OPTIONS.map((o) => ({ value: o.id, label: o.label }))} /></CalcField>
         <CalcField label="Коэффициент одновременности" hint="0…1"><NumInput value={demand} onChange={setDemand} /></CalcField>
         <CalcField label="cos φ"><NumInput value={cosPhi} onChange={setCosPhi} /></CalcField>
+        <CalcField label="Длина линии" hint="для сметы"><NumInput value={lengthM} onChange={setLengthM} unit="м" /></CalcField>
       </div>
       <ResultPanel
         status={c.status}
@@ -85,6 +92,13 @@ export function LoadCalc({ onOpenNorm }: CalcProps) {
         norm={<NormChip label={c.tableRef.label} anchor={c.tableRef.anchor} onOpen={onOpenNorm} />}
       />
       <WarningList items={c.warnings} />
+      {c.sectionMm2 ? (
+        <ToEstimateButton className="w-full" title="Смета: линия" getRows={() => rowsFromLine({
+          title: rows.map((r) => r.title).join(', '), cableBrand: cableBrandLabel('cu', phases, c.sectionMm2!),
+          cableMeters: parseNum(lengthM, 15) * 1.15, breakerLabel: c.breakerA ? `${c.breakerA} А` : null, rcdLabel: null,
+          ...lineMaterialPrices(c.sectionMm2, phases, false, false, CABLE_PRICE_PER_M, DEVICE_PRICES),
+        }, regionK, overrides)} />
+      ) : null}
       <SolutionSteps steps={c.steps} />
       <Disclaimer />
     </div>

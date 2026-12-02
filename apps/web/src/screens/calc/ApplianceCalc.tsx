@@ -3,7 +3,10 @@
  * Тонкий слой поверх planBoard (одна линия), формулы не дублируются.
  */
 import { useMemo, useState } from 'react';
-import { BOARD_GROUP_PRESETS } from '@montazh/norms-data/board';
+import { BOARD_GROUP_PRESETS, CABLE_PRICE_PER_M, DEVICE_PRICES } from '@montazh/norms-data/board';
+import { ToEstimateButton } from '@/components/ToEstimateButton';
+import { lineMaterialPrices, rowsFromLine } from '@/features/estimate/model';
+import { useOverrides, useRegionK } from '@/stores/estimate';
 import { planBoard } from '@montazh/calc-core/board';
 import { fmt } from '@montazh/calc-core/common';
 import { CalcField, Disclaimer, NormChip, NumInput, ResultPanel, SelectInput, WarningList } from '@/components/calc-kit/kit';
@@ -17,6 +20,8 @@ export function ApplianceCalc({ onOpenNorm }: CalcProps) {
   const preset = PRESETS.find((p) => p.id === presetId) ?? PRESETS[0]!;
   const [powerKw, setPowerKw] = useState(String(preset.powerKw).replace('.', ','));
   const [lengthM, setLengthM] = useState('15');
+  const regionK = useRegionK();
+  const overrides = useOverrides();
 
   const choose = (id: string) => {
     setPresetId(id);
@@ -77,6 +82,12 @@ export function ApplianceCalc({ onOpenNorm }: CalcProps) {
             norm={line.normRefs.map((n) => <NormChip key={n.anchor} label={n.label} anchor={n.anchor} onOpen={onOpenNorm} />)}
           />
           <WarningList items={line.warnings} />
+          <ToEstimateButton className="w-full" title={`Смета: ${preset.title}`} getRows={() => rowsFromLine({
+            title: preset.title, cableBrand: line.cableBrand, cableMeters: line.cableMeters,
+            breakerLabel: line.rcbo ? null : line.breakerA ? `${line.curve}${line.breakerA}${line.breakerPoles === 3 ? ' 3P' : ''}` : null,
+            rcdLabel: line.rcdMa ? `${line.rcbo ? 'Дифавтомат' : 'УЗО'} ${line.rcdMa} мА тип ${line.rcdType}` : null,
+            ...lineMaterialPrices(line.sectionMm2, preset.phases, line.rcbo, !!line.rcdMa, CABLE_PRICE_PER_M, DEVICE_PRICES),
+          }, regionK, overrides)} />
         </>
       ) : null}
       <Disclaimer />

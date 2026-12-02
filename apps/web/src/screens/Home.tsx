@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { BookOpen, Cable, ChevronRight, FolderOpen, LayoutGrid, ShieldCheck, Star, Zap } from 'lucide-react';
+import { BookOpen, Cable, ChevronRight, FolderOpen, ReceiptText, ShieldCheck, Star, Zap } from 'lucide-react';
 import { useSettings } from '@/stores/settings';
 import { findCalc } from '@/lib/calcRegistry';
 import { OfflineBadge } from '@/components/layout/OfflineBadge';
@@ -8,7 +8,7 @@ const TILES = [
   { to: '/calc/cable', title: 'Сечение кабеля', sub: 'ПУЭ табл. 1.3.4–1.3.7', icon: Cable },
   { to: '/calc/breaker', title: 'Автомат и УЗО', sub: 'номинал, кривая, уставка', icon: ShieldCheck },
   { to: '/calc/appliance', title: 'Прибор → решение', sub: 'кабель + автомат + УЗО', icon: Zap },
-  { to: '/board', title: 'Конструктор щита', sub: 'группы, DIN, спецификация', icon: LayoutGrid },
+  { to: '/estimate', title: 'Смета', sub: 'из расчёта, PDF для заказчика', icon: ReceiptText },
   { to: '/handbook', title: 'Справочник норм', sub: 'ПУЭ, СП 256, ГОСТ Р 50571', icon: BookOpen },
   { to: '/projects', title: 'Мои проекты', sub: 'объекты и заметки', icon: FolderOpen },
 ];
