@@ -1,0 +1,440 @@
+// MontazhPWA — фаза 1 (MVP: ядро учёта)
+// Схема создана сразу для ВСЕХ моделей спека (решение проблемы FK на
+// таблицы фаз 2–4, см. docs/SPEC_REVIEW.md, п.2). API и UI фазы 1 работают
+// только с User / Company / ConstructionObject / EstimateItem (+ Stage/Payment
+// для reconciliation view, залиты демо-данными).
+//
+// ВНИМАНИЕ: боевая СУБД по спеке — PostgreSQL 15. В песочнице используется
+// SQLite, поэтому: enum-ы представлены строками (валидация — Zod на границе
+// API), JSONB — текстовыми JSON-строками. При переносе на PostgreSQL
+// заменить String+Zod на нативные enum, а String-JSON на Json.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================================
+//  Модели (соответствие спеке: docs/PROJECT_SPEC.json)
+// ============================================================
+
+model Company {
+  id                String    @id @default(uuid())
+  name              String
+  inn               String
+  ogrn              String?
+  address           String?
+  // enum(start|basic|extended|pro) — см. src/lib/plans.ts; SQLite: строка + Zod
+  subscriptionPlan  String    @default("basic")
+  subscriptionUntil DateTime?
+  // Рекуррентные платежи: id сохранённого способа оплаты ЮKassa (карта).
+  // Заполняется после первой успешной оплаты с save=true.
+  ykPaymentMethodId   String?
+  // Автопродление: ежемесячное списание, пока пользователь не отключил
+  // (отписка — на экране paywall / в API autorenew).
+  subscriptionAutoRenew Boolean @default(true)
+  createdAt         DateTime  @default(now())
+
+  users   User[]
+  objects ConstructionObject[]
+
+  @@map("companies")
+}
+
+model User {
+  id           String   @id @default(uuid())
+  email        String   @unique
+  passwordHash String
+  fullName     String
+  // enum(director|accountant|supplier|installer|foreman) — SQLite: строка + Zod
+  role         String
+  phone        String   @default("")
+  telegramId   String?
+  isActive     Boolean  @default(true)
+  companyId    String
+  createdAt    DateTime @default(now())
+
+  company                  Company              @relation(fields: [companyId], references: [id])
+  createdObjects           ConstructionObject[] @relation("ObjectCreator")
+  measurements             Measurement[]
+  materialRequestsCreated  MaterialRequest[]    @relation("RequestAuthor")
+  materialRequestsApproved MaterialRequest[]    @relation("RequestApprover")
+  paymentsCreated          Payment[]
+  workActsCreated          WorkAct[]
+  receivedInvoices         SupplyInvoice[]      @relation("InvoiceReceiver")
+  tasksAssigned            Task[]
+  notifications            Notification[]
+
+  @@index([companyId])
+  @@map("users")
+}
+
+model ConstructionObject {
+  id              String  @id @default(uuid())
+  companyId       String
+  name            String
+  address         String
+  customerName    String
+  customerContact String  @default("")
+  // enum(draft|active|paused|completed)
+  status          String  @default("draft")
+  budgetLimit     Decimal?
+  createdById     String
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  company        Company         @relation(fields: [companyId], references: [id])
+  createdBy      User            @relation("ObjectCreator", fields: [createdById], references: [id])
+  contracts      Contract[]
+  measurements   Measurement[]
+  estimateItems  EstimateItem[]
+  stages         Stage[]
+  payments       Payment[]
+  materialRequests MaterialRequest[]
+  supplyInvoices SupplyInvoice[]
+  workActs       WorkAct[]
+  tasks          Task[]
+
+  @@index([companyId])
+  @@map("objects")
+}
+
+model Contract {
+  id          String   @id @default(uuid())
+  objectId    String
+  number      String
+  signedDate  DateTime?
+  totalAmount Decimal
+  // enum(draft|signed|in_progress|closed)
+  status      String   @default("draft")
+  documentUrl String?
+  createdAt   DateTime @default(now())
+
+  object ConstructionObject @relation(fields: [objectId], references: [id])
+
+  @@unique([objectId, number])
+  @@map("contracts")
+}
+
+model Stage {
+  id                String    @id @default(uuid())
+  objectId          String
+  name              String
+  sequenceNumber    Int
+  amountToPay       Decimal
+  // enum(draft|awaiting_payment|paid|in_progress|completed|closed)
+  status            String    @default("draft")
+  // Доработка спеки: флаг принудительного разрешения работ без оплаты
+  worksWithoutPayment Boolean @default(false)
+  startDate         DateTime?
+  endDate           DateTime?
+  createdAt         DateTime  @default(now())
+
+  object        ConstructionObject @relation(fields: [objectId], references: [id])
+  estimateItems EstimateItem[]
+  payments      Payment[]
+  workActs      WorkAct[]
+
+  @@index([objectId])
+  @@map("stages")
+}
+
+model EstimateItem {
+  id              String   @id @default(uuid())
+  objectId        String
+  name            String
+  unit            String
+  quantityPlanned Decimal
+  unitPrice       Decimal
+  // enum(work|material)
+  type            String   @default("work")
+  stageId         String?
+  // enum(planned|in_progress|completed|closed)
+  status          String   @default("planned")
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  object           ConstructionObject @relation(fields: [objectId], references: [id])
+  stage            Stage?             @relation(fields: [stageId], references: [id])
+  materialRequests MaterialRequest[]
+  measurements     Measurement[]
+  tasks            Task[]
+
+  @@index([objectId])
+  @@map("estimate_items")
+}
+
+model Measurement {
+  id             String    @id @default(uuid())
+  objectId       String
+  // Доработка спеки: measurement_item_id → estimate_item_id (односторонняя связь,
+  // circular FK из спеки удалён, см. SPEC_REVIEW.md п.4)
+  estimateItemId String?
+  name           String
+  quantity       Decimal
+  unit           String
+  // JSON-массив строк URL (SQLite: строка)
+  photoUrls      String    @default("[]")
+  voiceNoteUrl   String?
+  gpsLat         Decimal?
+  gpsLng         Decimal?
+  notes          String?
+  measuredById   String
+  measuredAt     DateTime  @default(now())
+
+  object       ConstructionObject @relation(fields: [objectId], references: [id])
+  estimateItem EstimateItem?     @relation(fields: [estimateItemId], references: [id])
+  measuredBy   User              @relation(fields: [measuredById], references: [id])
+
+  @@index([objectId])
+  @@map("measurements")
+}
+
+model Payment {
+  id            String   @id @default(uuid())
+  objectId      String
+  stageId       String?
+  amount        Decimal
+  paymentDate   DateTime
+  // Доработка спеки: статус платежа (pending|confirmed) — SPEC_REVIEW.md п.9
+  status        String   @default("confirmed")
+  paymentDocUrl String?
+  notes         String?
+  createdById   String
+  createdAt     DateTime @default(now())
+
+  object    ConstructionObject @relation(fields: [objectId], references: [id])
+  stage     Stage?             @relation(fields: [stageId], references: [id])
+  createdBy User               @relation(fields: [createdById], references: [id])
+
+  @@index([objectId])
+  @@map("payments")
+}
+
+model MaterialRequest {
+  id       String  @id @default(uuid())
+  objectId String
+  estimateItemId String?
+  requestedById  String
+  name     String
+  quantity Decimal
+  unit     String
+  // enum(low|normal|high)
+  urgency  String  @default("normal")
+  // enum(new|approved|purchasing|in_transit|delivered|rejected)
+  status   String  @default("new")
+  photoUrl String?
+  approvedById String?
+  // Доработка спеки: согласование сверх лимита директором — SPEC_REVIEW.md п.12
+  overLimitApproved Boolean @default(false)
+  notes             String?
+  createdAt DateTime @default(now())
+
+  object         ConstructionObject @relation(fields: [objectId], references: [id])
+  estimateItem   EstimateItem?     @relation(fields: [estimateItemId], references: [id])
+  requestedBy    User              @relation("RequestAuthor", fields: [requestedById], references: [id])
+  approvedBy     User?             @relation("RequestApprover", fields: [approvedById], references: [id])
+  supplyInvoices SupplyInvoice[]
+
+  @@index([objectId])
+  @@map("material_requests")
+}
+
+model SupplyInvoice {
+  id               String   @id @default(uuid())
+  objectId         String
+  materialRequestId String?
+  invoiceNumber    String
+  invoiceDate      DateTime
+  supplierName     String
+  totalAmount      Decimal
+  // JSON: [{name, quantity, unit, price}] (SQLite: строка)
+  items            String   @default("[]")
+  documentUrl      String?
+  receivedById     String?
+  // enum(draft|delivered|accepted)
+  status           String   @default("draft")
+  createdAt        DateTime @default(now())
+
+  object         ConstructionObject @relation(fields: [objectId], references: [id])
+  materialRequest MaterialRequest? @relation(fields: [materialRequestId], references: [id])
+  receivedBy     User?             @relation("InvoiceReceiver", fields: [receivedById], references: [id])
+
+  @@index([objectId])
+  @@map("supply_invoices")
+}
+
+model WorkAct {
+  id           String    @id @default(uuid())
+  objectId     String
+  stageId      String
+  actNumber    String
+  actDate      DateTime
+  totalAmount  Decimal
+  // Доработка спеки: структура snapshot задана явно —
+  // [{estimateItemId, name, unit, quantity, unitPrice, total}] (SPEC_REVIEW.md п.8)
+  itemsSnapshot String    @default("[]")
+  // enum(draft|sent|signed_by_customer|closed)
+  status       String    @default("draft")
+  // JSON: {ks2, ks3, upd}
+  documentUrls String    @default("{}")
+  signedAt     DateTime?
+  createdById  String
+  createdAt    DateTime  @default(now())
+
+  object    ConstructionObject @relation(fields: [objectId], references: [id])
+  stage     Stage              @relation(fields: [stageId], references: [id])
+  createdBy User               @relation(fields: [createdById], references: [id])
+
+  @@index([objectId])
+  @@map("work_acts")
+}
+
+// Доработка спеки: модель Task отсутствовала, хотя экран монтажника,
+// офлайн-команда UPDATE_TASK_STATUS и счётчик сдельной зарплаты
+// опираются на задачи — SPEC_REVIEW.md п.1. Реализация UI — фаза 2.
+model Task {
+  id            String   @id @default(uuid())
+  objectId      String
+  estimateItemId String?
+  title         String
+  // enum(pending|in_progress|done|blocked)
+  status        String   @default("pending")
+  assignedToId  String
+  dueDate       DateTime?
+  // Сдельная ставка за единицу работы (для счётчика зарплаты монтажника)
+  pieceRate     Decimal?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  object       ConstructionObject @relation(fields: [objectId], references: [id])
+  estimateItem EstimateItem?     @relation(fields: [estimateItemId], references: [id])
+  assignedTo   User              @relation(fields: [assignedToId], references: [id])
+
+  @@index([objectId, assignedToId])
+  @@map("tasks")
+}
+
+// Уведомления (notifications из спеки: канал Telegram Bot). В песочнице нет
+// доступа к Bot API — события пишутся в эту таблицу и показываются в центре
+// уведомлений PWA; при переносе на VPS воркер aiogram читает ту же таблицу
+// и рассылает в Telegram (поле User.telegramId уже есть).
+model Notification {
+  id        String    @id @default(uuid())
+  userId    String
+  type      String    // material_request_new | material_delivered | over_limit_request | stage_closed | act_signed
+  title     String
+  body      String
+  objectId  String?
+  entityId  String?   // id заявки/акта/этапа для перехода
+  isRead    Boolean   @default(false)
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@index([userId, isRead])
+  @@map("notifications")
+}
+
+// ============================================================
+//  Платежи через Т-Банк (интернет-эквайринг, СБП QR).
+//  purpose=subscription — оплата тарифа подписки; purpose=object —
+//  оплата работ заказчиком (перспектива). FK не ставим намеренно:
+//  webhook Т-Банка приходит без пользовательской сессии.
+// ============================================================
+model TBankPayment {
+  id              String   @id @default(uuid())
+  companyId       String
+  // enum(subscription|object)
+  purpose         String   @default("subscription")
+  planId          String?
+  objectId        String?
+  stageId         String?
+  amount          Decimal
+  description     String
+  // enum(pending|paid|canceled)
+  status          String   @default("pending")
+  paymentId       String?  // PaymentId Т-Банка
+  orderId         String   @unique // наш OrderId (MPWA-…)
+  paymentUrl      String?
+  // id Payment в учёте (для purpose=object, создаётся при подтверждении)
+  paymentRecordId String?
+  // true — демо-режим (ключи эквайринга не заданы, деньги не движутся)
+  demo            Boolean  @default(false)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([companyId, status])
+  @@map("tbank_payments")
+}
+
+// ============================================================
+//  Платежи ЮKassa (основной канал оплаты подписки).
+//  Структура зеркальна TBankPayment: webhook ЮKassa приходит
+//  без пользовательской сессии, FK не ставим намеренно.
+//  Подтверждение — только по данным, перепроверенным через API
+//  ЮKassa (GET /v3/payments/{id}), идемпотентно.
+// ============================================================
+model YkPayment {
+  id              String   @id @default(uuid())
+  companyId       String
+  // enum(subscription|object)
+  purpose         String   @default("subscription")
+  planId          String?
+  objectId        String?
+  stageId         String?
+  amount          Decimal
+  description     String
+  // enum(pending|paid|canceled)
+  status          String   @default("pending")
+  paymentId       String?  // id платежа ЮKassa
+  orderId         String   @unique // наш OrderId (MPWA-Y-…), кладём в metadata
+  paymentUrl      String?  // confirmation_url
+  paymentMethodId String?  // id способа оплаты ЮKassa (для автоплатежей)
+  isRecurring     Boolean  @default(false) // автосписание по сохранённому методу
+  // true — демо-режим (ключи ЮKassa не заданы, деньги не движутся)
+  demo            Boolean  @default(false)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([companyId, status])
+  @@map("yk_payments")
+}
+
+// Системные настройки-одиночки (ключи интеграций: ЮKassa, Т-Банк).
+// Значение из БД имеет приоритет над .env — позволяет директору
+// подключать интеграции через UI без правки файлов на сервере.
+model AppSetting {
+  key       String   @id // tbank_terminal_key | tbank_password | yk_shop_id | yk_secret_key
+  value     String
+  updatedAt DateTime @updatedAt
+
+  @@map("app_settings")
+}
+
+// ============================================================
+//  Антиабьюз бесплатного периода (триала) при саморегистрации.
+//  Одна строка на каждую регистрацию организации. По ней решаем,
+//  выдавать ли бесплатные сутки: тот же deviceId / тот же e-mail /
+//  та же связка IP+браузер — значит «бесплатно второй раз», триал не даём.
+//  IP и UA храним только хешами (152-ФЗ: минимум персональных данных).
+// ============================================================
+model SignupGuard {
+  id        String   @id @default(uuid())
+  companyId String
+  email     String // e-mail регистрации (lowercase)
+  deviceId  String   @default("") // uuid из localStorage клиента
+  ipHash    String   @default("") // sha256(AUTH_SECRET + ip), первые 32 символа
+  uaHash    String   @default("") // sha256(AUTH_SECRET + user-agent)
+  wasTrial  Boolean  @default(false) // этой регистрации дали бесплатные сутки
+  createdAt DateTime @default(now())
+
+  @@index([deviceId])
+  @@index([ipHash, createdAt])
+  @@index([email])
+  @@map("signup_guards")
+}

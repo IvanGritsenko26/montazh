@@ -1,0 +1,1636 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#12181f">
+<title>ЭлектроПомощник — прототип ядра</title>
+<style>
+:root{
+  --bg:#f2f4f7; --card:#ffffff; --card2:#eef1f5; --text:#1a2027; --muted:#5b6771;
+  --line:#d8dee6; --accent:#d9691e; --accent-soft:#fbe9d9;
+  --ok:#1e7d3c; --ok-bg:#e2f3e8; --warn:#9a6b00; --warn-bg:#fdf3d7; --bad:#b3261e; --bad-bg:#fbe3e1;
+  --shadow:0 1px 3px rgba(16,24,40,.08);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#12181f; --card:#1b232c; --card2:#232d38; --text:#e6ecf2; --muted:#9aa7b4;
+    --line:#31404e; --accent:#f2994a; --accent-soft:#3a2c1e;
+    --ok:#5cc98a; --ok-bg:#16281d; --warn:#e8c15c; --warn-bg:#2c2413; --bad:#f08a80; --bad-bg:#341815;
+    --shadow:0 1px 3px rgba(0,0,0,.4);
+  }
+}
+:root[data-theme="light"]{
+  --bg:#f2f4f7; --card:#ffffff; --card2:#eef1f5; --text:#1a2027; --muted:#5b6771;
+  --line:#d8dee6; --accent:#d9691e; --accent-soft:#fbe9d9;
+  --ok:#1e7d3c; --ok-bg:#e2f3e8; --warn:#9a6b00; --warn-bg:#fdf3d7; --bad:#b3261e; --bad-bg:#fbe3e1;
+  --shadow:0 1px 3px rgba(16,24,40,.08);
+}
+:root[data-theme="dark"]{
+  --bg:#12181f; --card:#1b232c; --card2:#232d38; --text:#e6ecf2; --muted:#9aa7b4;
+  --line:#31404e; --accent:#f2994a; --accent-soft:#3a2c1e;
+  --ok:#5cc98a; --ok-bg:#16281d; --warn:#e8c15c; --warn-bg:#2c2413; --bad:#f08a80; --bad-bg:#341815;
+  --shadow:0 1px 3px rgba(0,0,0,.4);
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; background:var(--bg); color:var(--text); font-size:16px; line-height:1.5;
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,"PT Sans",Arial,sans-serif;
+}
+.wrap{max-width:760px; margin:0 auto; padding:0 clamp(12px,3vw,24px) 48px}
+header.top{
+  position:sticky; top:0; z-index:10; background:var(--card); border-bottom:1px solid var(--line);
+  box-shadow:var(--shadow);
+}
+.top-in{max-width:760px; margin:0 auto; padding:10px clamp(12px,3vw,24px); display:flex; align-items:center; gap:10px}
+.logo{font-size:clamp(17px,4.5vw,20px); font-weight:700; letter-spacing:.2px; display:flex; align-items:center; gap:8px}
+.logo .bolt{color:var(--accent); font-size:1.25em}
+.top-btn{
+  margin-left:auto; border:1px solid var(--line); background:var(--card); color:var(--text);
+  border-radius:10px; padding:8px 12px; font-size:14px; cursor:pointer; min-height:40px
+}
+.top-btn:active{transform:scale(.97)}
+.tagline{color:var(--muted); font-size:13px; padding:0 clamp(12px,3vw,24px) 10px; max-width:760px; margin:0 auto}
+nav.tabs{
+  display:flex; gap:6px; padding:8px clamp(12px,3vw,24px) 10px; max-width:760px; margin:0 auto;
+  overflow-x:auto; -webkit-overflow-scrolling:touch;
+}
+.tab{
+  border:1px solid var(--line); background:var(--card); color:var(--text); border-radius:10px;
+  padding:9px 14px; font-size:14px; cursor:pointer; white-space:nowrap; min-height:40px
+}
+.tab[aria-selected="true"]{background:var(--accent); border-color:var(--accent); color:#fff; font-weight:600}
+main{padding-top:14px}
+section.view{display:none}
+section.view.active{display:block}
+h1{font-size:clamp(20px,5vw,26px); margin:8px 0 4px}
+h2{font-size:18px; margin:22px 0 8px}
+h3{font-size:16px; margin:16px 0 6px}
+p{margin:8px 0}
+.lead{color:var(--muted); font-size:14px; margin-top:0}
+.cardgrid{display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:12px; margin-top:14px}
+.calc-card{
+  background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px;
+  cursor:pointer; box-shadow:var(--shadow); display:flex; flex-direction:column; gap:6px;
+}
+.calc-card:active{transform:scale(.98)}
+.calc-card .cc-ico{font-size:24px}
+.calc-card .cc-name{font-weight:700; font-size:15px}
+.calc-card .cc-desc{color:var(--muted); font-size:13px; line-height:1.4}
+.calc-card .cc-free{color:var(--ok); font-size:12px; font-weight:700}
+.calc-card .cc-pro{color:var(--muted); font-size:12px}
+.btn{
+  display:inline-block; border:none; border-radius:12px; padding:13px 20px; font-size:16px;
+  background:var(--accent); color:#fff; font-weight:700; cursor:pointer; min-height:46px; width:100%
+}
+.btn:active{transform:scale(.98)}
+.btn.ghost{background:var(--card); color:var(--text); border:1px solid var(--line)}
+.back{margin-bottom:10px; width:auto; padding:9px 14px; font-size:14px}
+.field{margin:12px 0}
+.field label{display:block; font-size:14px; font-weight:600; margin-bottom:6px}
+.field .hint{color:var(--muted); font-size:12.5px; font-weight:400; margin-top:3px}
+input[type=number], select{
+  width:100%; padding:12px 14px; font-size:18px; border:1.5px solid var(--line); border-radius:12px;
+  background:var(--card); color:var(--text); min-height:48px; appearance:none
+}
+select{font-size:16px; padding-right:34px;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8'><path d='M1 1l5 5 5-5' fill='none' stroke='%23888' stroke-width='2'/></svg>");
+  background-repeat:no-repeat; background-position:right 14px center}
+input:focus, select:focus{outline:2px solid var(--accent); outline-offset:1px}
+.row2{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+@media (max-width:420px){.row2{grid-template-columns:1fr}}
+.result{
+  margin-top:18px; background:var(--card); border:1px solid var(--line); border-radius:14px;
+  padding:16px; box-shadow:var(--shadow)
+}
+.res-main{display:flex; flex-wrap:wrap; gap:8px 18px; align-items:baseline}
+.res-big{font-size:clamp(26px,7vw,34px); font-weight:800; color:var(--accent)}
+.res-sub{color:var(--muted); font-size:14px}
+.badge{display:inline-block; padding:4px 10px; border-radius:8px; font-size:13px; font-weight:700; margin:6px 4px 6px 0}
+.badge.ok{background:var(--ok-bg); color:var(--ok)}
+.badge.warn{background:var(--warn-bg); color:var(--warn)}
+.badge.bad{background:var(--bad-bg); color:var(--bad)}
+.badge.info{background:var(--card2); color:var(--muted)}
+.res-table{width:100%; border-collapse:collapse; margin:10px 0; font-size:14px}
+.res-table td{padding:7px 8px; border-bottom:1px solid var(--line); vertical-align:top}
+.res-table td:first-child{color:var(--muted); white-space:nowrap; padding-right:12px}
+.howto{margin-top:14px; border-top:1px dashed var(--line); padding-top:10px}
+.howto summary{cursor:pointer; font-weight:600; font-size:14px; color:var(--accent)}
+.howto .f-line{
+  font-family:ui-monospace,"Cascadia Mono",Consolas,"Courier New",monospace; font-size:13px;
+  background:var(--card2); border-radius:8px; padding:8px 10px; margin:8px 0; overflow-x:auto; white-space:pre-wrap
+}
+.howto .src{font-size:12.5px; color:var(--muted)}
+.assump{font-size:13px; color:var(--muted); margin-top:6px}
+.note{font-size:13px; color:var(--muted); background:var(--card2); border-radius:10px; padding:10px 12px; margin:10px 0}
+.warnbox{background:var(--warn-bg); color:var(--warn); border-radius:10px; padding:10px 12px; margin:10px 0; font-size:14px; font-weight:600}
+.badbox{background:var(--bad-bg); color:var(--bad); border-radius:10px; padding:10px 12px; margin:10px 0; font-size:14px; font-weight:600}
+.tblwrap{overflow-x:auto; -webkit-overflow-scrolling:touch; margin:10px 0; border:1px solid var(--line); border-radius:12px}
+table.norm{border-collapse:collapse; width:100%; font-size:13.5px; min-width:520px}
+table.norm th{background:var(--card2); text-align:left; padding:8px 10px; font-size:12.5px; white-space:nowrap}
+table.norm td{padding:7px 10px; border-top:1px solid var(--line); white-space:nowrap}
+table.norm td:first-child{font-weight:700}
+.history{margin-top:20px}
+.hist-item{
+  background:var(--card); border:1px solid var(--line); border-radius:12px; padding:10px 14px;
+  margin:8px 0; font-size:14px; display:flex; gap:10px; align-items:center; flex-wrap:wrap; cursor:pointer
+}
+.hist-item .h-when{color:var(--muted); font-size:12px; margin-left:auto}
+.copytoast{
+  position:fixed; bottom:18px; left:50%; transform:translateX(-50%); background:var(--text); color:var(--bg);
+  padding:10px 18px; border-radius:10px; font-size:14px; opacity:0; pointer-events:none; transition:opacity .25s
+}
+.copytoast.show{opacity:1}
+footer.foot{color:var(--muted); font-size:12.5px; margin-top:32px; border-top:1px solid var(--line); padding-top:14px}
+.legend{display:flex; gap:8px; flex-wrap:wrap; margin:6px 0}
+.legend .chip{width:14px; height:14px; border-radius:4px; display:inline-block; vertical-align:-2px; margin-right:5px}
+
+/* ===== Паспорт щита (wow_03) и ссылка для заказчика (wow_08) ===== */
+.pass-line{background:var(--card); border:1px solid var(--line); border-radius:12px; padding:10px 14px; margin:8px 0; font-size:14px; display:flex; gap:10px; align-items:center; flex-wrap:wrap}
+.pass-empty{color:var(--muted); font-size:14px; background:var(--card2); border-radius:10px; padding:10px 12px; margin:8px 0}
+.pass-final{background:var(--card); border:2px solid var(--accent); border-radius:16px; padding:18px; margin-top:16px; box-shadow:var(--shadow)}
+.pass-final h2{margin-top:0}
+.pass-qr-row{display:flex; gap:16px; align-items:flex-start; flex-wrap:wrap; margin-top:14px}
+.pass-qr-row canvas{border:8px solid #fff; border-radius:10px; box-shadow:var(--shadow); width:176px; height:176px; max-width:100%}
+.pass-link{font-family:ui-monospace,Consolas,monospace; font-size:11.5px; background:var(--card2); border-radius:8px; padding:8px 10px; word-break:break-all; margin:8px 0}
+.smeta-wrap{margin-top:14px; border-top:1px dashed var(--line); padding-top:10px}
+.smeta-row{display:grid; grid-template-columns:1.5fr 52px 88px 88px; gap:6px; align-items:center; font-size:13px; margin:4px 0}
+.smeta-row input{min-height:36px; padding:5px 8px; font-size:14px; border:1.5px solid var(--line); border-radius:8px; background:var(--card); color:var(--text); width:100%}
+.smeta-sum{font-weight:700; text-align:right; white-space:nowrap}
+.smeta-total{font-size:15px; margin-top:10px; line-height:1.7}
+.smeta-total b{font-size:17px}
+.share-note{background:var(--accent-soft); border-radius:10px; padding:12px 14px; font-size:13.5px; margin:12px 0}
+/* ===== Дорожная карта 15 «вау»-решений ===== */
+.phase-h{display:flex; align-items:center; gap:10px; margin:24px 0 8px; flex-wrap:wrap}
+.phase-h .ph-badge{background:var(--accent); color:#fff; border-radius:8px; padding:3px 10px; font-size:12.5px; font-weight:700; white-space:nowrap}
+.phase-h .ph-desc{color:var(--muted); font-size:13px}
+.wow-card{background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px 14px; margin:8px 0}
+.wow-card .wc-top{display:flex; gap:8px; flex-wrap:wrap; align-items:center}
+.wow-card .wc-id{font-family:ui-monospace,Consolas,monospace; font-size:11.5px; color:var(--muted)}
+.wow-card .wc-name{font-weight:700; font-size:14.5px; margin-top:3px}
+.wow-card .wc-desc{font-size:13px; color:var(--muted); margin:5px 0}
+.wow-card .wc-meta{font-size:12px; color:var(--muted); margin-top:4px}
+.tier{border-radius:6px; padding:2px 8px; font-size:11.5px; font-weight:700; white-space:nowrap}
+.tier.free{background:var(--ok-bg); color:var(--ok)}
+.tier.pro{background:var(--accent-soft); color:var(--accent)}
+.tier.b2b{background:var(--card2); color:var(--muted)}
+.tier.mix{background:var(--warn-bg); color:var(--warn)}
+.env-badge{display:inline-block; background:var(--card2); border-radius:6px; padding:2px 8px; font-size:11.5px; margin-top:6px}
+@media print{
+  header.top, nav.tabs, footer.foot, #homeHistory, .no-print{display:none !important}
+  body{background:#fff}
+  section.view{display:none !important}
+  section.view.active{display:block !important}
+  #passEditor{display:none !important}
+  #shareHost .share-note{display:none !important}
+  .pass-final{border-color:#000; box-shadow:none}
+  .pass-qr-row canvas{border-color:#fff; box-shadow:none}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <div class="logo"><span class="bolt">⚡</span>ЭлектроПомощник</div>
+    <button class="top-btn" id="themeBtn" type="button">🌓 Тема</button>
+  </div>
+  <div class="tagline">Профессиональный расчёт за 10 секунд. Без рекламы. Без обмана.</div>
+  <nav class="tabs" role="tablist">
+    <button class="tab" role="tab" data-nav="home" aria-selected="true">Главная</button>
+    <button class="tab" role="tab" data-nav="tools" aria-selected="false">Расчёты</button>
+    <button class="tab" role="tab" data-nav="pass" aria-selected="false">Паспорт</button>
+    <button class="tab" role="tab" data-nav="ref" aria-selected="false">Справочник</button>
+    <button class="tab" role="tab" data-nav="pro" aria-selected="false">PRO</button>
+  </nav>
+</header>
+<div class="wrap">
+<main>
+
+<section class="view active" id="view-home">
+  <h1>Рассчитать</h1>
+  <p class="lead">Выберите расчёт — результат появится сразу. Регистрация не нужна, всё работает офлайн, реклама отсутствует навсегда.</p>
+  <div class="cardgrid" id="homeGrid"></div>
+  <div class="history" id="homeHistory"></div>
+</section>
+
+<section class="view" id="view-tools">
+  <h1>Расчёты</h1>
+  <p class="lead">Шесть бесплатных калькуляторов ядра и два PRO-расчёта, которые войдут в платную версию.</p>
+  <div class="cardgrid" id="toolsGrid"></div>
+</section>
+
+<section class="view" id="view-pass">
+  <div id="shareHost"></div>
+  <div id="passEditor">
+    <h1>Паспорт щита</h1>
+    <p class="lead">QR-паспорт щита и ссылка для заказчика: состав линий, смета и контакты мастера — без регистрации. В прототипе работает полностью офлайн: паспорт передаётся внутри самой ссылки.</p>
+    <h2>Линии щита</h2>
+    <p class="lead">Посчитайте кабель, автомат или УЗО — под результатом появится кнопка «В паспорт щита». Сюда добавятся линии, из них соберутся паспорт и смета.</p>
+    <div id="passLines"></div>
+    <h2>Данные щита</h2>
+    <div class="row2">
+      <div class="field"><label>Объект / адрес</label><input type="text" id="passObj" placeholder="Квартира, ул. Ленина, 1"></div>
+      <div class="field"><label>Дата монтажа</label><input type="text" id="passDate" placeholder="23.11.2026"></div>
+    </div>
+    <div class="row2">
+      <div class="field"><label>Мастер</label><input type="text" id="passMaster" placeholder="Иван"></div>
+      <div class="field"><label>Телефон</label><input type="text" id="passPhone" placeholder="+7 900 000-00-00"></div>
+    </div>
+    <button class="btn" id="passMake" type="button">Сформировать паспорт и QR</button>
+    <div id="passResult"></div>
+  </div>
+</section>
+
+<section class="view" id="view-calc">
+  <button class="btn ghost back" id="calcBack" type="button">← К расчётам</button>
+  <div id="calcHost"></div>
+</section>
+
+<section class="view" id="view-ref">
+  <h1>Справочник</h1>
+  <p class="lead">Допустимые длительные токи по ПУЭ 7 и нормы освещённости по СП 52.13330.2016 — те же данные, по которым считает приложение. Полные тексты нормативов — в основной версии.</p>
+  <div id="refHost"></div>
+</section>
+
+<section class="view" id="view-pro">
+  <h1>PRO и B2B</h1>
+  <p class="lead">Бесплатное ядро остаётся бесплатным навсегда — это принцип продукта. PRO добавляет то, что нужно профессионалу каждый день.</p>
+  <div class="note">Это статический прототип ядра: без сервера, регистрации и оплаты. Ниже — честный состав версий по техническому заданию, без кнопок «купить».</div>
+  <h2>PRO — 299 ₽/мес или 1 990 ₽/год</h2>
+  <div class="tblwrap"><table class="norm"><tbody>
+    <tr><td>PRO</td><td>Неограниченное сохранение проектов, экспорт в PDF и Excel, синхронизация между устройствами, расчёт селективности, расчёт токов КЗ, расширенный светотехнический расчёт, шаблоны проектов, расширенная библиотека схем, приоритетная поддержка</td></tr>
+    <tr><td>Бесплатно</td><td>Все базовые расчёты (кабель, автомат, УЗО, падение напряжения, нагрузка линии), базовый светотехнический расчёт, справочники ПУЭ и СП 52.13330, базовые схемы, 3 проекта, офлайн-режим, без рекламы и обязательной регистрации</td></tr>
+  </tbody></table></div>
+  <h2>B2B — 5 000–15 000 ₽/мес</h2>
+  <p>Всё из PRO плюс: командный доступ 5–50 сотрудников, общая библиотека проектов и шаблонов, админ-панель с контролем расчётов и статистикой, корпоративный брендинг отчётов (логотип, цвета), вебинары для сотрудников.</p>
+  <p class="assump">Целевая аудитория PRO — частные мастера и бригады; B2B — электромонтажные фирмы, подрядчики, проектные организации. Модель монетизации по ТЗ: Freemium + B2B-подписка + партнёрская комиссия (3–7% за переход «купить по расчёту» к поставщику).</p>
+  <h2>Дорожная карта: 15 «вау»-решений</h2>
+  <p class="lead">Каждое решение встроено в архитектуру, распределено по фазам и привязано к конкретному модулю. У каждого — запасной сценарий (fallback) на случай, если браузер или платформа не поддерживает нужный API (iOS, старые Android, отсутствие камеры или WebGPU).</p>
+  <div id="roadmapHost"></div>
+</section>
+
+<footer class="foot">
+  <p><span class="env-badge" id="envBadge">Открыто в браузере — готово к установке как PWA</span></p>
+  <p>Прототип расчётного ядра «ЭлектроПомощника» (статическая страница, работает офлайн): 6 бесплатных калькуляторов, справочник, QR-паспорт щита и ссылка для заказчика. Расчёты по ПУЭ 7 (табл. 1.3.4–1.3.7, п. 7.1.79–7.1.83) и СП 52.13330.2016. Все формулы и допущения показаны рядом с результатом. Прототип не заменяет проектную документацию: перед монтажом проверяйте расчёт по нормативам.</p>
+</footer>
+</main>
+</div>
+<div class="copytoast" id="toast">Скопировано</div>
+<script id="math-core">
+/* ===== Расчётное ядро «ЭлектроПомощника» (без DOM, тестируется отдельно) =====
+   Нормативная база: ПУЭ изд. 7 (табл. 1.3.4–1.3.7, п. 7.1.79–7.1.83),
+   ГОСТ Р 50345 (ряд номиналов), СП 52.13330.2016 (освещение). */
+
+/* ПУЭ табл. 1.3.4, медные жилы, резина/ПВХ, А:
+   [открыто, 2 однож. в трубе, 3 однож., 4 однож., 1 двухжильный, 1 трёхжильный] */
+const PUE_CU_WIRE = {
+  1.5:[23,19,17,16,18,15], 2.5:[30,27,25,25,25,21], 4:[41,38,35,30,32,27],
+  6:[50,46,42,40,40,34], 10:[80,70,60,50,55,50], 16:[100,85,80,75,80,70],
+  25:[140,115,100,90,100,85], 35:[170,135,125,115,125,100], 50:[215,185,170,150,160,135],
+  70:[270,225,210,185,195,175], 95:[330,275,255,225,245,215], 120:[385,315,290,260,295,250]
+};
+/* ПУЭ табл. 1.3.5, алюминиевые жилы, те же колонки */
+const PUE_AL_WIRE = {
+  2.5:[24,20,19,19,19,16], 4:[32,28,28,23,25,21], 6:[39,36,32,30,31,26],
+  10:[60,50,47,39,42,38], 16:[75,60,60,55,60,55], 25:[105,85,80,70,75,65],
+  35:[130,100,95,85,95,75], 50:[165,140,130,120,125,105], 70:[210,175,165,140,150,135],
+  95:[255,215,200,175,190,165], 120:[295,245,220,200,230,190]
+};
+/* ПУЭ табл. 1.3.6 (Cu) и 1.3.7 (Al), кабели, А: [2ж-воздух, 3ж-воздух, 2ж-земля, 3ж-земля] */
+const PUE_CU_CABLE = {
+  1.5:[19,19,33,27], 2.5:[27,25,44,38], 4:[38,35,55,49], 6:[50,42,70,60],
+  10:[70,55,105,90], 16:[90,75,135,115], 25:[115,95,175,150], 35:[140,120,210,180],
+  50:[175,145,265,225], 70:[215,180,320,275], 95:[260,220,385,330], 120:[300,260,445,385]
+};
+const PUE_AL_CABLE = {
+  2.5:[21,19,34,29], 4:[29,27,42,38], 6:[38,32,55,46],
+  10:[55,42,80,70], 16:[70,60,105,90], 25:[90,75,135,115], 35:[105,90,160,140],
+  50:[135,110,205,175], 70:[165,140,245,210], 95:[200,170,295,255], 120:[230,200,340,295]
+};
+
+const SECTIONS = [1.5,2.5,4,6,10,16,25,35,50,70,95,120];
+const RHO = { cu:0.0175, al:0.028 };        /* уд. сопротивление при 20 °C, Ом·мм²/м */
+const BREAKER_ROW = [6,8,10,13,16,20,25,32,40,50,63];  /* ГОСТ Р 50345 (МЭК 60898), до 63 А */
+const UZO_ROW = [16,25,32,40,63,80,100];               /* номиналы УЗО/дифавтоматов по току */
+const CHAR_KMIN = { B:3, C:5, D:10 };       /* нижняя граница зоны электромагнитного расцепителя, ×In */
+const IDZN_ROW = [10,30,100,300];           /* номинальный отключающий дифф. ток, мА */
+
+/* Расчётный ток, А. P — Вт; phases 1 или 3; U по умолчанию 220/380 В. */
+function calcCurrent(P, phases, cosPhi){
+  if (!cosPhi || cosPhi <= 0) cosPhi = 0.95;
+  if (phases === 3) return P / (Math.sqrt(3) * 380 * cosPhi);
+  return P / (220 * cosPhi);
+}
+
+/* Допустимый длительный ток жилы по ПУЭ.
+   laying: open | pipe2 (в трубе/стене, 2 нагруженных проводника — кабель)
+         | pipe3 (в трубе/стене, 3 нагруженных проводника) | ground3 (в земле, 3-жильный кабель) */
+function ampacity(S, material, laying){
+  if (laying === "ground3"){
+    const t = (material === "al" ? PUE_AL_CABLE : PUE_CU_CABLE)[S];
+    return t ? t[3] : null; /* 3-жильный, земля — табл. 1.3.6/1.3.7 */
+  }
+  const t = (material === "al" ? PUE_AL_WIRE : PUE_CU_WIRE)[S];
+  if (!t) return null;
+  if (laying === "open") return t[0];
+  if (laying === "pipe2") return t[4];   /* «один двухжильный» */
+  return t[5];                            /* «один трёхжильный» */
+}
+function ampacityRef(material, laying){
+  const tbl = (material === "al" ? "1.3.5" : "1.3.4");
+  if (laying === "ground3") return "ПУЭ, табл. " + (material === "al" ? "1.3.7" : "1.3.6") + " (трёхжильный кабель, земля)";
+  if (laying === "open")   return "ПУЭ, табл. " + tbl + " (открыто)";
+  if (laying === "pipe2")  return "ПУЭ, табл. " + tbl + " (один двухжильный в трубе)";
+  return "ПУЭ, табл. " + tbl + " (один трёхжильный в трубе)";
+}
+
+/* Минимальное сечение по нагреву: первый подходящий из ряда */
+function findSection(I, material, laying){
+  const list = (material === "al") ? SECTIONS.slice(1) : SECTIONS;
+  for (const S of list){
+    const Idop = ampacity(S, material, laying);
+    if (Idop !== null && Idop >= I) return S;
+  }
+  return null;
+}
+
+/* Падение напряжения, В: 1ф ΔU = 2·ρ·L·I·cosφ/S; 3ф ΔU = √3·ρ·L·I·cosφ/S */
+function voltageDrop(I, L, S, material, phases, cosPhi){
+  if (!cosPhi || cosPhi <= 0) cosPhi = 0.95;
+  const rho = RHO[material] || RHO.cu;
+  const k = (phases === 3) ? Math.sqrt(3) : 2;
+  const Ubase = (phases === 3) ? 380 : 220;
+  const dU = k * rho * L * I * cosPhi / S;
+  return { dU: dU, pct: dU / Ubase * 100 };
+}
+
+/* Падержка: наименьшее сечение ряда, при котором ΔU% ≤ limit */
+function sectionForDrop(I, L, material, phases, cosPhi, limit){
+  const list = (material === "al") ? SECTIONS.slice(1) : SECTIONS;
+  for (const S of list){
+    if (voltageDrop(I, L, S, material, phases, cosPhi).pct <= limit) return S;
+  }
+  return null;
+}
+
+/* Подбор автомата: In ≥ Iрасч; характеристика — с учётом пускового тока.
+   loadType: light | sockets | motor; kstart — кратность пускового тока (для motor default 7). */
+function pickBreaker(Ir, loadType, kstart){
+  let char = null;
+  if (loadType === "motor"){
+    if (!kstart || kstart <= 1) kstart = 7;
+    let In = null;
+    for (const r of BREAKER_ROW){ if (r >= Ir){ In = r; break; } }
+    if (In === null) In = BREAKER_ROW[BREAKER_ROW.length - 1];
+    for (const c of ["B","C","D"]){
+      if (CHAR_KMIN[c] * In >= kstart * Ir) return { In, char: c, kstart };
+    }
+    for (let i = BREAKER_ROW.indexOf(In) + 1; i < BREAKER_ROW.length; i++){
+      if (10 * BREAKER_ROW[i] >= kstart * Ir) return { In: BREAKER_ROW[i], char: "D", kstart };
+    }
+    return { In: BREAKER_ROW[BREAKER_ROW.length - 1], char: "D", kstart,
+      warn: "Пусковой ток превышает зону D при максимальном номинале ряда — используйте плавный пуск, УПП или пересмотрите питание." };
+  }
+  char = (loadType === "light") ? "B" : "C";
+  let In = null;
+  for (const r of BREAKER_ROW){ if (r >= Ir){ In = r; break; } }
+  if (In === null) In = BREAKER_ROW[BREAKER_ROW.length - 1];
+  return { In, char, kstart: null };
+}
+
+/* ===== Калькулятор 1: сечение кабеля ===== */
+function calcCable(v){
+  const phases = v.phases === 3 ? 3 : 1;
+  const cos = v.cosPhi || 0.95;
+  const I = (v.mode === "current") ? v.I : calcCurrent(v.P, phases, cos);
+  const material = v.material || "cu";
+  const laying = v.laying || "pipe2";
+  const L = v.L || 0;
+  const limit = v.loadType === "light" ? 3 : 5;
+
+  const S_heat = findSection(I, material, laying);
+  if (S_heat === null) return { error: "Ток " + fmt(I,1) + " А вне диапазона таблиц (до 120 мм²). Обратитесь к проектировщику." };
+  let S = S_heat;
+  let bumped = false;
+  if (v.loadType === "sockets" && material === "cu" && S < 2.5){ S = 2.5; bumped = true; }
+  const Idop = ampacity(S, material, laying);
+  const Idop_heat = ampacity(S_heat, material, laying);
+  const vd = voltageDrop(I, L, S, material, phases, cos);
+  const S_vd = sectionForDrop(I, L, material, phases, cos, limit);
+  const S_recommended = (vd.pct > limit && S_vd && S_vd > S) ? S_vd : S;
+  const out = {
+    Irasch: I, phases, S, S_heat, Idop, Idop_heat, bumped,
+    dU: vd.dU, dUpct: vd.pct, limit, S_vd, S_recommended,
+    Idop_recommended: ampacity(S_recommended, material, laying),
+    ref: ampacityRef(material, laying),
+    warnings: []
+  };
+  if (bumped) out.warnings.push("По нагреву достаточно " + String(S_heat).replace(".", ",") + " мм² (" + Idop_heat + " А), сечение увеличено до 2,5 мм² — типовая практика для розеточных групп жилых помещений.");
+  if (vd.pct > limit && !(S_vd && S_vd > S)) out.warnings.push("Падение напряжения превышает " + limit + "% даже на максимальном сечении ряда — сократите длину, нагрузку или повысьте напряжение питания.");
+  if (material === "al" && out.S_recommended < 16)
+    out.warnings.push("Алюминий до 16 мм² в жилых и общественных зданиях не применяется (ПУЭ изд. 7, п. 7.1.34).");
+  return out;
+}
+
+/* ===== Калькулятор 2: автомат защиты ===== */
+function calcBreakerSel(v){
+  const phases = v.phases === 3 ? 3 : 1;
+  const cos = v.cosPhi || 0.95;
+  const I = (v.mode === "current") ? v.I : calcCurrent(v.P, phases, cos);
+  const loadType = v.loadType || "sockets";
+  const pick = pickBreaker(I, loadType, v.kstart);
+  const material = v.material || "cu";
+  const laying = v.laying || "pipe2";
+  let S = v.S;
+  if (!S){
+    S = findSection(pick.In, material, laying);
+    if (loadType === "sockets" && material === "cu" && S !== null && S < 2.5) S = 2.5;
+  }
+  const Idop = ampacity(S, material, laying);
+  const out = {
+    Irasch: I, In: pick.In, char: pick.char, S, Idop,
+    capacity: (pick.In >= 40 || phases === 3) ? 6000 : 4500,
+    ref: ampacityRef(material, laying),
+    warnings: [], notes: []
+  };
+  if (loadType === "sockets" && material === "cu" && v.S && v.S < 2.5)
+    out.warnings.push("Для розеточных групп обычно принимают не менее 2,5 мм² Cu (типовая практика жилых помещений).");
+  if (pick.warn) out.warnings.push(pick.warn);
+  if (Idop === null || Idop < pick.In)
+    out.warnings.push("Номинал " + pick.In + " А превышает допустимый ток кабеля " + (Idop ?? "—") + " А: автомат не защищает линию от перегрузки. Увеличьте сечение или уменьшите номинал.");
+  else
+    out.notes.push("Автомат защищает кабель: In (" + pick.In + " А) ≤ Iдоп (" + Idop + " А) — ПУЭ, п. 3.1.11.");
+  if (v.upstream){
+    const steps = BREAKER_ROW.indexOf(pick.In) - BREAKER_ROW.indexOf(v.upstream);
+    if (steps >= 0) out.warnings.push("Вышестоящий автомат " + v.upstream + " А не больше номинала — селективность невозможна.");
+    else if (steps === -1) out.notes.push("С вышестоящим " + v.upstream + " А разница одна ступень — селективность по току перегрузки частичная, по току КЗ не гарантируется (типовое правило для модульных аппаратов).");
+    else out.notes.push("Разница с вышестоящим " + v.upstream + " А — " + (-steps) + " ступени и более: вероятна селективность по перегрузке.");
+  }
+  return out;
+}
+
+/* ===== Калькулятор 3: УЗО / дифавтомат (ПУЭ 7.1.83) ===== */
+function calcUzo(v){
+  const I = v.I || 0;
+  const L = v.L || 0;
+  /* Iут = 0.4 мА × I(А) + 0.01 мА × L(м) */
+  const Iut = 0.4 * I + 0.01 * L;
+  const need3 = 3 * Iut;
+  const purpose = v.purpose || "group";
+  let base = 30;
+  if (purpose === "bath") base = 10;
+  if (purpose === "fire") base = 100;
+  if (purpose === "fire" && need3 > 100) base = 300;
+  let Idzn = null;
+  for (const r of IDZN_ROW){ if (r >= Math.max(base, need3)){ Idzn = r; break; } }
+  if (Idzn === null) Idzn = 300;
+  const InAuto = v.InAuto || 16;
+  let InUzo = null;
+  for (const r of UZO_ROW){ if (r > InAuto){ InUzo = r; break; } }
+  const type = v.impulse ? "A" : (v.purpose3f ? "B" : "AC");
+  const out = {
+    I, L, Iut, need3, Idzn, InUzo, type,
+    warnings: [], notes: []
+  };
+  if (need3 > 30 && purpose !== "fire")
+    out.warnings.push("Расчётная утечка " + fmt(Iut,1) + " мА требует IΔn ≥ " + fmt(need3,0) + " мА. Для групповых линий это признак избыточной длины/нагрузки — разделите линию на группы.");
+  if (purpose === "bath" && Idzn > 10)
+    out.warnings.push("Для влажных помещений желательно 10 мА: утечка линии велика, проверьте длину и нагрузку.");
+  if (type === "AC") out.notes.push("Тип AC — базовые нагрузки (нагрев, лампы). Если в линии стиральная/посудомоечная машина, ПК, зарядные устройства — выбирайте тип A (импульсные блоки питания дают пульсирующий ток утечки, который AC не чувствует).");
+  if (type === "B") out.notes.push("Тип B — трёхфазные линии с преобразователями/ЧРП: чувствует и постоянную составляющую утечки.");
+  return out;
+}
+
+/* ===== Калькулятор 4: падение напряжения ===== */
+function calcVdrop(v){
+  const phases = v.phases === 3 ? 3 : 1;
+  const cos = v.cosPhi || 0.95;
+  const material = v.material || "cu";
+  const S = v.S || 2.5;
+  const I = (v.mode === "current") ? v.I : calcCurrent(v.P, phases, cos);
+  const L = v.L || 0;
+  const limit = v.loadType === "light" ? 3 : 5;
+  const vd = voltageDrop(I, L, S, material, phases, cos);
+  const S_fix = sectionForDrop(I, L, material, phases, cos, limit);
+  return {
+    I, dU: vd.dU, dUpct: vd.pct, limit,
+    status: vd.pct <= limit ? "ok" : (vd.pct <= limit + 2 ? "warn" : "bad"),
+    S_fix, phases
+  };
+}
+
+/* ===== Калькулятор 5: нагрузка линии ===== */
+function calcLoad(v){
+  const items = v.items || [];
+  const k = (v.k === undefined || v.k === null || v.k === "") ? 1 : v.k;
+  const phases = v.phases === 3 ? 3 : 1;
+  const cos = v.cosPhi || 0.95;
+  let Psum = 0;
+  const rows = [];
+  for (const it of items){ const p = it.P * (it.qty || 1); Psum += p; rows.push([it.name, it.qty || 1, it.P, p]); }
+  const Pr = Psum * k;
+  const I = calcCurrent(Pr, phases, cos);
+  let S = findSection(I, "cu", "pipe2");
+  if ((v.loadType || "sockets") === "sockets" && S !== null && S < 2.5) S = 2.5;
+  const Idop = S ? ampacity(S, "cu", "pipe2") : null;
+  const pick = pickBreaker(I, v.loadType || "sockets", null);
+  return { rows, Psum, Pr, k, I, S, Idop, In: pick.In, char: pick.char, phases };
+}
+
+/* ===== Калькулятор 6: освещение (СП 52.13330.2016) ===== */
+const LIGHT_NORMS = [
+  { id:"living",  name:"Жилая комната, гостиная, спальня", E:150, src:"СП 52.13330.2016, табл. 4.2 (разряд В)" },
+  { id:"kitchen", name:"Кухня", E:150, src:"СП 52.13330.2016, табл. 4.2 (разряд В)" },
+  { id:"bath",    name:"Ванная, душевая", E:50, src:"СП 52.13330.2016, табл. 4.2 (разряды Ж/З)" },
+  { id:"hall",    name:"Коридор, холл", E:50, src:"СП 52.13330.2016, табл. 4.2 (разряды Ж/З)" },
+  { id:"stairs",  name:"Лестница", E:30, src:"СП 52.13330.2016, табл. 4.2 (разряд З: 20–30)" },
+  { id:"office",  name:"Офис, рабочий кабинет", E:300, src:"СП 52.13330.2016, табл. 4.2 (разряд Б1)" },
+  { id:"school",  name:"Класс школы", E:400, src:"СанПиН 1.2.3685-21 (400–500)" },
+  { id:"medcab",  name:"Кабинет врача", E:200, src:"СП 2.1.3678-20 (150–200)" }
+];
+function calcLight(v){
+  const norm = LIGHT_NORMS.find(n => n.id === v.prem) || LIGHT_NORMS[0];
+  const S = v.S || 0;
+  const flux = v.flux || 1000;
+  const Kz = v.Kz || 1.4;
+  const eta = v.eta || 0.5;
+  const N = Math.ceil(norm.E * S * Kz / (flux * eta));
+  const Watt = flux / 95; /* оценка по световой отдаче 90–100 лм/Вт (СП 52.13330.2016, табл. 7.1) */
+  return { norm, S, flux, Kz, eta, N, Watt: N * Watt, E: norm.E };
+}
+
+/* Библиотека типовых потребителей (паспортная мощность, Вт) */
+const CONSUMERS = [
+  ["Холодильник",200],["Морозильная камера",250],["Чайник электрический",2000],
+  ["Микроволновая печь",1200],["Стиральная машина",2100],["Посудомоечная машина",2200],
+  ["Духовой электрический шкаф",2500],["Варочная панель",7000],["Кондиционер",1500],
+  ["Водонагреватель накопительный",2000],["Проточный водонагреватель",5500],
+  ["Утюг",2000],["Пылесос",1400],["Фен",1800],["Телевизор",120],["Компьютер",450],
+  ["Освещение комнаты (LED)",60],["Тёплый пол (участок)",300]
+];
+
+function fmt(x, d){
+  if (x === null || x === undefined || isNaN(x)) return "—";
+  if (d === 0) return String(Math.round(x));
+  return Number(x).toFixed(d).replace(".", ",");
+}
+</script>
+<script id="qr-mini">
+/* QRMini — минимальный QR-энкодер (byte-режим, коррекция ошибок L, версии 1–5,
+   до 106 байт). Проверен матричным сравнением с эталонной библиотекой Python
+   qrcode: 224 принудительные матрицы (версии 1–5 × маски 0–7) + авто-режим =
+   240/240 тестов (scripts/qr_encoder.js, scripts/test_qr.js). */
+window.QRMini = (function () {
+  "use strict";
+  /* GF(256), примитивный полином 0x11D */
+  const EXP = new Array(512), LOG = new Array(256);
+  (function () {
+    let x = 1;
+    for (let i = 0; i < 255; i++) {
+      EXP[i] = x; LOG[x] = i;
+      x <<= 1; if (x & 0x100) x ^= 0x11D;
+    }
+    for (let i = 255; i < 512; i++) EXP[i] = EXP[i - 255];
+  })();
+  const gexp = i => EXP[i];
+  const gmul = (a, b) => (a === 0 || b === 0) ? 0 : EXP[LOG[a] + LOG[b]];
+  /* Версии 1–5, уровень L (один блок): [всего кодвордов, EC, центр выравнивания] */
+  const VER = [[26, 7, 0], [44, 10, 18], [70, 15, 22], [100, 20, 26], [134, 26, 30]];
+  const EC_L_CODE = 1;
+  function polyMul(a, b) {
+    const r = new Array(a.length + b.length - 1).fill(0);
+    for (let i = 0; i < a.length; i++)
+      for (let j = 0; j < b.length; j++) r[i + j] ^= gmul(a[i], b[j]);
+    return r;
+  }
+  function genPoly(deg) {
+    let p = [1];
+    for (let i = 0; i < deg; i++) p = polyMul(p, [1, gexp(i)]);
+    return p;
+  }
+  function rsRemainder(data, ecLen) {
+    const gen = genPoly(ecLen);
+    const rem = data.concat(new Array(ecLen).fill(0));
+    for (let i = 0; i < data.length; i++) {
+      const f = rem[i];
+      if (f !== 0) for (let j = 0; j < gen.length; j++) rem[i + j] ^= gmul(gen[j], f);
+    }
+    return rem.slice(data.length);
+  }
+  function bchTypeInfo(data) {
+    const G15 = 0x537, G15_MASK = 0x5412;
+    const dLen = x => { let n = 0; while (x !== 0) { n++; x >>>= 1; } return n; };
+    let d = data << 10;
+    while (dLen(d) - dLen(G15) >= 0) d ^= G15 << (dLen(d) - dLen(G15));
+    return ((data << 10) | d) ^ G15_MASK;
+  }
+  function writeTypeInfo(M, n, test, mask) {
+    const bits = bchTypeInfo((EC_L_CODE << 3) | mask);
+    const bit = i => !test && ((bits >> i) & 1) === 1;
+    for (let i = 0; i < 15; i++) {
+      if (i < 6) M[i][8] = bit(i);
+      else if (i < 8) M[i + 1][8] = bit(i);
+      else M[n - 15 + i][8] = bit(i);
+      if (i < 8) M[8][n - 1 - i] = bit(i);
+      else if (i < 9) M[8][15 - i] = bit(i);
+      else M[8][14 - i] = bit(i);
+    }
+    M[n - 8][8] = !test;
+  }
+  function maskFunc(p) {
+    switch (p) {
+      case 0: return (i, j) => (i + j) % 2 === 0;
+      case 1: return (i, j) => i % 2 === 0;
+      case 2: return (i, j) => j % 3 === 0;
+      case 3: return (i, j) => (i + j) % 3 === 0;
+      case 4: return (i, j) => (Math.floor(i / 2) + Math.floor(j / 3)) % 2 === 0;
+      case 5: return (i, j) => ((i * j) % 2) + ((i * j) % 3) === 0;
+      case 6: return (i, j) => (((i * j) % 2) + ((i * j) % 3)) % 2 === 0;
+      case 7: return (i, j) => (((i * j) % 3) + ((i + j) % 2)) % 2 === 0;
+      default: throw new Error("mask " + p);
+    }
+  }
+  function makeMatrix(version, codewords, maskPattern, test) {
+    const n = 4 * version + 17;
+    const M = Array.from({ length: n }, () => new Array(n).fill(null));
+    function probe(r0, c0) {
+      for (let r = -1; r <= 7; r++) {
+        const rr = r0 + r; if (rr < 0 || rr >= n) continue;
+        for (let c = -1; c <= 7; c++) {
+          const cc = c0 + c; if (cc < 0 || cc >= n) continue;
+          M[rr][cc] = (r >= 0 && r <= 6 && (c === 0 || c === 6)) ||
+                      (c >= 0 && c <= 6 && (r === 0 || r === 6)) ||
+                      (r >= 2 && r <= 4 && c >= 2 && c <= 4);
+        }
+      }
+    }
+    probe(0, 0); probe(n - 7, 0); probe(0, n - 7);
+    if (version >= 2) {
+      const pos = [6, VER[version - 1][2]];
+      for (const row of pos) for (const col of pos) {
+        if (M[row][col] !== null) continue;
+        for (let r = -2; r <= 2; r++) for (let c = -2; c <= 2; c++)
+          M[row + r][col + c] = (r === -2 || r === 2 || c === -2 || c === 2 || (r === 0 && c === 0));
+      }
+    }
+    for (let i = 8; i < n - 8; i++) {
+      if (M[i][6] === null) M[i][6] = (i % 2 === 0);
+      if (M[6][i] === null) M[6][i] = (i % 2 === 0);
+    }
+    writeTypeInfo(M, n, test, maskPattern);
+    let inc = -1, row = n - 1, bitIndex = 7, byteIndex = 0;
+    const mf = maskFunc(maskPattern);
+    for (let col = n - 1; col > 0; col -= 2) {
+      let c0 = col;
+      if (c0 <= 6) c0 -= 1;
+      const cols = [c0, c0 - 1];
+      for (;;) {
+        for (const c of cols) {
+          if (M[row][c] === null) {
+            let dark = false;
+            if (byteIndex < codewords.length) dark = ((codewords[byteIndex] >> bitIndex) & 1) === 1;
+            if (mf(row, c)) dark = !dark;
+            M[row][c] = dark;
+            bitIndex--;
+            if (bitIndex === -1) { byteIndex++; bitIndex = 7; }
+          }
+        }
+        row += inc;
+        if (row < 0 || row >= n) { row -= inc; inc = -inc; break; }
+      }
+    }
+    return M;
+  }
+  function lostPoint(M) {
+    const n = M.length;
+    let lost = 0;
+    const container = new Array(n + 2).fill(0);
+    for (let row = 0; row < n; row++) {
+      let prev = M[row][0], len = 0;
+      for (let col = 0; col < n; col++) {
+        if (M[row][col] === prev) len++;
+        else { if (len >= 5) container[len]++; len = 1; prev = M[row][col]; }
+      }
+      if (len >= 5) container[len]++;
+    }
+    for (let col = 0; col < n; col++) {
+      let prev = M[0][col], len = 0;
+      for (let row = 0; row < n; row++) {
+        if (M[row][col] === prev) len++;
+        else { if (len >= 5) container[len]++; len = 1; prev = M[row][col]; }
+      }
+      if (len >= 5) container[len]++;
+    }
+    for (let l = 5; l <= n; l++) lost += container[l] * (l - 2);
+    for (let row = 0; row < n - 1; row++)
+      for (let col = 0; col < n - 1; col++) {
+        const a = M[row][col];
+        if (a === M[row][col + 1] && a === M[row + 1][col] && a === M[row + 1][col + 1]) lost += 3;
+      }
+    const p1 = [1, 0, 1, 1, 1, 0, 1, 0, 0, 0, 0];
+    const p2 = [0, 0, 0, 0, 1, 0, 1, 1, 1, 0, 1];
+    for (let row = 0; row < n; row++)
+      for (let col = 0; col + 10 < n; col++) {
+        let m1 = true, m2 = true;
+        for (let k = 0; k < 11; k++) {
+          const v = M[row][col + k] ? 1 : 0;
+          if (v !== p1[k]) m1 = false;
+          if (v !== p2[k]) m2 = false;
+        }
+        if (m1) lost += 40;
+        if (m2) lost += 40;
+      }
+    for (let col = 0; col < n; col++)
+      for (let row = 0; row + 10 < n; row++) {
+        let m1 = true, m2 = true;
+        for (let k = 0; k < 11; k++) {
+          const v = M[row + k][col] ? 1 : 0;
+          if (v !== p1[k]) m1 = false;
+          if (v !== p2[k]) m2 = false;
+        }
+        if (m1) lost += 40;
+        if (m2) lost += 40;
+      }
+    let dark = 0;
+    for (let row = 0; row < n; row++) for (let col = 0; col < n; col++) if (M[row][col]) dark++;
+    lost += Math.floor(Math.abs((dark / (n * n)) * 100 - 50) / 5) * 10;
+    return lost;
+  }
+  function encodeBytes(bytes, opts) {
+    opts = opts || {};
+    const cap = v => VER[v - 1][0] - VER[v - 1][1] - 2;
+    let version = opts.version || 0;
+    if (!version) {
+      for (let v = 1; v <= 5; v++) { if (bytes.length <= cap(v)) { version = v; break; } }
+      if (!version) throw new Error("QR: данные (" + bytes.length + " Б) превышают " + cap(5) + " Б");
+    } else if (bytes.length > cap(version)) {
+      throw new Error("QR: данные (" + bytes.length + " Б) превышают ёмкость версии " + version);
+    }
+    const total = VER[version - 1][0], ecLen = VER[version - 1][1];
+    const dataLen = total - ecLen;
+    const bits = [];
+    const put = (val, nbits) => { for (let i = nbits - 1; i >= 0; i--) bits.push((val >> i) & 1); };
+    put(4, 4); put(bytes.length, 8);
+    for (const b of bytes) put(b, 8);
+    const bitLimit = dataLen * 8;
+    if (bits.length > bitLimit) throw new Error("QR: переполнение");
+    for (let i = 0; i < Math.min(bitLimit - bits.length, 4); i++) bits.push(0);
+    while (bits.length % 8 !== 0) bits.push(0);
+    const cw = [];
+    for (let i = 0; i < bits.length; i += 8) {
+      let v = 0; for (let j = 0; j < 8; j++) v = (v << 1) | bits[i + j];
+      cw.push(v);
+    }
+    for (let i = 0; cw.length < dataLen; i++) cw.push(i % 2 === 0 ? 0xEC : 0x11);
+    const codewords = cw.concat(rsRemainder(cw, ecLen));
+    let mask = opts.mask;
+    if (mask === undefined || mask === null) {
+      let best = 0, bestLost = Infinity;
+      for (let m = 0; m < 8; m++) {
+        const lost = lostPoint(makeMatrix(version, codewords, m, true));
+        if (m === 0 || bestLost > lost) { bestLost = lost; best = m; }
+      }
+      mask = best;
+    }
+    const M = makeMatrix(version, codewords, mask, false);
+    return { size: M.length, modules: M, version, mask, ec: "L" };
+  }
+  function encode(text, opts) {
+    return encodeBytes(Array.from(new TextEncoder().encode(text)), opts);
+  }
+  return { encode, encodeBytes, lostPoint, makeMatrix, bchTypeInfo };
+})();
+</script>
+<script id="app-ui">
+/* ===== Интерфейс прототипа: генерация форм, рендер результатов, история, темы ===== */
+(function(){
+"use strict";
+const $ = s => document.querySelector(s);
+const num = x => parseFloat(String(x).replace(",", "."));
+const fnum = x => (x === null || x === undefined) ? "—" : String(x).replace(".", ",");
+const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");
+
+const LAYINGS = [
+  { v:"open",   t:"Открыто (по стене, воздух)" },
+  { v:"pipe2",  t:"Скрыто: труба/гофра/штроба — 2 нагруженных проводника" },
+  { v:"pipe3",  t:"Скрыто: труба/гофра/штроба — 3 нагруженных проводника" },
+  { v:"ground3",t:"В земле — 3-жильный бронированный кабель" }
+];
+const MATERIALS = [ { v:"cu", t:"Медь (Cu)" }, { v:"al", t:"Алюминий (Al)" } ];
+const SECTIONS_OPTS = SECTIONS.map(s => ({ v:String(s), t:s + " мм²" }));
+
+/* ---------- Описания калькуляторов ---------- */
+const CALCS = [
+{
+  id:"cable", ico:"🔌", name:"Сечение кабеля", desc:"По мощности, току, длине и способу прокладки (ПУЭ, табл. 1.3.4–1.3.7)", avail:"free",
+  fields:[
+    { key:"mode", label:"Исходные данные", type:"sel", options:[{v:"power",t:"По мощности"},{v:"current",t:"По току"}], def:"power" },
+    { key:"P", label:"Мощность нагрузки", type:"num", unit:"кВт", def:"3,5", cond:v=>v.mode==="power" },
+    { key:"I", label:"Ток нагрузки", type:"num", unit:"А", def:"16", cond:v=>v.mode==="current" },
+    { key:"phases", label:"Сеть", type:"sel", options:[{v:"1",t:"1-фазная, 220 В"},{v:"3",t:"3-фазная, 380 В"}], def:"1" },
+    { key:"cosPhi", label:"Коэффициент мощности cos φ", type:"num", def:"0,95", hint:"1,0 — ТЭН, нагреватели; 0,8 — двигатели, компрессоры" },
+    { key:"material", label:"Материал жилы", type:"sel", options:MATERIALS, def:"cu" },
+    { key:"laying", label:"Способ прокладки", type:"sel", options:LAYINGS, def:"pipe2" },
+    { key:"L", label:"Длина линии", type:"num", unit:"м", def:"20" },
+    { key:"loadType", label:"Тип нагрузки", type:"sel",
+      options:[{v:"light",t:"Освещение — лимит ΔU 3%"},{v:"sockets",t:"Розетки / силовая — лимит ΔU 5%"},{v:"motor",t:"Двигатель — лимит ΔU 5%"}], def:"sockets" }
+  ],
+  run(v){
+    const r = calcCable({
+      mode:v.mode, P:num(v.P||0)*1000, I:num(v.I)||0, phases:+v.phases, cosPhi:num(v.cosPhi),
+      material:v.material, laying:v.laying, L:num(v.L)||0, loadType:v.loadType
+    });
+    if (r.error) return { error:r.error };
+    const Uv = r.phases === 3 ? 380 : 220;
+    const big = fnum(r.S_recommended ? r.S_recommended : r.S) + " мм²";
+    const badges = [];
+    badges.push(r.dUpct <= r.limit ? ["ok","ΔU " + fmt(r.dUpct,2) + "% ≤ " + r.limit + "%"] : ["bad","ΔU " + fmt(r.dUpct,2) + "% > " + r.limit + "%"]);
+    if (r.dUpct > r.limit) badges.push(["warn","по потере напряжения нужно " + fnum(r.S_vd||r.S_recommended) + " мм²"]);
+    const rows = [
+      ["Расчётный ток", fmt(r.Irasch,1) + " А"],
+      ["Сечение по нагреву", fnum(r.S_heat) + " мм² (Iдоп " + (r.Idop_heat ?? "—") + " А)" + (r.bumped ? " → увеличено до " + fnum(r.S) + " мм² для розеточной группы" : "")],
+      ["Сечение по ΔU ≤ " + r.limit + "%", (r.S_recommended && r.S_recommended !== r.S) ? fnum(r.S_recommended) + " мм²" : "то же"],
+      ["Падение напряжения", fmt(r.dU,1) + " В (" + fmt(r.dUpct,2) + "%)"]
+    ];
+    const blocks = r.warnings.map(w => ({ type:"warn", text:w }));
+    const formula = (r.phases === 3)
+      ? "I = P / (√3 · Uл · cos φ) = " + fmt(r.Irasch,1) + " А\nΔU = √3 · ρ · L · I · cos φ / S = " + fmt(r.dU,1) + " В\nΔU% = ΔU / 380 · 100 = " + fmt(r.dUpct,2) + " %"
+      : "I = P / (U · cos φ) = " + fmt(r.Irasch,1) + " А\nΔU = 2 · ρ · L · I · cos φ / S = " + fmt(r.dU,1) + " В\nΔU% = ΔU / 220 · 100 = " + fmt(r.dUpct,2) + " %";
+    const how = {
+      formula,
+      src:[r.ref, "Проверка нагрева: Iдоп ≥ Iрасч; проверка ΔU: не более " + r.limit + "% для " + (r.phases===3?"3-фазной":"1-фазной") + " линии"],
+      assump:["Напряжения 220/380 В (ПУЭ); жилы при 20 °C (ρ Cu = 0,0175, Al = 0,028 Ом·мм²/м)",
+              "Сечение выбирается по нагреву, затем проверяется по падению напряжения и округляется вверх",
+              "Поправочные коэффициенты на температуру среды и групповую прокладку не учтены — при особых условиях применяйте ПУЭ, табл. 1.3.3"]
+    };
+    return { big, badges, rows, blocks, how,
+      line: { kind:"cable", S:(r.S_recommended || r.S), mat:(v.material==="al"?"Al":"Cu"), L:(num(v.L)||0) },
+      summary:"Сечение " + big + ", Iрасч " + fmt(r.Irasch,1) + " А" };
+  }
+},
+{
+  id:"breaker", ico:"🛡", name:"Автомат защиты", desc:"Номинал и характеристика B/C/D, проверка защиты кабеля (ГОСТ Р 50345)", avail:"free",
+  fields:[
+    { key:"mode", label:"Исходные данные", type:"sel", options:[{v:"power",t:"По мощности"},{v:"current",t:"По току"}], def:"power" },
+    { key:"P", label:"Мощность нагрузки", type:"num", unit:"кВт", def:"3,5", cond:v=>v.mode==="power" },
+    { key:"I", label:"Ток нагрузки", type:"num", unit:"А", def:"16", cond:v=>v.mode==="current" },
+    { key:"phases", label:"Сеть", type:"sel", options:[{v:"1",t:"1-фазная, 220 В"},{v:"3",t:"3-фазная, 380 В"}], def:"1" },
+    { key:"cosPhi", label:"cos φ", type:"num", def:"0,95" },
+    { key:"loadType", label:"Тип нагрузки", type:"sel",
+      options:[{v:"light",t:"Осветительная (малые пусковые токи)"},{v:"sockets",t:"Розетки / смешанная"},{v:"motor",t:"Двигатель (пусковой ток)"}], def:"sockets" },
+    { key:"kstart", label:"Кратность пускового тока", type:"num", def:"7", hint:"Обычно 5–7 для прямого пуска", cond:v=>v.loadType==="motor" },
+    { key:"material", label:"Кабель: материал", type:"sel", options:MATERIALS, def:"cu" },
+    { key:"laying", label:"Кабель: прокладка", type:"sel", options:LAYINGS, def:"pipe2" },
+    { key:"S", label:"Сечение кабеля", type:"sel", options:[{v:"auto",t:"Подобрать автоматически"}].concat(SECTIONS_OPTS), def:"auto" },
+    { key:"upstream", label:"Вышестоящий автомат (необязательно)", type:"sel",
+      options:[{v:"",t:"— не задан —"}].concat(BREAKER_ROW.map(b=>({v:String(b),t:b+" А"}))), def:"" }
+  ],
+  run(v){
+    const r = calcBreakerSel({
+      mode:v.mode, P:num(v.P||0)*1000, I:num(v.I)||0, phases:+v.phases, cosPhi:num(v.cosPhi),
+      loadType:v.loadType, kstart:num(v.kstart), material:v.material, laying:v.laying,
+      S:(v.S==="auto"||!v.S) ? null : +v.S, upstream:(v.upstream? +v.upstream : null)
+    });
+    const big = r.In + " А, хар. " + r.char;
+    const badges = [["info","отключающая способность от " + r.capacity + " А (типовое значение)"]];
+    if (r.Idop !== null && r.Idop >= r.In) badges.push(["ok","кабель защищён"]);
+    const rows = [
+      ["Расчётный ток", fmt(r.Irasch,1) + " А"],
+      ["Номинал In", r.In + " А (ближайший больший из ряда ГОСТ Р 50345)"],
+      ["Характеристика", r.char + (r.char==="B"?" — зона 3–5·In":r.char==="C"?" — зона 5–10·In":" — зона 10–20·In")],
+      ["Кабель для проверки", fnum(r.S) + " мм², Iдоп " + (r.Idop ?? "—") + " А"],
+      ["Рекомендуемая отключающая способность", "не ниже " + r.capacity + " А (групповые — 4,5 кА; вводные и 3 фазы — 6 кА)"]
+    ];
+    const blocks = r.warnings.map(w => ({type:"warn", text:w})).concat(r.notes.map(n => ({type:"note", text:n})));
+    const formula = "In ≥ Iрасч = " + fmt(r.Irasch,1) + " А → In = " + r.In + " А"
+      + (r.kstart ? "\nУсловие пуска: kmin·In ≥ kпуск·Iрасч → " + CHAR_KMIN[r.char] + "·" + r.In + " ≥ " + r.kstart + "·" + fmt(r.Irasch,1) : "")
+      + "\nУсловие защиты кабеля: In (" + r.In + " А) ≤ Iдоп (" + (r.Idop ?? "—") + " А)";
+    const how = {
+      formula,
+      src:["ГОСТ Р 50345 (МЭК 60898): предпочтительный ряд 6, 8, 10, 13, 16, 20, 25, 32, 40, 50, 63 А",
+           "ПУЭ, п. 3.1.11 — защита от токов перегрузки", r.ref],
+      assump:["Характеристика B — малые пусковые токи, C — смешанная нагрузка, D — двигатели",
+              "Селективность с вышестоящим оценивается по ступеням ряда (типовое правило для модульных аппаратов)"]
+    };
+    return { big, badges, rows, blocks, how,
+      line: { kind:"breaker", In:r.In, char:r.char, S:r.S, mat:(v.material==="al"?"Al":"Cu") },
+      summary:"Автомат " + big + " (" + (r.S||"—") + " мм²)" };
+  }
+},
+{
+  id:"uzo", ico:"🧯", name:"УЗО / дифавтомат", desc:"Номинал, ток утечки и тип AC/A/B по ПУЭ 7.1.79–7.1.83", avail:"free",
+  fields:[
+    { key:"I", label:"Ток нагрузки группы", type:"num", unit:"А", def:"16", hint:"Обычно равен номиналу автомата группы" },
+    { key:"InAuto", label:"Номинал автомата группы", type:"num", unit:"А", def:"16" },
+    { key:"L", label:"Длина фазного проводника", type:"num", unit:"м", def:"25" },
+    { key:"purpose", label:"Назначение", type:"sel",
+      options:[{v:"group",t:"Розеточная / групповая линия"},{v:"bath",t:"Ванная, влажное помещение"},{v:"fire",t:"Противопожарное (вводное)"}], def:"group" },
+    { key:"nztype", label:"Характер нагрузки в линии", type:"sel",
+      options:[{v:"normal",t:"Обычная (нагрев, лампы) → тип AC"},{v:"impulse",t:"Импульсные БП: стиральная, ПК, зарядки → тип A"},{v:"industrial",t:"3 фазы с ЧРП/преобразователями → тип B"}], def:"impulse" }
+  ],
+  run(v){
+    const r = calcUzo({
+      I:num(v.I)||0, L:num(v.L)||0, purpose:v.purpose,
+      impulse:v.nztype==="impulse", purpose3f:v.nztype==="industrial", InAuto:num(v.InAuto)||16
+    });
+    const big = r.InUzo + " А / " + r.Idzn + " мА, тип " + r.type;
+    const badges = [["ok","Iут " + fmt(r.Iut,1) + " мА ≤ " + fmt(r.Idzn/3,1) + " мА (1/3 IΔn)"]];
+    const rows = [
+      ["Расчётный ток утечки", fmt(r.Iut,1) + " мА = 0,4·" + fmt(r.I,0) + " А + 0,01·" + fmt(r.L,0) + " м"],
+      ["Требование ПУЭ 7.1.83", "IΔn ≥ 3 · Iут = " + fmt(r.need3,1) + " мА"],
+      ["Номинальный отключающий ток", r.Idzn + " мА"],
+      ["Номинальный ток УЗО", r.InUzo + " А (больше автомата " + r.InAuto + " А)"],
+      ["Тип", r.type + (r.type==="A" ? " — чувствует пульсирующий ток утечки (импульсные БП)" : r.type==="B" ? " — чувствует и постоянную составляющую" : " — только переменный синусоидальный ток утечки")]
+    ];
+    const blocks = r.warnings.map(w=>({type:"warn",text:w})).concat(r.notes.map(n=>({type:"note",text:n})));
+    if (r.purpose !== "fire") blocks.push({type:"note", text:"Схема: фаза и N проходят через УЗО, PE — мимо. Ноль после УЗО не соединяется с нулями других групп. Для влажных помещений — дополнительная защита 10/30 мА (ПУЭ 7.1.82)."});
+    if (r.purpose === "fire") blocks.push({type:"note", text:"Противопожарное УЗО ставится на вводе после вводного автомата: 100 мА (или 300 мА при длинных линиях), селективное исполнение с выдержкой времени."});
+    const formula = "Iут = 0,4 мА/А · " + fmt(r.I,1) + " А + 0,01 мА/м · " + fmt(r.L,0) + " м = " + fmt(r.Iut,1) + " мА\nIΔn ≥ 3 · Iут = " + fmt(r.need3,1) + " мА → " + r.Idzn + " мА";
+    const how = {
+      formula,
+      src:["ПУЭ изд. 7, п. 7.1.79–7.1.83 (защитное отключение, дополнительные защиты)", "ПУЭ 7.1.82 — УЗО 10/30 мА для влажных помещений"],
+      assump:["Ток утечки электроприёмников принят 0,4 мА на 1 А нагрузки (при отсутствии паспортных данных)",
+              "Ток утечки сети принят 10 мкА на 1 м длины фазного проводника",
+              "Номинальный ток УЗо берётся на ступень выше номинала автомата группы (типовая практика)"]
+    };
+    return { big, badges, rows, blocks, how,
+      line: { kind:"uzo", In:r.InUzo, dn:r.Idzn, ty:r.type },
+      summary:"УЗО " + big };
+  }
+},
+{
+  id:"vdrop", ico:"📉", name:"Падение напряжения", desc:"ΔU в линии и подбор сечения по лимиту 3% / 5%", avail:"free",
+  fields:[
+    { key:"mode", label:"Исходные данные", type:"sel", options:[{v:"power",t:"По мощности"},{v:"current",t:"По току"}], def:"current" },
+    { key:"P", label:"Мощность нагрузки", type:"num", unit:"кВт", def:"3,5", cond:v=>v.mode==="power" },
+    { key:"I", label:"Ток", type:"num", unit:"А", def:"20", cond:v=>v.mode==="current" },
+    { key:"phases", label:"Сеть", type:"sel", options:[{v:"1",t:"1-фазная, 220 В"},{v:"3",t:"3-фазная, 380 В"}], def:"1" },
+    { key:"cosPhi", label:"cos φ", type:"num", def:"0,95" },
+    { key:"material", label:"Материал жилы", type:"sel", options:MATERIALS, def:"cu" },
+    { key:"S", label:"Сечение", type:"sel", options:SECTIONS_OPTS, def:"2.5" },
+    { key:"L", label:"Длина линии", type:"num", unit:"м", def:"30" },
+    { key:"loadType", label:"Линия", type:"sel", options:[{v:"light",t:"Освещение — лимит 3%"},{v:"power",t:"Силовая / розетки — лимит 5%"}], def:"power" }
+  ],
+  run(v){
+    const r = calcVdrop({ mode:v.mode, P:num(v.P||0)*1000, I:num(v.I)||0, phases:+v.phases, cosPhi:num(v.cosPhi),
+      material:v.material, S:+v.S, L:num(v.L)||0, loadType:v.loadType });
+    const big = fmt(r.dUpct,2) + " %";
+    const st = r.status==="ok" ? ["ok","в норме"] : r.status==="warn" ? ["warn","выше лимита"] : ["bad","значительное превышение"];
+    const badges = [st];
+    const rows = [
+      ["Падение напряжения", fmt(r.dU,1) + " В (" + fmt(r.dUpct,2) + "%)"],
+      ["Лимит для линии", r.limit + "%"],
+      ["Сечение, обеспечивающее лимит", r.S_fix ? fnum(r.S_fix) + " мм²" : "вне ряда сечений — сократите длину или нагрузку"],
+      ["Легенда", "зелёный ≤ " + r.limit + "% · жёлтый " + r.limit + "–" + (r.limit+2) + "% · красный > " + (r.limit+2) + "%"]
+    ];
+    const blocks = [];
+    if (r.status !== "ok") blocks.push({type:"warn", text:"Падение напряжения " + fmt(r.dUpct,2) + "% превышает лимит " + r.limit + "%. Рекомендуемое сечение: " + fnum(r.S_fix) + " мм²."});
+    const formula = (r.phases===3)
+      ? "ΔU = √3 · ρ · L · I · cos φ / S = √3 · " + (RHO[v.material]||RHO.cu) + " · " + fmt(r.I,1) + " · " + (v.L||0) + " · " + num(v.cosPhi) + " / " + v.S
+      : "ΔU = 2 · ρ · L · I · cos φ / S = 2 · " + (RHO[v.material]||RHO.cu) + " · " + fmt(r.I,1) + " · " + (v.L||0) + " · " + num(v.cosPhi) + " / " + v.S;
+    const how = {
+      formula: formula + " = " + fmt(r.dU,1) + " В\nΔU% = ΔU / " + (r.phases===3?"380":"220") + " · 100 = " + fmt(r.dUpct,2) + " %",
+      src:["Лимиты: 5% для силовых линий, 3% для освещения (требования качества напряжения к ТП)"],
+      assump:["ρ Cu = 0,0175, Al = 0,028 Ом·мм²/м при 20 °C",
+              "Нагрев жилы и реактивное сопротивление линии не учитываются (для малых сечений до 95 мм²)"]
+    };
+    return { big, badges, rows, blocks, how, summary:"ΔU " + big + " при " + v.S + " мм²" };
+  }
+},
+{
+  id:"load", ico:"Σ", name:"Нагрузка линии", desc:"Суммирование потребителей с коэффициентом одновременности", avail:"free", widget:"consumers",
+  extraFields:[
+    { key:"k", label:"Коэффициент одновременности", type:"num", def:"1", hint:"1,0 — один мощный потребитель; 0,7–0,8 — типовая практика для групп из нескольких розеток" },
+    { key:"phases", label:"Сеть", type:"sel", options:[{v:"1",t:"1-фазная, 220 В"},{v:"3",t:"3-фазная, 380 В"}], def:"1" },
+    { key:"cosPhi", label:"cos φ", type:"num", def:"0,95" }
+  ],
+  run(v){
+    const items = (v.items||[]).map(it => ({ name:it.name, P:it.P, qty:it.qty||1 }));
+    if (!items.length) return { error:"Добавьте хотя бы одного потребителя." };
+    const r = calcLoad({ items, k:num(v.k), phases:+v.phases, cosPhi:num(v.cosPhi), loadType:"sockets" });
+    const big = fmt(r.Pr/1000,2) + " кВт · " + fmt(r.I,1) + " А";
+    const badges = [["info","кабель " + fnum(r.S) + " мм² · автомат " + r.In + " А"]];
+    const rows = [["Установленная мощность", fmt(r.Psum/1000,2) + " кВт"],
+      ["Расчётная мощность (×" + fmt(r.k,2) + ")", fmt(r.Pr/1000,2) + " кВт"],
+      ["Расчётный ток", fmt(r.I,1) + " А"],
+      ["Рекомендуемый кабель (Cu, скрыто)", r.S ? fnum(r.S) + " мм², Iдоп " + r.Idop + " А" : "вне ряда"],
+      ["Рекомендуемый автомат", r.In + " А, хар. " + r.char]]
+      .concat(r.rows.map(x => ["", x[0] + " ×" + x[1] + " — " + fmt(x[3]/1000,2) + " кВт"]));
+    const how = {
+      formula: "Pрасч = Σ(Pi·ni) · Kо = " + fmt(r.Psum/1000,2) + " · " + fmt(r.k,2) + " = " + fmt(r.Pr/1000,2) + " кВт\nI = Pрасч / (U · cos φ) = " + fmt(r.I,1) + " А",
+      src:["Подбор кабеля и автомата — тем же методом, что в калькуляторах сечения и автомата (ПУЭ, табл. 1.3.4)"],
+      assump:["Мощности потребителей — типовые паспортные; при наличии шильдика вводите фактическую мощность",
+              "Коэффициент одновременности 0,7–0,8 — типовая проектная практика для розеточных групп",
+              "Для розеточных групп принимается минимальное сечение 2,5 мм² Cu (типовая практика жилых сетей)"]
+    };
+    return { big, badges, rows, blocks:[], how, summary:"Нагрузка " + big };
+  }
+},
+{
+  id:"light", ico:"💡", name:"Освещение (базовое)", desc:"Количество светильников по норме освещённости (СП 52.13330.2016)", avail:"free",
+  fields:[
+    { key:"prem", label:"Помещение", type:"sel", options:LIGHT_NORMS.map(n=>({v:n.id,t:n.name + " — " + n.E + " лк"})), def:"living" },
+    { key:"S", label:"Площадь помещения", type:"num", unit:"м²", def:"20" },
+    { key:"flux", label:"Световой поток одного светильника", type:"num", unit:"лм", def:"1000", hint:"Обычно 800–1200 лм на LED-светильник" },
+    { key:"Kz", label:"Коэффициент запаса (эксплуатации)", type:"num", def:"1,4", hint:"СП 52.13330.2016, табл. 4.3: ~1,4–1,5 для чистых помещений" },
+    { key:"eta", label:"Коэффициент использования η", type:"num", def:"0,5", hint:"Допущение: 0,4–0,6 для жилых; уточните по таблицам светотехники" }
+  ],
+  run(v){
+    if (!(num(v.S) > 0) || !(num(v.flux) > 0)) return { error:"Укажите площадь помещения и световой поток светильника." };
+    const r = calcLight({ prem:v.prem, S:num(v.S)||0, flux:num(v.flux)||1000, Kz:num(v.Kz), eta:num(v.eta) });
+    if (!(r.N > 0)) return { error:"Проверьте исходные данные: результат равен нулю." };
+    const big = r.N + " светильник" + (r.N%10===1 && r.N%100!==11 ? "" : r.N%10>=2 && r.N%10<=4 && (r.N%100<10||r.N%100>=20) ? "а" : "ов");
+    const badges = [["info","норма " + r.E + " лк"]];
+    const rows = [
+      ["Норма освещённости", r.E + " лк — " + r.norm.src],
+      ["Площадь", fmt(r.S,1) + " м²"],
+      ["Расчётный поток", fmt(r.E * r.S * r.Kz / 1000,1) + " клм (с коэффициентом запаса " + fmt(r.Kz,1) + ")"],
+      ["Итого светильников", r.N + " шт × " + r.flux + " лм = " + fmt(r.N*r.flux/1000,1) + " клм"],
+      ["Оценка мощности", "≈ " + fmt(r.Watt,0) + " Вт (по световой отдаче ~95 лм/Вт, СП 52, табл. 7.1)"]
+    ];
+    const formula = "N = E · S · Кз / (Φ · η) = " + r.E + " · " + fmt(r.S,1) + " · " + fmt(r.Kz,1) + " / (" + r.flux + " · " + fmt(r.eta,2) + ") = " + (r.E*r.S*r.Kz/(r.flux*r.eta)).toFixed(1) + " → " + r.N;
+    const how = {
+      formula,
+      src:[r.norm.src, "СП 52.13330.2016, табл. 4.3 (коэффициент эксплуатации), табл. 7.1 (световая отдача LED 90–100 лм/Вт)"],
+      assump:["Метод коэффициента использования в упрощённом виде: η задаётся вручную (по умолчанию 0,5)",
+              "Расчёт по среднему потоку без учёта расположения и UGR/Кп — для рабочих чертежей используйте проектный расчёт",
+              "Для гибкого неона и линейных источников считайте по суммарному потоку линии (лм/м × метры)"]
+    };
+    return { big, badges, rows, blocks:[], how, summary:"Освещение: " + r.N + " × " + r.flux + " лм" };
+  }
+},
+{
+  id:"selectivity", ico:"🔗", name:"Селективность", desc:"Проверка пары автоматов с время-токовыми кривыми", avail:"pro"
+},
+{
+  id:"shortcircuit", ico:"⚡", name:"Токи короткого замыкания", desc:"Ток КЗ в точке и отключающая способность", avail:"pro"
+}
+];
+
+/* ---------- Состояние ---------- */
+let currentCalc = null;
+const store = {
+  get(k, d){ try { const s = localStorage.getItem(k); return s ? JSON.parse(s) : d; } catch(e){ return d; } },
+  set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
+};
+
+/* ---------- Тема ---------- */
+function initTheme(){
+  const saved = store.get("ep_theme", null);
+  const dark = saved ? saved === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+  document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+}
+initTheme();
+$("#themeBtn").addEventListener("click", () => {
+  const now = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+  document.documentElement.setAttribute("data-theme", now);
+  store.set("ep_theme", now);
+});
+
+/* ---------- Навигация ---------- */
+function showView(id){
+  document.querySelectorAll(".view").forEach(s => s.classList.remove("active"));
+  $("#view-" + id).classList.add("active");
+  document.querySelectorAll(".tab").forEach(t => t.setAttribute("aria-selected", String(t.dataset.nav === id)));
+  window.scrollTo(0,0);
+}
+document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () => showView(t.dataset.nav)));
+
+/* ---------- Карточки ---------- */
+function cardHTML(c, locked){
+  return '<div class="calc-card" data-calc="' + c.id + '">' +
+    '<span class="cc-ico">' + c.ico + '</span>' +
+    '<span class="cc-name">' + esc(c.name) + '</span>' +
+    '<span class="cc-desc">' + esc(c.desc) + '</span>' +
+    (locked ? '<span class="cc-pro">PRO — в полной версии</span>' : '<span class="cc-free">Бесплатно · офлайн</span>') +
+    '</div>';
+}
+function renderCards(){
+  $("#homeGrid").innerHTML = CALCS.filter(c=>c.avail==="free").map(c=>cardHTML(c,false)).join("");
+  $("#toolsGrid").innerHTML = CALCS.map(c=>cardHTML(c, c.avail==="pro")).join("");
+  document.querySelectorAll(".calc-card").forEach(el => el.addEventListener("click", () => openCalc(el.dataset.calc)));
+}
+
+/* ---------- История ---------- */
+function renderHistory(){
+  const h = store.get("ep_history", []);
+  const host = $("#homeHistory");
+  if (!h.length){ host.innerHTML = ""; return; }
+  host.innerHTML = "<h2>Последние расчёты</h2>" + h.map((it,i) =>
+    '<div class="hist-item" data-hi="' + i + '"><b>' + esc(it.name) + '</b> — ' + esc(it.summary) +
+    '<span class="h-when">' + new Date(it.ts).toLocaleString("ru-RU", {day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}) + '</span></div>').join("");
+  host.querySelectorAll(".hist-item").forEach(el => el.addEventListener("click", () => openCalc(h[+el.dataset.hi].calcId)));
+}
+function pushHistory(entry){
+  const h = store.get("ep_history", []);
+  h.unshift(entry); h.length = Math.min(h.length, 3);
+  store.set("ep_history", h);
+  renderHistory();
+}
+
+/* ---------- Генерация формы калькулятора ---------- */
+function fieldHTML(f, val){
+  if (f.type === "sel"){
+    return '<select data-f="' + f.key + '">' + f.options.map(o =>
+      '<option value="' + esc(o.v) + '"' + (String(val)===String(o.v)?" selected":"") + '>' + esc(o.t) + '</option>').join("") + '</select>';
+  }
+  return '<input type="text" inputmode="decimal" data-f="' + f.key + '" value="' + esc(val) + '" placeholder="' + esc(f.def) + '">';
+}
+function labelFor(f){
+  return '<div class="field" data-fld="' + f.key + '"><label>' + esc(f.label) + (f.unit ? ' <span class="hint">(' + esc(f.unit) + ')</span>' : "") + '</label>' +
+    fieldHTML(f, lastVals[f.key] !== undefined ? lastVals[f.key] : f.def) +
+    (f.hint ? '<div class="hint">' + esc(f.hint) + '</div>' : "") + '</div>';
+}
+let lastVals = {};
+function openCalc(id){
+  const c = CALCS.find(x => x.id === id);
+  if (!c) return;
+  if (c.avail === "pro"){
+    showView("pro");
+    return;
+  }
+  currentCalc = c;
+  lastVals = store.get("ep_last_" + id, {});
+  const host = $("#calcHost");
+  let html = "<h1>" + c.ico + " " + esc(c.name) + "</h1><p class='lead'>" + esc(c.desc) + "</p><div class='cardgrid' style='grid-template-columns:1fr'><div class='calc-card' style='cursor:default'>";
+  if (c.widget === "consumers"){
+    html += "<h3>Потребители линии</h3>";
+    html += '<div class="row2"><select id="consSel">' + CONSUMERS.map((x,i)=>'<option value="'+i+'">'+esc(x[0])+' — '+x[1]+' Вт</option>').join("") + '</select>' +
+            '<button class="btn ghost" id="consAdd" type="button">Добавить</button></div>';
+    html += '<div class="row2" style="margin-top:8px"><input type="text" id="custName" placeholder="Свой потребитель"><input type="text" inputmode="decimal" id="custP" placeholder="Мощность, Вт"></div>';
+    html += '<button class="btn ghost" id="custAdd" type="button" style="margin-top:8px">Добавить свой</button>';
+    html += '<div id="consList" style="margin-top:10px"></div>';
+    html += c.extraFields.map(labelFor).join("");
+  } else {
+    html += c.fields.map(labelFor).join("");
+  }
+  html += '<button class="btn" id="doCalc" type="button" style="margin-top:14px">Рассчитать</button>';
+  html += '</div></div><div id="calcResult"></div>';
+  host.innerHTML = html;
+  showView("calc");
+  if (c.widget === "consumers"){
+    consItems = store.get("ep_cons_" + id, []);
+    renderCons();
+    $("#consAdd").addEventListener("click", () => {
+      const i = +$("#consSel").value;
+      consItems.push({ name: CONSUMERS[i][0], P: CONSUMERS[i][1], qty: 1 });
+      renderCons();
+    });
+    $("#custAdd").addEventListener("click", () => {
+      const n = $("#custName").value.trim(), p = num($("#custP").value);
+      if (n && p > 0){ consItems.push({ name: n, P: p, qty: 1 }); renderCons(); }
+    });
+  } else {
+    const upd = () => {
+      const vals = collectVals();
+      host.querySelectorAll("[data-fld]").forEach(div => {
+        const f = c.fields.find(x => x.key === div.dataset.fld);
+        if (f && f.cond) div.style.display = f.cond(vals) ? "" : "none";
+      });
+    };
+    host.oninput = upd;
+    host.onchange = upd;
+    upd();
+  }
+  $("#calcBack").onclick = () => showView("tools");
+  const doRun = () => runCalc(c);
+  $("#doCalc").addEventListener("click", doRun);
+  host.onkeydown = e => { if (e.key === "Enter") doRun(); };
+  const lastRes = store.get("ep_res_" + id, null);
+  if (lastRes){ $("#calcResult").innerHTML = lastRes.html; wireResultButtons(id); }
+}
+let consItems = [];
+function renderCons(){
+  const host = $("#consList");
+  if (!consItems.length){ host.innerHTML = "<p class='hint'>Список пуст — добавьте потребителей сверху.</p>"; return; }
+  host.innerHTML = consItems.map((it,i) =>
+    '<div class="hist-item"><span>' + esc(it.name) + ', ' + it.P + ' Вт</span>' +
+    '<span>кол-во: <button class="top-btn" data-q="'+i+'|-1" type="button">−</button> <b>' + it.qty + '</b> <button class="top-btn" data-q="'+i+'|1" type="button">+</button></span>' +
+    '<button class="top-btn" data-del="'+i+'" type="button">Удалить</button></div>').join("");
+  host.querySelectorAll("[data-del]").forEach(b => b.addEventListener("click", () => { consItems.splice(+b.dataset.del,1); renderCons(); }));
+  host.querySelectorAll("[data-q]").forEach(b => b.addEventListener("click", () => {
+    const i = +b.dataset.q.split("|")[0], d = +b.dataset.q.split("|")[1];
+    consItems[i].qty = Math.max(1, consItems[i].qty + d);
+    renderCons();
+  }));
+  store.set("ep_cons_load", consItems);
+}
+function collectVals(){
+  const v = {};
+  document.querySelectorAll("#calcHost [data-f]").forEach(el => { v[el.dataset.f] = el.value; });
+  return v;
+}
+function runCalc(c){
+  const v = collectVals();
+  const defs = (c.fields || []).concat(c.extraFields || []);
+  for (const f of defs){
+    if (f.type === "num"){
+      if (v[f.key] === "" || v[f.key] === undefined) v[f.key] = f.def;
+      if (isNaN(num(v[f.key]))){
+        $("#calcResult").innerHTML = '<div class="badbox">Проверьте поле «' + esc(f.label) + '»: допустимы цифры, запятая или точка в качестве десятичного разделителя.</div>';
+        return;
+      }
+    }
+  }
+  if (c.widget === "consumers") v.items = consItems.slice();
+  const res = c.run(v);
+  const host = $("#calcResult");
+  if (res.error){ host.innerHTML = '<div class="badbox">' + esc(res.error) + "</div>"; return; }
+  let html = '<div class="result"><div class="res-main"><span class="res-big">' + esc(res.big) + "</span></div>";
+  html += '<div>' + res.badges.map(b => '<span class="badge ' + b[0] + '">' + esc(b[1]) + "</span>").join("") + "</div>";
+  html += '<table class="res-table">' + res.rows.map(r => "<tr><td>" + esc(r[0]) + "</td><td>" + esc(String(r[1])) + "</td></tr>").join("") + "</table>";
+  html += res.blocks.map(b => b.type === "warn" ? '<div class="warnbox">' + esc(b.text) + "</div>" : b.type === "note" ? '<div class="note">' + esc(b.text) + "</div>" : "").join("");
+  html += '<details class="howto"><summary>Как считали: формула, допущения, нормативы</summary>' +
+    '<div class="f-line">' + esc(res.how.formula) + "</div>" +
+    res.how.src.map(s => '<div class="src">▪ ' + esc(s) + "</div>").join("") +
+    '<div class="assump">Допущения: ' + res.how.assump.map(esc).join(" · ") + "</div></details>";
+  if (res.line) html += '<button class="btn ghost" id="toPassport" type="button" style="margin-top:8px">📋 В паспорт щита</button>';
+  html += '<button class="btn ghost" id="copyRes" type="button" style="margin-top:8px">Скопировать результат</button></div>';
+  host.innerHTML = html;
+  const copyText = c.name + ": " + res.big + "\n" +
+    res.rows.map(r => (r[0] ? r[0] + ": " : "") + r[1]).join("\n") +
+    "\nФормула:\n" + res.how.formula + "\n" + res.how.src.join("\n");
+  store.set("ep_last_" + c.id, v);
+  store.set("ep_res_" + c.id, { html: html, copy: copyText, line: res.line || null });
+  pushHistory({ name: c.name, summary: res.summary, ts: Date.now(), calcId: c.id });
+  wireResultButtons(c.id);
+}
+function copyToClipboard(txt, msg){
+  (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(
+    () => toast(msg),
+    () => { const ta = document.createElement("textarea"); ta.value = txt; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); toast(msg); }
+  );
+}
+function wireResultButtons(calcId){
+  const saved = store.get("ep_res_" + calcId, null);
+  if (!saved) return;
+  const cb = $("#copyRes");
+  if (cb) cb.addEventListener("click", () => copyToClipboard(saved.copy || "", "Результат скопирован"));
+  const pb = $("#toPassport");
+  if (pb && saved.line) pb.addEventListener("click", () => {
+    addPassLine(saved.line);
+    toast("Добавлено в паспорт щита — вкладка «Паспорт»");
+  });
+}
+function toast(msg){
+  const t = $("#toast");
+  t.textContent = msg; t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 1600);
+}
+
+/* ---------- Справочник ---------- */
+function renderRef(){
+  let h = "<h2>Допустимые длительные токи, А — провода (ПУЭ, табл. 1.3.4 / 1.3.5)</h2>";
+  h += '<div class="tblwrap"><table class="norm"><tr><th>Сечение, мм²</th><th>Cu открыто</th><th>Cu в трубе, 2 проводника</th><th>Cu в трубе, 3 проводника</th><th>Al открыто</th><th>Al в трубе, 3 проводника</th></tr>';
+  for (const S of SECTIONS){
+    const cu = PUE_CU_WIRE[S], al = PUE_AL_WIRE[S];
+    h += "<tr><td>" + S + "</td><td>" + (cu?cu[0]:"—") + "</td><td>" + (cu?cu[4]:"—") + "</td><td>" + (cu?cu[5]:"—") + "</td><td>" + (al?al[0]:"—") + "</td><td>" + (al?al[5]:"—") + "</td></tr>";
+  }
+  h += "</table></div>";
+  h += "<h2>Кабели в земле и на воздухе, А (ПУЭ, табл. 1.3.6 / 1.3.7, 3-жильные)</h2>";
+  h += '<div class="tblwrap"><table class="norm"><tr><th>Сечение, мм²</th><th>Cu — воздух</th><th>Cu — земля</th><th>Al — воздух</th><th>Al — земля</th></tr>';
+  for (const S of SECTIONS){
+    const cu = PUE_CU_CABLE[S], al = PUE_AL_CABLE[S];
+    h += "<tr><td>" + S + "</td><td>" + (cu?cu[1]:"—") + "</td><td>" + (cu?cu[3]:"—") + "</td><td>" + (al?al[1]:"—") + "</td><td>" + (al?al[3]:"—") + "</td></tr>";
+  }
+  h += "</table></div>";
+  h += "<h2>Нормы освещённости (СП 52.13330.2016 и СанПиН)</h2>";
+  h += '<div class="tblwrap"><table class="norm"><tr><th>Помещение</th><th>Е, лк</th><th>Источник</th></tr>';
+  for (const n of LIGHT_NORMS) h += "<tr><td>" + esc(n.name) + "</td><td>" + n.E + "</td><td>" + esc(n.src) + "</td></tr>";
+  h += "</table></div>";
+  h += '<div class="note">Ряд номиналов автоматов по ГОСТ Р 50345 (МЭК 60898): 6, 8, 10, 13, 16, 20, 25, 32, 40, 50, 63 А. УЗО по току утечки: 10 / 30 / 100 / 300 мА (ПУЭ 7.1.82–7.1.83).</div>';
+  h += '<div class="note">Допущения ядра: сеть 220/380 В; удельное сопротивление при 20 °C (Cu 0,0175, Al 0,028 Ом·мм²/м); cos φ задаётся пользователем; коэффициент эксплуатации освещения 1,4 (СП 52, табл. 4.3); η освещения — допущение пользователя (0,4–0,6 для жилых). Поправки на температуру среды и групповую прокладку (ПУЭ, табл. 1.3.3) применяйте вручную.</div>';
+  $("#refHost").innerHTML = h;
+}
+
+/* ===== QR-паспорт щита (wow_03) и ссылка для заказчика (wow_08) ===== */
+const PASS_KEY = "ep_panel", PRICE_KEY = "ep_prices";
+/* Демо-цены сметы — редактируемые демонстрационные значения, НЕ рыночные данные */
+const DEMO_PRICES = { cable: { "1.5": 28, "2.5": 42, "4": 65, "6": 95, "10": 150, "16": 240 }, breaker: 450, uzo: 1900, work: 800 };
+
+function passGet(){ return store.get(PASS_KEY, { lines: [], obj: "", master: "", phone: "", date: "" }); }
+function passSet(p){ store.set(PASS_KEY, p); }
+function lineTitle(l){
+  if (l.kind === "cable")   return "Кабель " + fnum(l.S) + " мм² " + (l.mat || "Cu") + (l.L ? ", " + fnum(l.L) + " м" : "");
+  if (l.kind === "breaker") return "Автомат " + l.In + " А (" + l.char + ")" + (l.S ? ", кабель " + fnum(l.S) + " мм²" : "");
+  if (l.kind === "uzo")     return "УЗО " + l.In + " А / " + l.dn + " мА, тип " + (l.ty || "A");
+  return "Линия";
+}
+function renderPassLines(){
+  const p = passGet(), host = $("#passLines");
+  if (!p.lines.length){
+    host.innerHTML = '<div class="pass-empty">Линий пока нет. Посчитайте кабель, автомат или УЗО — под результатом появится кнопка «В паспорт щита».</div>';
+    return;
+  }
+  host.innerHTML = p.lines.map((l, i) =>
+    '<div class="pass-line"><b>Линия ' + (i + 1) + '</b> — ' + esc(lineTitle(l)) +
+    '<button class="top-btn" style="margin-left:auto" data-pldel="' + i + '" type="button">Удалить</button></div>').join("");
+  host.querySelectorAll("[data-pldel]").forEach(b => b.addEventListener("click", () => {
+    const pp = passGet(); pp.lines.splice(+b.dataset.pldel, 1); passSet(pp); renderPassLines();
+  }));
+}
+function addPassLine(l){
+  const p = passGet();
+  if (p.lines.length >= 24){ toast("В прототипе не больше 24 линий в щите"); return; }
+  p.lines.push(l); passSet(p); renderPassLines();
+}
+
+/* Сериализация паспорта в ссылку (base64url, UTF-8) */
+function b64uEnc(s){ return btoa(unescape(encodeURIComponent(s))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
+function b64uDec(s){ s = s.replace(/-/g, "+").replace(/_/g, "/"); while (s.length % 4) s += "="; return decodeURIComponent(escape(atob(s))); }
+function passToShare(p){
+  return { v: 1, o: p.obj || "", m: p.master || "", t: p.phone || "", d: p.date || "",
+    l: p.lines.map(l => l.kind === "cable" ? [0, l.S, l.mat === "Al" ? 1 : 0, +l.L || 0] :
+                        l.kind === "breaker" ? [1, +l.In, l.char, +l.S || 0] :
+                        [2, +l.In, +l.dn, l.ty || "A"]) };
+}
+function passFromShare(d){
+  return { obj: d.o || "", master: d.m || "", phone: d.t || "", date: d.d || "",
+    lines: (d.l || []).map(x => x[0] === 0 ? { kind: "cable", S: x[1], mat: x[2] ? "Al" : "Cu", L: x[3] } :
+      x[0] === 1 ? { kind: "breaker", In: x[1], char: x[2], S: x[3] } :
+      { kind: "uzo", In: x[1], dn: x[2], ty: x[3] }) };
+}
+function shareUrl(d){ return location.href.split("#")[0] + "#p=" + b64uEnc(JSON.stringify(d)); }
+
+/* Отрисовка QR на canvas (тихая зона 4 модуля) */
+function drawQR(canvas, text, px){
+  let qr;
+  try { qr = QRMini.encode(text); } catch (e){ return false; }
+  const qz = 4, scale = Math.max(2, Math.floor(px / (qr.size + 2 * qz)));
+  const dim = (qr.size + 2 * qz) * scale;
+  canvas.width = dim; canvas.height = dim;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return false;
+  ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, dim, dim);
+  ctx.fillStyle = "#111111";
+  for (let r = 0; r < qr.size; r++)
+    for (let c = 0; c < qr.size; c++)
+      if (qr.modules[r][c]) ctx.fillRect((c + qz) * scale, (r + qz) * scale, scale, scale);
+  return true;
+}
+
+/* Смета: количества из линий + редактируемые цены */
+function buildSmeta(pd){
+  const prices = store.get(PRICE_KEY, null) || JSON.parse(JSON.stringify(DEMO_PRICES));
+  const rows = [];
+  const byS = {};
+  for (const l of pd.lines) if (l.kind === "cable"){
+    const key = String(l.S);
+    byS[key] = (byS[key] || 0) + (+l.L || 0);
+  }
+  for (const S of Object.keys(byS).sort((a, b) => a - b))
+    rows.push({ id: "cable:" + S, name: "Кабель " + S + " мм²", qty: byS[S], unit: "м", price: prices.cable[S] ?? 40 });
+  const byB = {};
+  for (const l of pd.lines) if (l.kind === "breaker"){
+    const key = l.In + "|" + l.char;
+    byB[key] = (byB[key] || 0) + 1;
+  }
+  for (const k of Object.keys(byB)){
+    const parts = k.split("|");
+    rows.push({ id: "breaker:" + k, name: "Автомат " + parts[0] + " А (" + parts[1] + ")", qty: byB[k], unit: "шт", price: prices.breaker });
+  }
+  const uCnt = pd.lines.filter(l => l.kind === "uzo").length;
+  if (uCnt) rows.push({ id: "uzo", name: "УЗО / дифавтомат", qty: uCnt, unit: "шт", price: prices.uzo });
+  rows.push({ id: "work", name: "Работа (за точку)", qty: pd.lines.length, unit: "точек", price: prices.work });
+  return { rows, prices };
+}
+function smetaHTML(sm){
+  let mat = 0, work = 0;
+  let h = '<div class="smeta-wrap"><h3>Смета для заказчика</h3>' +
+    '<div class="smeta-row" style="font-weight:700"><span>Позиция</span><span>Кол-во</span><span>Цена, ₽</span><span style="text-align:right">Сумма</span></div>';
+  for (const r of sm.rows){
+    const sum = r.qty * r.price;
+    if (r.id === "work") work = sum; else mat += sum;
+    h += '<div class="smeta-row"><span>' + esc(r.name) + '</span><span>' + fnum(r.qty) + ' ' + r.unit + '</span>' +
+      '<span><input type="text" inputmode="decimal" data-smprice="' + esc(r.id) + '" value="' + r.price + '"></span>' +
+      '<span class="smeta-sum">' + fmt(sum, 0) + '</span></div>';
+  }
+  h += '<div class="smeta-total">Материалы: ' + fmt(mat, 0) + ' ₽ · Работа: ' + fmt(work, 0) + ' ₽<br>' +
+       '<b>Итого: ' + fmt(mat + work, 0) + ' ₽</b></div>' +
+       '<div class="assump">Цены — редактируемые демо-значения: замените на цены своего поставщика (сохраняются в этом браузере). Метраж — из расчётов кабеля с указанной длиной.</div></div>';
+  return h;
+}
+
+/* Паспорт: HTML-карточка; interactive=true — для мастера (QR, ссылка, печать) */
+function passHTML(pd, interactive){
+  const bCnt = pd.lines.filter(l => l.kind === "breaker").length;
+  const uCnt = pd.lines.filter(l => l.kind === "uzo").length;
+  let h = '<div class="pass-final"><h2>⚡ Паспорт щита</h2><table class="res-table">';
+  if (pd.obj) h += '<tr><td>Объект</td><td>' + esc(pd.obj) + '</td></tr>';
+  h += '<tr><td>Дата</td><td>' + esc(pd.date || new Date().toLocaleDateString("ru-RU")) + '</td></tr>';
+  if (pd.master) h += '<tr><td>Мастер</td><td>' + esc(pd.master) + (pd.phone ? " · " + esc(pd.phone) : "") + '</td></tr>';
+  h += '<tr><td>Состав</td><td>' + pd.lines.length + ' линий: автоматов — ' + bCnt + ', УЗО — ' + uCnt + '</td></tr></table>';
+  if (pd.lines.length){
+    h += '<table class="res-table">';
+    pd.lines.forEach((l, i) => { h += '<tr><td>' + (i + 1) + '</td><td>' + esc(lineTitle(l)) + '</td></tr>'; });
+    h += '</table>';
+  } else {
+    h += '<div class="pass-empty">Линий нет.</div>';
+  }
+  h += smetaHTML(buildSmeta(pd));
+  let url = null, qrText = null;
+  if (interactive){
+    url = shareUrl(passToShare(pd));
+    const fit = url.length <= 106;
+    qrText = fit ? url : "https://epomoshnik.ru/p/DEMO";
+    h += '<div class="pass-qr-row"><canvas id="passQR" width="176" height="176"></canvas><div style="flex:1;min-width:220px">';
+    h += '<div class="hint"><b>QR на дверцу щита (wow_03):</b> ' + (fit
+      ? "содержит полный паспорт — сканируйте, откроется без интернета и регистрации."
+      : "паспорт превышает 106 байт — QR показывает демо-ссылку будущей версии с серверным токеном; полные данные передаются ссылкой ниже.") + '</div>';
+    h += '<div class="hint"><b>Ссылка для заказчика (wow_08):</b> смета и состав без установки приложения. В прототипе данные передаются в самом адресе (работает офлайн), в продакшене — короткая ссылка с токеном.</div>';
+    h += '<div class="pass-link">' + esc(url) + '</div>';
+    h += '<button class="btn ghost" id="copyPassLink" type="button" style="margin-top:8px">Скопировать ссылку</button>';
+    h += '<button class="btn ghost" id="printPass" type="button" style="margin-top:8px">🖨 Распечатать паспорт</button>';
+    h += '</div></div>';
+  }
+  h += '</div>';
+  return { h, url, qrText };
+}
+function makePassport(){
+  const p = passGet();
+  if (!p.lines.length){
+    $("#passResult").innerHTML = '<div class="badbox">Добавьте хотя бы одну линию: посчитайте кабель, автомат или УЗО и нажмите «В паспорт щита».</div>';
+    return;
+  }
+  const built = passHTML(p, true);
+  $("#passResult").innerHTML = built.h;
+  if (!drawQR($("#passQR"), built.qrText, 176)) toast("QR не построен — воспользуйтесь ссылкой");
+  $("#copyPassLink").addEventListener("click", () => copyToClipboard(built.url, "Ссылка скопирована"));
+  $("#printPass").addEventListener("click", () => window.print());
+  $("#passResult").querySelectorAll("[data-smprice]").forEach(inp => inp.addEventListener("change", () => {
+    const v = num(inp.value);
+    if (!(v >= 0)) { toast("Введите число"); return; }
+    const prices = store.get(PRICE_KEY, null) || JSON.parse(JSON.stringify(DEMO_PRICES));
+    const id = inp.dataset.smprice;
+    if (id.indexOf("cable:") === 0) prices.cable[id.slice(6)] = v;
+    else if (id.indexOf("breaker:") === 0) prices.breaker = v;
+    else if (id === "uzo") prices.uzo = v;
+    else if (id === "work") prices.work = v;
+    store.set(PRICE_KEY, prices);
+    makePassport();
+  }));
+}
+/* Просмотр паспорта по ссылке (что видит заказчик) */
+function showSharePassport(pd){
+  const built = passHTML(pd, false);
+  $("#shareHost").innerHTML = built.h +
+    '<div class="share-note">Это паспорт щита, открытый по ссылке: состав и смета видны без установки приложения и регистрации (wow_08). Цены — демо-значения прототипа.<br>' +
+    '<button class="top-btn" id="openApp" type="button" style="margin-top:8px">Открыть прототип полностью</button></div>';
+  $("#passEditor").style.display = "none";
+  $("#openApp").addEventListener("click", () => {
+    $("#shareHost").innerHTML = "";
+    $("#passEditor").style.display = "";
+    history.replaceState(null, "", location.pathname + location.search);
+  });
+}
+function tryShare(){
+  const m = /^#p=(.+)$/.exec(location.hash);
+  if (!m) return false;
+  let d;
+  try { d = JSON.parse(b64uDec(m[1])); } catch (e){ return false; }
+  if (!d || d.v !== 1 || !Array.isArray(d.l)) return false;
+  showSharePassport(passFromShare(d));
+  const tab = document.querySelector('.tab[data-nav="pass"]');
+  if (tab) tab.click();
+  return true;
+}
+window.addEventListener("hashchange", tryShare);
+/* Поля данных щита */
+const PASS_FIELDS = { passObj: "obj", passMaster: "master", passPhone: "phone", passDate: "date" };
+Object.keys(PASS_FIELDS).forEach(id => {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.value = passGet()[PASS_FIELDS[id]] || "";
+  el.addEventListener("input", () => { const p = passGet(); p[PASS_FIELDS[id]] = el.value; passSet(p); });
+});
+if ($("#passMake")) $("#passMake").addEventListener("click", makePassport);
+
+/* ===== Дорожная карта: 15 «вау»-решений (по ТЗ, с привязкой к модулям и fallback) ===== */
+const WOW_FEATURES = [
+  { id: "wow_03_qr_passport", name: "QR-паспорт щита", phase: "MVP+", tier: "Freemium: 1 QR бесплатно, PRO — без лимита", cls: "mix",
+    desc: "QR на дверце щита: схема, номиналы, расчёты, дата монтажа, контакты мастера, история изменений.",
+    module: "Конфигуратор щита + проекты", tech: "QR-энкодер (собственный, версии 1–5) + IndexedDB; в продакшене — токен на бэкенде",
+    fb: "Без сканирования QR — паспорт открывается обычной ссылкой; для архива — печать на бумагу" },
+  { id: "wow_08_customer_link", name: "Ссылка для заказчика", phase: "MVP+", tier: "Freemium: 1 ссылка/мес, PRO — без лимита", cls: "mix",
+    desc: "Прозрачная смета по ссылке: линии, щит, кабель, стоимость материалов и работ, обоснование выбора по ПУЭ.",
+    module: "Экспорт + проекты", tech: "Публичная ссылка с токеном + PWA-страница просмотра; в прототипе — данные в хэше ссылки (офлайн)",
+    fb: "Нет интернета у заказчика — PDF-файл или распечатка" },
+  { id: "wow_01_voice_input", name: "Голосовой ввод «руки заняты»", phase: "Phase 2", tier: "PRO", cls: "pro",
+    desc: "Диктовка параметров: «кабель три на два с половиной, двадцать метров, автомат шестнадцать» — и расчёт готов.",
+    module: "Голосовой ввод + все калькуляторы", tech: "Web Speech API (on-device), резерв — серверное распознавание",
+    fb: "iOS Safari без Web Speech — ручной ввод или серверный распознаватель" },
+  { id: "wow_02_label_scan", name: "Распознавание шильдика камерой", phase: "Phase 2", tier: "Freemium: 5/мес, PRO — без лимита", cls: "mix",
+    desc: "Наведите камеру на шильдик холодильника или двигателя — мощность, ток и cos φ подставятся в расчёт.",
+    module: "Расчёт нагрузки + библиотека потребителей", tech: "getUserMedia + OCR на WebAssembly, предобработка изображения на клиенте",
+    fb: "Без OCR — ввод паспортной мощности вручную" },
+  { id: "wow_05_error_simulator", name: "Симулятор ошибки «что будет, если»", phase: "Phase 2", tier: "Freemium: база, PRO — расширенная", cls: "mix",
+    desc: "«Взял 1,5 мм² — сэкономил 300 ₽, но перегрев при 25 А и ΔU 7,2%»: сравнение вариантов с фото реальных аварий.",
+    module: "Расчёт кабеля + автоматы", tech: "Локальная база сравнений + фото аварий в IndexedDB, полностью офлайн",
+    fb: "Всегда офлайн, внешних зависимостей нет" },
+  { id: "wow_07_master_piggybank", name: "Копилка мастера", phase: "Phase 2", tier: "Freemium: база, PRO — аналитика", cls: "mix",
+    desc: "Сколько метров кабеля и денег вы сэкономили за месяц против типовых избыточных решений — и место в рейтинге города.",
+    module: "Проекты + аналитика", tech: "Аналитика на клиенте (IndexedDB) + агрегация на бэкенде для рейтинга",
+    fb: "Без геолокации — рейтинг по региону из профиля" },
+  { id: "wow_09_geo_offline_pack", name: "Гео-триггер «Собираюсь на объект»", phase: "Phase 2", tier: "Freemium: база, PRO — расширенная", cls: "mix",
+    desc: "Приложение видит выезд за город и заранее скачивает справочники, схемы и прошлые расчёты по объекту.",
+    module: "Офлайн-режим + справочники", tech: "Geolocation API + Background Sync + пакеты в IndexedDB",
+    fb: "Без гео — кнопка «Скачать офлайн-пакет» перед выездом" },
+  { id: "wow_04_ai_pue_consultant", name: "ИИ-консультант по ПУЭ", phase: "Phase 3", tier: "Freemium: 10/день, PRO/B2B — без лимита", cls: "mix",
+    desc: "«Двигатель 5 кВт, пуск трёхкратный, кабель в трубе, 30 метров — какой автомат?» — ответ с расчётом и пунктами ПУЭ.",
+    module: "Справочник ПУЭ + калькуляторы", tech: "Гибрид: офлайн LLM через WebGPU + RAG по ПУЭ; онлайн — серверная модель",
+    fb: "Без WebGPU (iOS) — серверная модель онлайн; без сети — полнотекстовый поиск по ПУЭ" },
+  { id: "wow_06_partner_mode", name: "Режим напарника", phase: "Phase 3", tier: "PRO: 2 участника, B2B — до 50", cls: "mix",
+    desc: "Два мастера на разных этажах считают один объект: расчёты сливаются в общий проект и спецификацию.",
+    module: "Проекты + синхронизация", tech: "WebSocket + Yjs (CRDT), офлайн-правки с merge; требует аккаунт",
+    fb: "Без сети — локальные правки, слияние при восстановлении связи" },
+  { id: "wow_10_voice_test_protocol", name: "Голосовой протокол испытаний", phase: "Phase 3", tier: "PRO", cls: "pro",
+    desc: "Замеры изоляции, петли фаза-ноль и УЗО надиктовываются голосом — протокол по ГОСТ с QR и экспортом в PDF.",
+    module: "Протоколы + экспорт", tech: "Web Speech API + шаблоны протоколов по ГОСТ + PDF + QR-верификация",
+    fb: "Ручной ввод результатов замеров в форму" },
+  { id: "wow_11_foreign_calc_check", name: "Проверка чужого расчёта", phase: "Phase 3", tier: "PRO", cls: "pro",
+    desc: "Загрузите Excel/PDF спецификации — приложение найдёт заниженные сечения, ошибки ΔU, отсутствие УЗО.",
+    module: "Проверка расчётов + справочник ПУЭ", tech: "SheetJS + pdf.js на клиенте, OCR (WASM) для сканов",
+    fb: "Без OCR — ручной перенос позиций спецификации" },
+  { id: "wow_12_mentor_mode", name: "Наставник", phase: "Phase 3", tier: "Freemium: базовый курс, PRO/B2B — расширенные", cls: "mix",
+    desc: "«Делаем квартиру 60 м² с электроплитой»: пошаговый сценарий с формулами и объяснением «почему так».",
+    module: "Обучение + калькуляторы", tech: "JSON-сценарии шагов, офлайн-контент",
+    fb: "Всё офлайн, внешних зависимостей нет" },
+  { id: "wow_13_norm_update_push", name: "Push «Норматив изменился»", phase: "Phase 3", tier: "Freemium: базовые, PRO/B2B — проверка проектов", cls: "mix",
+    desc: "«Обновился СП 52.13330 — вот 3 изменения и как они влияют на ваши расчёты освещения».",
+    module: "Справочник ПУЭ/СП + уведомления", tech: "Push API + Service Worker + мониторинг нормативов на бэкенде",
+    fb: "Без разрешения на push — баннер изменений при открытии" },
+  { id: "wow_14_ar_panel", name: "3D-щит в дополненной реальности", phase: "Phase 4", tier: "PRO", cls: "pro",
+    desc: "Соберите щит в приложении — наведите камеру на стену и «примерьте» его в реальном масштабе.",
+    module: "Конфигуратор щита + AR", tech: "WebXR + Three.js/Babylon.js, 3D-модели щитов",
+    fb: "iOS/без WebXR — 2D-проекция поверх камеры (getUserMedia); без камеры — чертёж в масштабе" },
+  { id: "wow_15_signed_certificate", name: "Сертификат расчёта с криптоподписью", phase: "Phase 4", tier: "B2B — включено, PRO — доплата", cls: "b2b",
+    desc: "Расчёт «заверяется»: PDF с цифровой подписью, QR-кодом и хешем — доказательство на случай спора через год.",
+    module: "Экспорт + проекты + безопасность", tech: "Web Crypto API (ECDSA) + PDF + QR с хешем, верификация на публичной странице",
+    fb: "Старые браузеры без Web Crypto — сертификат с SHA-256-хешем без подписи" }
+];
+function renderRoadmap(){
+  const phases = [
+    ["MVP+", "ядро продукта — бесплатно навсегда"],
+    ["Phase 2", "PRO-функции ежедневной работы"],
+    ["Phase 3", "ИИ, команды и протоколы"],
+    ["Phase 4", "AR, криптоподписи, промышленный режим"]
+  ];
+  let h = "";
+  for (const ph of phases){
+    h += '<div class="phase-h"><span class="ph-badge">' + ph[0] + '</span><span class="ph-desc">' + esc(ph[1]) + '</span></div>';
+    for (const w of WOW_FEATURES.filter(x => x.phase === ph[0])){
+      h += '<div class="wow-card"><div class="wc-top"><span class="wc-id">' + w.id + '</span><span class="tier ' + w.cls + '">' + esc(w.tier) + '</span></div>' +
+        '<div class="wc-name">' + esc(w.name) + '</div><div class="wc-desc">' + esc(w.desc) + '</div>' +
+        '<div class="wc-meta"><b>Модуль:</b> ' + esc(w.module) + ' · <b>Технологии:</b> ' + esc(w.tech) + '</div>' +
+        '<div class="wc-meta"><b>Запасной сценарий (fallback):</b> ' + esc(w.fb) + '</div></div>';
+    }
+  }
+  $("#roadmapHost").innerHTML = h;
+}
+
+renderCards();
+renderHistory();
+renderRef();
+renderPassLines();
+renderRoadmap();
+tryShare();
+})();
+</script>
+<script id="app-bridge">
+/* Мост Telegram Mini App / MAX Mini App: определение окружения и синхронизация темы.
+   Внутри Telegram скрипт telegram-web-app.js инжектируется самой платформой —
+   здесь только детект и адаптация. Для MAX Mini App используется адаптер
+   window.MAXBridge (имя уточняется по официальной документации MAX при интеграции). */
+(function () {
+  "use strict";
+  let env = "browser";
+  const tg = window.Telegram && window.Telegram.WebApp;
+  if (tg && tg.initData !== undefined) {
+    env = "telegram";
+    try { tg.ready(); tg.expand(); } catch (e) {}
+    if (tg.colorScheme)
+      document.documentElement.setAttribute("data-theme", tg.colorScheme === "dark" ? "dark" : "light");
+  } else if (window.MAXBridge) {
+    env = "max";
+    const m = window.MAXBridge;
+    try { if (m.ready) m.ready(); } catch (e) {}
+    if (m.colorScheme)
+      document.documentElement.setAttribute("data-theme", m.colorScheme === "dark" ? "dark" : "light");
+  }
+  window.EP_ENV = env;
+  const set = function () {
+    const el = document.getElementById("envBadge");
+    if (!el) return;
+    el.textContent = env === "telegram"
+      ? "Открыто в Telegram Mini App — тема и размер окна синхронизированы"
+      : env === "max"
+        ? "Открыто в MAX Mini App — тема синхронизирована"
+        : "Открыто в браузере — готово к установке как PWA";
+  };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", set);
+  else set();
+})();
+</script>
+</body>
+</html>

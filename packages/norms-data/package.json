@@ -1,0 +1,11 @@
+{
+  "name": "@montazh/norms-data",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": { ".": "./src/index.ts", "./*": "./src/*.ts" },
+  "scripts": { "typecheck": "tsc -p .", "lint": "tsc -p .", "test": "echo 'norms-data: тесты в calc-core'", "build": "tsc -p ." },
+  "devDependencies": { "@types/node": "^22.10.0", "typescript": "^5.6.3" }
+}

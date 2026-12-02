@@ -1,0 +1,43 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Палитра из ЛЕНДИНГ-И-ОФОРМЛЕНИЕ.md, раздел 6: асфальт + янтарь. */
+:root {
+  --background: 216 22% 96%;      /* #F2F4F7 */
+  --foreground: 210 13% 9%;       /* #14171A */
+  --card: 0 0% 100%;
+  --muted: 216 16% 91%;
+  --muted-foreground: 210 8% 39%; /* #5B636B */
+  --primary: 37 100% 59%;         /* #FFB02E */
+  --primary-foreground: 40 33% 6%;/* #14110A */
+  --border: 216 14% 84%;
+  --destructive: 0 72% 51%;       /* #DC2626 */
+  --ok: 142 76% 36%;              /* #16A34A */
+  --warn: 45 93% 47%;             /* #EAB308 */
+  color-scheme: light;
+}
+.dark {
+  --background: 200 12% 5%;       /* #0B0D0E */
+  --foreground: 37 33% 94%;       /* #F5F1EA */
+  --card: 200 10% 9%;             /* #15181A */
+  --muted: 200 8% 14%;
+  --muted-foreground: 33 6% 63%;  /* #A8A29A */
+  --border: 200 7% 20%;
+  color-scheme: dark;
+}
+
+html, body, #root { min-height: 100%; }
+body {
+  @apply bg-background text-foreground antialiased;
+  font-size: 16px;
+  -webkit-tap-highlight-color: transparent;
+}
+input, select, textarea, button { font: inherit; }
+.font-display { letter-spacing: 0.01em; }
+.safe-bottom { padding-bottom: env(safe-area-inset-bottom); }
+
+@media print {
+  .no-print { display: none !important; }
+  body { background: #fff; color: #000; }
+}
