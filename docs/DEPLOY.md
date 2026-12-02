@@ -8,7 +8,15 @@
 - Домен. В DNS у регистратора — запись `A` на IP сервера (и `www`, если нужен).
 - Для приёма оплаты: терминал Т-Банк интернет-эквайринга (СБП включается в кабинете), при желании — магазин ЮKassa для карт.
 
-## 2. Запуск
+## 2. Запуск одной командой
+
+```bash
+git clone https://github.com/IvanGritsenko26/montazh.git /opt/montazh && bash /opt/montazh/deploy/install.sh ваш-домен
+```
+
+Скрипт ставит Docker, добавляет файл подкачки, создаёт `.env` со случайными паролями и запускает всё. Русский домен пишется в punycode: `сп52.рф` → `xn--52-hmch.xn--p1ai`.
+
+## 2а. Запуск вручную
 
 ```bash
 git clone https://github.com/IvanGritsenko26/montazh.git && cd montazh
