@@ -17,7 +17,7 @@ export function OfertaScreen() {
   return (
     <Doc title="Оферта">
       <p>Публичная оферта на предоставление доступа к платным функциям сервиса «Монтаж» ({SELLER.site}).</p>
-      <p>Исполнитель: {SELLER.name}, {SELLER.status}, ИНН {SELLER.inn}, e-mail {SELLER.email}.</p>
+      <p>Исполнитель: {SELLER.name}, ИНН {SELLER.inn}, ОГРНИП {SELLER.ogrnip}, e-mail {SELLER.email}{SELLER.phone ? `, телефон ${SELLER.phone}` : ''}.</p>
       <h2>1. Предмет</h2>
       <p>Исполнитель предоставляет Пользователю доступ к функциям тарифов PRO и «Бригада» на оплаченный срок. Бесплатные функции (калькуляторы, справочник, конструктор щита, 3 проекта, 1 паспорт щита) доступны без оплаты и регистрации.</p>
       <h2>2. Стоимость</h2>
@@ -39,7 +39,7 @@ export function OfertaScreen() {
 export function PrivacyScreen() {
   return (
     <Doc title="Конфиденциальность">
-      <p>Оператор: {SELLER.name}, ИНН {SELLER.inn}, {SELLER.email}.</p>
+      <p>Оператор: {SELLER.name}, ИНН {SELLER.inn}, ОГРНИП {SELLER.ogrnip}, {SELLER.email}.</p>
       <h2>Что мы собираем</h2>
       <p>Без аккаунта — ничего: проекты, сметы и расчёты хранятся только в памяти вашего устройства. При регистрации — e-mail или идентификатор Telegram/MAX, данные для синхронизации и сведения об оплате (без данных карты).</p>
       <h2>Зачем</h2>
