@@ -61,6 +61,12 @@ CREATE TABLE IF NOT EXISTS docs (
   PRIMARY KEY (user_id, entity, id)
 );
 CREATE INDEX IF NOT EXISTS docs_changes ON docs(user_id, server_ts);
+CREATE TABLE IF NOT EXISTS auth_codes (
+  code text PRIMARY KEY,
+  user_id uuid NOT NULL REFERENCES users(id),
+  kind text NOT NULL,
+  expires_at timestamptz NOT NULL
+);
 CREATE TABLE IF NOT EXISTS applied_commands (
   id text PRIMARY KEY,
   user_id uuid NOT NULL,

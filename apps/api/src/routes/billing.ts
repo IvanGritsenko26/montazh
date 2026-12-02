@@ -9,7 +9,7 @@ import { TRIAL_DAYS } from '@montazh/shared';
 import { confirmPayment, describe, newOrderId, priceOf, setPaymentStatus, type PaidPlan } from '../services/billing.js';
 import { calcToken, mapTBankStatus, tbankGetState, tbankInit, tokenEquals } from '../services/tbank.js';
 import { mapYooStatus, yooCreate, yooStatus } from '../services/yookassa.js';
-import { userView } from './auth.js';
+import { loadUser } from './auth.js';
 
 const InitBody = z.object({
   plan: z.enum(['pro', 'brigada']),
@@ -30,6 +30,7 @@ export async function billingRoutes(app: FastifyInstance) {
   /** Какие способы оплаты включены — экран оплаты показывает только их */
   app.get('/api/billing/methods', async () => ({
     sbp: !!cfg.tbank, card: !!cfg.yookassa || !!cfg.tbank, demo: !cfg.tbank && !cfg.yookassa && cfg.demoPayments,
+    stars: cfg.starsPrices && cfg.telegramBotToken ? cfg.starsPrices : null,
   }));
 
   /** Пробный период на сервере: один раз на аккаунт, PRO 7 дней */
@@ -41,7 +42,7 @@ export async function billingRoutes(app: FastifyInstance) {
       [req.user.sub, String(TRIAL_DAYS.pro)],
     );
     if (!r.rows[0]) return reply.code(409).send({ error: 'Пробный период уже использован' });
-    return { user: await loadUser(req.user.sub) };
+    return { user: await loadUser(app, req.user.sub) };
   });
 
   app.post('/api/billing/init', auth, async (req, reply) => {
@@ -101,7 +102,7 @@ export async function billingRoutes(app: FastifyInstance) {
         req.log.warn(e, 'provider state unavailable');
       }
     }
-    return { status: pay.status, demo: pay.demo, paymentUrl: pay.payment_url, user: await loadUser(req.user.sub) };
+    return { status: pay.status, demo: pay.demo, paymentUrl: pay.payment_url, user: await loadUser(app, req.user.sub) };
   });
 
   /** Демо-оплата: только когда ключей нет и демо разрешено (не в бою) */
@@ -110,7 +111,7 @@ export async function billingRoutes(app: FastifyInstance) {
     const pay = (await db.query<PaymentRow>('SELECT * FROM payments WHERE order_id = $1 AND user_id = $2 AND demo = true', [req.params.orderId, req.user.sub])).rows[0];
     if (!pay) return reply.code(404).send({ error: 'Платёж не найден' });
     await confirmPayment(db, pay.order_id);
-    return { status: 'paid', user: await loadUser(req.user.sub) };
+    return { status: 'paid', user: await loadUser(app, req.user.sub) };
   });
 
   app.post('/api/billing/tbank/notify', async (req, reply) => {
@@ -157,11 +158,4 @@ export async function billingRoutes(app: FastifyInstance) {
     }
     return reply.code(200).send({ ok: true });
   });
-
-  async function loadUser(id: string) {
-    const r = await db.query<Parameters<typeof userView>[0]>(
-      'SELECT id, email, name, plan, plan_until, plan_lifetime, trial_used FROM users WHERE id = $1', [id],
-    );
-    return r.rows[0] ? userView(r.rows[0]) : null;
-  }
 }

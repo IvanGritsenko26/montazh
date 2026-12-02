@@ -16,19 +16,120 @@ import { track } from '@/lib/track';
 import { SELLER } from '@/lib/seller';
 import { useAccount, type AccountUser } from '@/stores/account';
 import { AuthForm } from './Login';
+import { haptic, openExternal, openStarsInvoice, platform } from '@/features/platform/platform';
+import { setApiToken } from '@/lib/api';
 
 type Method = 'sbp' | 'card';
-interface Methods { sbp: boolean; card: boolean; demo: boolean }
+interface Methods { sbp: boolean; card: boolean; demo: boolean; stars?: Record<BillingPeriod, number> | null }
 interface InitRes { orderId: string; amount: number; demo: boolean; paymentUrl: string | null }
 interface StateRes { status: 'pending' | 'paid' | 'canceled'; demo: boolean; paymentUrl: string | null; user: AccountUser | null }
 
 export function PayScreen() {
-  const [q] = useSearchParams();
+  const [q, setQ] = useSearchParams();
   const order = q.get('order');
+  const handoff = q.get('handoff');
+  const [handoffErr, setHandoffErr] = useState<string | null>(null);
+  // Пришли из мини-аппа MAX: входим в тот же аккаунт одноразовым токеном
+  useEffect(() => {
+    if (!handoff) return;
+    api<{ user: AccountUser }>('/api/auth/handoff/redeem', { body: { token: handoff } })
+      .then((r) => { setApiToken(null); useAccount.getState().setUser(r.user); })
+      .catch((e) => setHandoffErr(e instanceof Error ? e.message : null))
+      .finally(() => { const n = new URLSearchParams(q); n.delete('handoff'); setQ(n, { replace: true }); });
+  }, [handoff, q, setQ]);
+  const p = platform();
   return (
     <div className="max-w-md space-y-4">
       <TopBar title="Оплата" back />
-      {order ? <PayResult orderId={order} failed={q.get('fail') === '1'} /> : <PayForm />}
+      {handoffErr ? <p role="alert" className="text-sm text-destructive">{handoffErr}</p> : null}
+      {handoff ? null : order ? <PayResult orderId={order} failed={q.get('fail') === '1'} /> : p === 'telegram' ? <StarsPay /> : p === 'max' ? <MaxPay /> : <PayForm />}
+    </div>
+  );
+}
+
+const PERIOD_LABEL: Record<BillingPeriod, string> = { year: 'Год', month: 'Месяц', lifetime: 'Навсегда' };
+
+function PeriodPicker({ period, onChange, price }: { period: BillingPeriod; onChange: (p: BillingPeriod) => void; price: (p: BillingPeriod) => string }) {
+  return (
+    <div className="grid grid-cols-3 gap-1 rounded-lg bg-muted p-1" role="radiogroup" aria-label="Период оплаты">
+      {PRO_PRICES.map((p) => (
+        <button key={p.period} type="button" role="radio" aria-checked={period === p.period} onClick={() => onChange(p.period)}
+          className={cn('min-h-12 rounded-md px-1 text-[13px] leading-tight', period === p.period ? 'bg-card font-semibold shadow-sm' : 'text-muted-foreground')}>
+          {PERIOD_LABEL[p.period]}
+          <span className="block text-[12px] font-normal">{price(p.period)}</span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** Telegram: цифровая подписка — только Stars (правила Telegram). Внешних ссылок на оплату нет. */
+function StarsPay() {
+  const [q] = useSearchParams();
+  const user = useAccount((s) => s.user);
+  const [period, setPeriod] = useState<BillingPeriod>((q.get('period') as BillingPeriod) ?? 'year');
+  const [stars, setStars] = useState<Record<BillingPeriod, number> | null | undefined>(undefined);
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<string | null>(null);
+  const navigate = useNavigate();
+  useEffect(() => { api<Methods>('/api/billing/methods').then((m) => setStars(m.stars ?? null)).catch(() => setStars(null)); }, []);
+
+  if (stars === undefined) return <Loader2 className="mx-auto h-8 w-8 animate-spin text-muted-foreground" />;
+  if (!stars || !user) return <p className="text-muted-foreground">Оплата в Telegram скоро появится. Пока пользуйтесь пробным периодом — все данные сохранятся.</p>;
+  const pay = async () => {
+    setBusy(true);
+    setMsg(null);
+    try {
+      const r = await api<{ orderId: string; invoiceLink: string }>('/api/billing/stars/init', { body: { period } });
+      const st = await openStarsInvoice(r.invoiceLink);
+      if (st === 'paid') { haptic(); navigate(`/pay?order=${r.orderId}`, { replace: true }); }
+      else if (st === 'failed') setMsg('Оплата не прошла. Попробуйте ещё раз.');
+    } catch (e) {
+      setMsg(e instanceof Error ? e.message : 'Не получилось');
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <div className="space-y-4">
+      <PeriodPicker period={period} onChange={setPeriod} price={(p) => `${stars[p]} ⭐`} />
+      <Summary name="PRO" label={`${stars[period]} ⭐ ${period === 'year' ? 'в год' : period === 'month' ? 'в месяц' : 'навсегда'}`} />
+      {msg ? <p role="alert" className="text-sm text-destructive">{msg}</p> : null}
+      <Button size="lg" className="w-full" disabled={busy} onClick={pay}>Оплатить {stars[period]} ⭐</Button>
+      <p className="text-center text-xs text-muted-foreground">Вопросы по оплате — команда /paysupport в боте. <Link to="/oferta" className="underline">Оферта</Link></p>
+    </div>
+  );
+}
+
+/** MAX: платёжного API нет — оплата на сайте по СБП, вход в тот же аккаунт по одноразовой ссылке. */
+function MaxPay() {
+  const [q] = useSearchParams();
+  const user = useAccount((s) => s.user);
+  const [period, setPeriod] = useState<BillingPeriod>((q.get('period') as BillingPeriod) ?? 'year');
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<string | null>(null);
+  const price = PRO_PRICES.find((p) => p.period === period)!;
+  const site = (import.meta.env.VITE_SITE_URL || window.location.origin).replace(/\/$/, '');
+  const go = async () => {
+    setBusy(true);
+    setMsg(null);
+    try {
+      const { token } = await api<{ token: string }>('/api/auth/handoff', { method: 'POST', body: {} });
+      openExternal(`${site}/pay?plan=pro&period=${period}&handoff=${token}`);
+      setMsg('Оплата открылась в браузере. После оплаты вернитесь сюда — PRO включится сам.');
+    } catch (e) {
+      setMsg(e instanceof Error ? e.message : 'Не получилось');
+    } finally {
+      setBusy(false);
+    }
+  };
+  if (!user) return <p className="text-muted-foreground">Не удалось войти через MAX. Закройте и откройте приложение ещё раз.</p>;
+  return (
+    <div className="space-y-4">
+      <PeriodPicker period={period} onChange={setPeriod} price={(p) => `${PRO_PRICES.find((x) => x.period === p)!.rub.toLocaleString('ru-RU')} ₽`} />
+      <Summary name="PRO" label={price.label} hint={price.hint} />
+      {msg ? <p role="status" className="text-sm">{msg}</p> : null}
+      <Button size="lg" className="w-full" disabled={busy} onClick={go}>Оплатить на сайте по СБП</Button>
     </div>
   );
 }
@@ -114,15 +215,7 @@ function PayForm() {
   return (
     <div className="space-y-4">
       {plan === 'pro' ? (
-        <div className="grid grid-cols-3 gap-1 rounded-lg bg-muted p-1" role="radiogroup" aria-label="Период оплаты">
-          {PRO_PRICES.map((p) => (
-            <button key={p.period} type="button" role="radio" aria-checked={period === p.period} onClick={() => setPeriod(p.period)}
-              className={cn('min-h-12 rounded-md px-1 text-[13px] leading-tight', period === p.period ? 'bg-card font-semibold shadow-sm' : 'text-muted-foreground')}>
-              {p.period === 'year' ? 'Год' : p.period === 'month' ? 'Месяц' : 'Навсегда'}
-              <span className="block text-[12px] font-normal">{p.rub.toLocaleString('ru-RU')} ₽</span>
-            </button>
-          ))}
-        </div>
+        <PeriodPicker period={period} onChange={setPeriod} price={(x) => `${PRO_PRICES.find((p) => p.period === x)!.rub.toLocaleString('ru-RU')} ₽`} />
       ) : null}
       <Summary name={name} label={price.label} hint={price.hint} />
       {methods && methods.sbp && methods.card ? (
@@ -193,7 +286,7 @@ function PayResult({ orderId, failed }: { orderId: string; failed: boolean }) {
       <div className="space-y-4 text-center">
         <CheckCircle2 className="mx-auto h-14 w-14 text-primary" />
         <p className="text-xl font-semibold">Оплата прошла</p>
-        <p className="text-muted-foreground">PRO включён. Чек придёт на почту.</p>
+        <p className="text-muted-foreground">PRO включён на всех ваших устройствах.</p>
         <Link to="/home" className="inline-flex h-12 items-center rounded-lg bg-primary px-5 font-semibold text-primary-foreground">К расчётам</Link>
       </div>
     );

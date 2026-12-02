@@ -4,6 +4,15 @@
  */
 const BASE = (import.meta.env.VITE_API_URL ?? '').replace(/\/$/, '');
 
+const TOKEN_KEY = 'montazh-token';
+/** В мини-аппе cookie может не дойти (iframe Telegram Web) — тогда сессия идёт заголовком. */
+export function setApiToken(token: string | null): void {
+  try { if (token) sessionStorage.setItem(TOKEN_KEY, token); else sessionStorage.removeItem(TOKEN_KEY); } catch { /* ничего */ }
+}
+function authHeader(): Record<string, string> {
+  try { const t = sessionStorage.getItem(TOKEN_KEY); return t ? { Authorization: `Bearer ${t}` } : {}; } catch { return {}; }
+}
+
 export class ApiError extends Error {
   constructor(public status: number, message: string) { super(message); }
 }
@@ -14,7 +23,7 @@ export async function api<T>(path: string, init: { method?: string; body?: unkno
     res = await fetch(BASE + path, {
       method: init.method ?? (init.body ? 'POST' : 'GET'),
       credentials: 'include',
-      headers: init.body ? { 'Content-Type': 'application/json' } : undefined,
+      headers: { ...(init.body ? { 'Content-Type': 'application/json' } : {}), ...authHeader() },
       body: init.body ? JSON.stringify(init.body) : undefined,
     });
   } catch {

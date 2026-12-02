@@ -5,13 +5,15 @@ import type { Config } from '../src/config.js';
 import { migrate, type Db } from '../src/db.js';
 import { buildApp } from '../src/server.js';
 import { calcToken } from '../src/services/tbank.js';
+import { signInitData, verifyInitData } from '../src/services/initData.js';
 
 const TBANK = { terminalKey: 'TestTerminal', password: 'pw', taxation: 'usn_income', ffdVersion: '1.2', apiUrl: 'https://tbank.test' };
 
 function config(over: Partial<Config> = {}): Config {
   return {
     port: 0, databaseUrl: '', jwtSecret: 'test-secret', siteUrl: 'https://montazh.test', cookieSecure: false,
-    tbank: null, yookassa: null, telegramBotToken: '', maxBotToken: '', demoPayments: true, ...over,
+    tbank: null, yookassa: null, telegramBotToken: '', maxBotToken: '', demoPayments: true,
+    telegramWebhookSecret: '', starsPrices: null, supportEmail: 'help@montazh.test', ...over,
   };
 }
 
@@ -161,5 +163,82 @@ describe('синхронизация', () => {
     expect((await app.inject({ method: 'GET', url: '/api/sync/pull', headers: { cookie: other.cookie } })).json().changes).toEqual([]);
     // Неизвестная сущность отклоняется
     expect((await push([{ entity: 'users', id: 'x', data: {}, updatedAt: 1 }])).statusCode).toBe(400);
+  });
+});
+
+describe('Telegram и MAX', () => {
+  const TG = '123456:TEST-token';
+  const MAX = 'max-bot-token';
+  let db: Db; let app: FastifyInstance;
+  const fetchMock = vi.fn();
+  beforeAll(async () => {
+    vi.stubGlobal('fetch', fetchMock);
+    db = await pgliteDb();
+    app = await buildApp(db, config({ telegramBotToken: TG, maxBotToken: MAX, telegramWebhookSecret: 'whsec', starsPrices: { month: 150, year: 1000, lifetime: 2000 } }));
+  });
+  afterAll(async () => { vi.unstubAllGlobals(); await app.close(); await db.close(); });
+
+  const initData = (token: string, userId: number, over: Record<string, string> = {}) => {
+    const pairs: Record<string, string> = {
+      auth_date: String(Math.floor(Date.now() / 1000)), query_id: 'q1',
+      user: JSON.stringify({ id: userId, first_name: 'Иван', username: 'ivan' }), start_param: 'shorts_cable', ...over,
+    };
+    pairs.hash = signInitData(pairs, token);
+    return new URLSearchParams(pairs).toString();
+  };
+
+  it('проверка подписи initData', () => {
+    expect(verifyInitData(initData(TG, 1), TG)?.user.id).toBe('1');
+    expect(verifyInitData(initData(TG, 1), 'other-token')).toBeNull();
+    expect(verifyInitData(initData(TG, 1).replace('ivan', 'hack'), TG)).toBeNull();
+    const old = initData(TG, 1, { auth_date: String(Math.floor(Date.now() / 1000) - 2 * 86400) });
+    expect(verifyInitData(old, TG)).toBeNull();
+  });
+
+  it('вход из Telegram, привязка к e-mail аккаунту, оплата Stars', async () => {
+    const tg = await app.inject({ method: 'POST', url: '/api/auth/telegram', payload: { initData: initData(TG, 42) } });
+    expect(tg.statusCode).toBe(200);
+    const { token, user } = tg.json();
+    expect(user.telegram).toBe(true);
+    // повторный вход — тот же пользователь; подпись MAX не подходит для Telegram
+    expect((await app.inject({ method: 'POST', url: '/api/auth/telegram', payload: { initData: initData(TG, 42) } })).json().user.id).toBe(user.id);
+    expect((await app.inject({ method: 'POST', url: '/api/auth/telegram', payload: { initData: initData(MAX, 42) } })).statusCode).toBe(401);
+    const bearer = { authorization: `Bearer ${token}` };
+
+    // Stars: счёт, предпроверка, успешная оплата
+    fetchMock.mockImplementation(async (url: string) => new Response(JSON.stringify({ ok: true, result: String(url).endsWith('createInvoiceLink') ? 'https://t.me/$inv' : true })));
+    const inv = await app.inject({ method: 'POST', url: '/api/billing/stars/init', headers: bearer, payload: { period: 'month' } });
+    expect(inv.json()).toMatchObject({ stars: 150, invoiceLink: 'https://t.me/$inv' });
+    const orderId = inv.json().orderId;
+    const hook = (body: Record<string, unknown>, secret = 'whsec') => app.inject({ method: 'POST', url: '/api/telegram/webhook', headers: { 'x-telegram-bot-api-secret-token': secret }, payload: body });
+    expect((await hook({}, 'wrong')).statusCode).toBe(401);
+    await hook({ pre_checkout_query: { id: 'pc1', invoice_payload: orderId, currency: 'XTR', total_amount: 150 } });
+    const answer = JSON.parse(fetchMock.mock.calls.at(-1)![1].body);
+    expect(answer).toMatchObject({ pre_checkout_query_id: 'pc1', ok: true });
+    // недоплата не активирует
+    await hook({ message: { chat: { id: 42 }, successful_payment: { invoice_payload: orderId, currency: 'XTR', total_amount: 1, telegram_payment_charge_id: 'c0' } } });
+    expect((await app.inject({ method: 'GET', url: '/api/me', headers: bearer })).json().user.plan).toBe('free');
+    await hook({ message: { chat: { id: 42 }, successful_payment: { invoice_payload: orderId, currency: 'XTR', total_amount: 150, telegram_payment_charge_id: 'c1' } } });
+    expect((await app.inject({ method: 'GET', url: '/api/me', headers: bearer })).json().user.plan).toBe('pro');
+
+    // Привязка: код на сайте → ввод в Telegram → один аккаунт, оплата Stars сохранилась
+    const site = await register(app, 'ivan-tg@example.ru');
+    const code = (await app.inject({ method: 'POST', url: '/api/auth/link-code', headers: { cookie: site.cookie } })).json().code;
+    expect((await app.inject({ method: 'POST', url: '/api/auth/link', headers: bearer, payload: { code: '000000' } })).statusCode).toBe(400);
+    const linked = await app.inject({ method: 'POST', url: '/api/auth/link', headers: bearer, payload: { code } });
+    expect(linked.json().user).toMatchObject({ id: site.user.id, email: 'ivan-tg@example.ru', telegram: true, plan: 'pro' });
+    // теперь вход из Telegram ведёт в общий аккаунт; код одноразовый
+    expect((await app.inject({ method: 'POST', url: '/api/auth/telegram', payload: { initData: initData(TG, 42) } })).json().user.id).toBe(site.user.id);
+    expect((await app.inject({ method: 'POST', url: '/api/auth/link', headers: bearer, payload: { code } })).statusCode).toBe(400);
+  });
+
+  it('MAX: вход и переход на сайт для оплаты', async () => {
+    const m = (await app.inject({ method: 'POST', url: '/api/auth/max', payload: { initData: initData(MAX, 7) } })).json();
+    expect(m.user.max).toBe(true);
+    const h = (await app.inject({ method: 'POST', url: '/api/auth/handoff', headers: { authorization: `Bearer ${m.token}` } })).json().token;
+    const r = await app.inject({ method: 'POST', url: '/api/auth/handoff/redeem', payload: { token: h } });
+    expect(r.json().user.id).toBe(m.user.id);
+    expect(String(r.headers['set-cookie'])).toContain('mz=');
+    expect((await app.inject({ method: 'POST', url: '/api/auth/handoff/redeem', payload: { token: h } })).statusCode).toBe(400);
   });
 });
