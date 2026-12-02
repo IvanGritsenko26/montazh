@@ -14,6 +14,9 @@ import { PublicPassportScreen } from '@/screens/PublicPassport';
 const CalcScreen = lazy(() => import('@/screens/CalcScreen').then((m) => ({ default: m.CalcScreen })));
 const BoardScreen = lazy(() => import('@/screens/Board').then((m) => ({ default: m.BoardScreen })));
 const SavedBoardScreen = lazy(() => import('@/screens/Board').then((m) => ({ default: m.SavedBoardScreen })));
+const EstimatesScreen = lazy(() => import('@/screens/Estimate').then((m) => ({ default: m.EstimatesScreen })));
+const EstimateScreen = lazy(() => import('@/screens/Estimate').then((m) => ({ default: m.EstimateScreen })));
+const PricesScreen = lazy(() => import('@/screens/Prices').then((m) => ({ default: m.PricesScreen })));
 const PassportScreen = lazy(() => import('@/screens/Passport').then((m) => ({ default: m.PassportScreen })));
 const S = ({ children }: { children: ReactNode }) => <Suspense fallback={<p className="py-8 text-center text-muted-foreground">Загрузка…</p>}>{children}</Suspense>;
 
@@ -32,6 +35,9 @@ export const router = createBrowserRouter([
       { path: '/board/:id', element: <S><SavedBoardScreen /></S> },
       { path: '/board/:id/passport', element: <S><PassportScreen /></S> },
       { path: '/favorites', element: <FavoritesScreen /> },
+      { path: '/estimate', element: <S><EstimatesScreen /></S> },
+      { path: '/estimate/:id', element: <S><EstimateScreen /></S> },
+      { path: '/settings/prices', element: <S><PricesScreen /></S> },
       { path: '/settings/contractor', element: <ContractorScreen /> },
       { path: '/handbook', element: <HandbookScreen /> },
       { path: '/handbook/:anchor', element: <HandbookCardScreen /> },

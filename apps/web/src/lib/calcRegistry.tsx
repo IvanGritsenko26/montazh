@@ -1,10 +1,20 @@
-import type { ComponentType } from 'react';
-import {
-  ApartmentCalc, BreakerCalc, CableCalc, DiameterCalc, LightingCalc, PanelCalc,
-  PhaseZeroCalc, SelectivityCalc, VoltageDropCalc, type CalcProps,
-} from '@/screens/calc/calcs';
-import { LoadCalc } from '@/screens/calc/LoadCalc';
-import { ApplianceCalc } from '@/screens/calc/ApplianceCalc';
+import { lazy, type ComponentType } from 'react';
+import type { CalcProps } from '@/screens/calc/calcs';
+
+// Экраны калькуляторов грузятся отдельными чанками (SW прекэширует все — офлайн работает).
+const fromCalcs = (name: keyof typeof import('@/screens/calc/calcs')) =>
+  lazy(() => import('@/screens/calc/calcs').then((m) => ({ default: m[name] as ComponentType<CalcProps> })));
+const CableCalc = fromCalcs('CableCalc');
+const BreakerCalc = fromCalcs('BreakerCalc');
+const VoltageDropCalc = fromCalcs('VoltageDropCalc');
+const DiameterCalc = fromCalcs('DiameterCalc');
+const SelectivityCalc = fromCalcs('SelectivityCalc');
+const PhaseZeroCalc = fromCalcs('PhaseZeroCalc');
+const PanelCalc = fromCalcs('PanelCalc');
+const LightingCalc = fromCalcs('LightingCalc');
+const ApartmentCalc = fromCalcs('ApartmentCalc');
+const LoadCalc = lazy(() => import('@/screens/calc/LoadCalc').then((m) => ({ default: m.LoadCalc })));
+const ApplianceCalc = lazy(() => import('@/screens/calc/ApplianceCalc').then((m) => ({ default: m.ApplianceCalc })));
 
 export interface CalcEntry {
   id: string;

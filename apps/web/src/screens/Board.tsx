@@ -9,6 +9,9 @@ import { Input } from '@/components/ui/input';
 import { FavoriteStar } from '@/components/FavoriteStar';
 import { db, newId, type SavedBoard } from '@/db/schema';
 import { BoardTab, type StoredBoard } from './BoardTab';
+import { ToEstimateButton } from '@/components/ToEstimateButton';
+import { rowsFromBoard } from '@/features/estimate/model';
+import { useOverrides, useRegionK } from '@/stores/estimate';
 
 /** /board — черновик (localStorage) + список сохранённых щитов. */
 export function BoardScreen() {
@@ -79,7 +82,11 @@ export function SavedBoardScreen() {
   const board = useLiveQuery(() => (id ? db.boards.get(id) : undefined), [id], null);
   const initial = useMemo(() => (board ? (board.state as StoredBoard) : undefined), [board?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   const timer = useRef<number>();
-  const onState = useCallback((s: StoredBoard, _res: BoardResult | null) => {
+  const lastRes = useRef<BoardResult | null>(null);
+  const regionK = useRegionK();
+  const overrides = useOverrides();
+  const onState = useCallback((s: StoredBoard, res: BoardResult | null) => {
+    lastRes.current = res;
     if (!id) return;
     window.clearTimeout(timer.current);
     timer.current = window.setTimeout(() => { db.boards.update(id, { state: s, updatedAt: Date.now() }); }, 400);
@@ -93,6 +100,8 @@ export function SavedBoardScreen() {
       <Link to={`/board/${board.id}/passport`} className="flex h-12 items-center justify-center gap-2 rounded-lg bg-primary font-semibold text-primary-foreground">
         <FileText className="h-5 w-5" />Паспорт щита и ссылка заказчику
       </Link>
+      <ToEstimateButton className="w-full" title={`Смета: ${board.title}`} projectId={board.projectId}
+        getRows={() => (lastRes.current ? rowsFromBoard(lastRes.current, regionK, overrides) : null)} />
       <BoardTab key={board.id} initial={initial} onStateChange={onState} />
     </div>
   );
