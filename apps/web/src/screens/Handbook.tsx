@@ -6,6 +6,7 @@ import { NORMS_VERSION } from '@montazh/norms-data/version';
 import { NormCardTable } from '@/components/calc-kit/kit';
 import { TopBar } from '@/components/layout/AppShell';
 import { cn } from '@/lib/utils';
+import { FavoriteStar } from '@/components/FavoriteStar';
 
 export function HandbookScreen() {
   const [q, setQ] = useState('');
@@ -50,7 +51,7 @@ export function HandbookCardScreen() {
   const doc = docById(card.docId);
   return (
     <article className="max-w-[680px] space-y-4">
-      <TopBar title={card.point} back />
+      <TopBar title={card.point} back right={<FavoriteStar kind="norm" refId={card.id} title={`${doc?.short ?? ''} ${card.point} — ${card.title}`} />} />
       <p className="font-mono text-xs text-muted-foreground">{doc?.title} · {doc?.edition}</p>
       <h2 className="text-xl font-semibold leading-snug">{card.title}</h2>
       {card.body?.map((p, i) => <p key={i} className="leading-relaxed">{p}</p>)}

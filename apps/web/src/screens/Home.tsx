@@ -1,5 +1,7 @@
 import { Link } from 'react-router-dom';
-import { BookOpen, Cable, FolderOpen, LayoutGrid, ShieldCheck, Zap } from 'lucide-react';
+import { BookOpen, Cable, ChevronRight, FolderOpen, LayoutGrid, ShieldCheck, Star, Zap } from 'lucide-react';
+import { useSettings } from '@/stores/settings';
+import { findCalc } from '@/lib/calcRegistry';
 import { OfflineBadge } from '@/components/layout/OfflineBadge';
 
 const TILES = [
@@ -12,6 +14,7 @@ const TILES = [
 ];
 
 export function HomeScreen() {
+  const recent = useSettings((s) => s.recentCalcs).map((id) => findCalc(id)).filter((c) => !!c);
   return (
     <div className="space-y-6">
       <header className="flex items-start justify-between gap-3">
@@ -19,7 +22,10 @@ export function HomeScreen() {
           <h1 className="font-display text-[32px] font-semibold uppercase leading-none tracking-wide">Монтаж</h1>
           <p className="mt-2 text-muted-foreground">Второй электрик в кармане, который знает ПУЭ наизусть</p>
         </div>
-        <OfflineBadge />
+        <div className="flex items-center gap-1">
+          <OfflineBadge />
+          <Link to="/favorites" aria-label="Избранное" className="flex h-12 w-12 items-center justify-center rounded-lg hover:bg-muted"><Star className="h-6 w-6" strokeWidth={1.75} /></Link>
+        </div>
       </header>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         {TILES.map((t, i) => (
@@ -32,6 +38,16 @@ export function HomeScreen() {
           </Link>
         ))}
       </div>
+      {recent.length > 0 ? (
+        <section>
+          <h2 className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Последние расчёты</h2>
+          <ul className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-card">
+            {recent.map((c) => (
+              <li key={c!.id}><Link to={`/calc/${c!.id}`} className="flex h-14 items-center justify-between px-4 hover:bg-muted/50">{c!.title}<ChevronRight className="h-5 w-5 text-muted-foreground" /></Link></li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
       <p className="text-sm text-muted-foreground">Все калькуляторы бесплатны и работают без сети после первого открытия.</p>
     </div>
   );

@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Download, FolderOpen, Upload } from 'lucide-react';
+import { Download, FolderOpen, IdCard, Star, Upload } from 'lucide-react';
 import { NORMS_VERSION } from '@montazh/norms-data/version';
 import { TopBar } from '@/components/layout/AppShell';
 import { Button } from '@/components/ui/button';
@@ -37,6 +37,8 @@ export function MoreScreen() {
       <section className="space-y-2">
         <h2 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Проекты</h2>
         <Link to="/projects" className="flex h-12 items-center gap-3 rounded-lg border border-border bg-card px-4"><FolderOpen className="h-5 w-5" />Мои проекты</Link>
+        <Link to="/favorites" className="flex h-12 items-center gap-3 rounded-lg border border-border bg-card px-4"><Star className="h-5 w-5" />Избранное</Link>
+        <Link to="/settings/contractor" className="flex h-12 items-center gap-3 rounded-lg border border-border bg-card px-4"><IdCard className="h-5 w-5" />Шапка исполнителя для документов</Link>
       </section>
       <section className="space-y-2">
         <h2 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Тема</h2>

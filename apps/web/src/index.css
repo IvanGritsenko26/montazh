@@ -41,3 +41,9 @@ input, select, textarea, button { font: inherit; }
   .no-print { display: none !important; }
   body { background: #fff; color: #000; }
 }
+
+/* Печать документа из портала: прячем само приложение */
+@media print {
+  body:has(.doc-print-portal) #root { display: none !important; }
+  .doc-print-portal { position: static !important; background: #fff !important; padding: 0 !important; }
+}

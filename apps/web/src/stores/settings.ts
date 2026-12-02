@@ -11,6 +11,9 @@ interface SettingsState {
   bumpCalcRuns: () => void;
   installDismissedAt: number | null;
   dismissInstall: () => void;
+  /** Последние открытые расчёты (id калькулятора), новые первыми */
+  recentCalcs: string[];
+  pushRecent: (id: string) => void;
 }
 
 export const useSettings = create<SettingsState>()(
@@ -22,6 +25,8 @@ export const useSettings = create<SettingsState>()(
       bumpCalcRuns: () => set((s) => ({ calcRuns: s.calcRuns + 1 })),
       installDismissedAt: null,
       dismissInstall: () => set({ installDismissedAt: Date.now() }),
+      recentCalcs: [],
+      pushRecent: (id) => set((s) => ({ recentCalcs: [id, ...s.recentCalcs.filter((x) => x !== id)].slice(0, 3) })),
     }),
     { name: 'montazh-settings' },
   ),
