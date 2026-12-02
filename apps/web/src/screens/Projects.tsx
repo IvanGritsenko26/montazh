@@ -7,12 +7,14 @@ import { TopBar } from '@/components/layout/AppShell';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { useGate } from '@/features/paywall/useGate';
 
 export function ProjectsScreen() {
   const projects = useLiveQuery(() => db.projects.orderBy('updatedAt').reverse().toArray(), []);
   const [title, setTitle] = useState('');
   const navigate = useNavigate();
   const count = projects?.length ?? 0;
+  const gate = useGate();
   const limitReached = count >= FREE_PROJECT_LIMIT;
 
   const create = async () => {
@@ -27,11 +29,11 @@ export function ProjectsScreen() {
     <div>
       <TopBar title="Проекты" back />
       <div className="mb-5 flex gap-2">
-        <Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Название объекта" disabled={limitReached} />
-        <Button onClick={create} disabled={limitReached} className="shrink-0"><Plus className="h-4 w-4" />Создать</Button>
+        <Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Название объекта" />
+        <Button onClick={() => (limitReached ? gate('project', create, `У вас ${count} проекта`) : create())} className="shrink-0"><Plus className="h-4 w-4" />Создать</Button>
       </div>
       {limitReached ? (
-        <p className="mb-4 rounded-lg bg-muted px-3 py-2 text-sm">На бесплатном тарифе — {FREE_PROJECT_LIMIT} проекта. Созданные проекты остаются доступны полностью; больше проектов — в тарифе PRO.</p>
+        <p className="mb-4 rounded-lg bg-muted px-3 py-2 text-sm">В бесплатной версии {FREE_PROJECT_LIMIT} проекта. Созданные проекты всегда открываются и выгружаются; больше проектов — в PRO.</p>
       ) : null}
       {projects && projects.length === 0 ? <p className="text-muted-foreground">Пока нет проектов. Создайте первый — например, «Квартира на Ленина, 5».</p> : null}
       <ul className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-card empty:hidden">

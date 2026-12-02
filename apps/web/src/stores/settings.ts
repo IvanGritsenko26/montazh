@@ -14,6 +14,9 @@ interface SettingsState {
   /** Последние открытые расчёты (id калькулятора), новые первыми */
   recentCalcs: string[];
   pushRecent: (id: string) => void;
+  /** Прошёл онбординг или открыл приложение — корень «/» ведёт сразу на /home */
+  onboarded: boolean;
+  setOnboarded: () => void;
 }
 
 export const useSettings = create<SettingsState>()(
@@ -25,6 +28,8 @@ export const useSettings = create<SettingsState>()(
       bumpCalcRuns: () => set((s) => ({ calcRuns: s.calcRuns + 1 })),
       installDismissedAt: null,
       dismissInstall: () => set({ installDismissedAt: Date.now() }),
+      onboarded: false,
+      setOnboarded: () => set({ onboarded: true }),
       recentCalcs: [],
       pushRecent: (id) => set((s) => ({ recentCalcs: [id, ...s.recentCalcs.filter((x) => x !== id)].slice(0, 3) })),
     }),

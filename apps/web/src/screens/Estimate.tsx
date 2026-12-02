@@ -12,12 +12,14 @@ import { useOverrides, useRegionK } from '@/stores/estimate';
 import { contractorLine, useContractor } from '@/stores/contractor';
 import { cn, parseNum } from '@/lib/utils';
 import { track } from '@/lib/track';
+import { useGate } from '@/features/paywall/useGate';
 
 export const rub = (v: number) => new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 2 }).format(v) + ' ₽';
 
 export function EstimatesScreen() {
   const list = useLiveQuery(() => db.estimates.orderBy('updatedAt').reverse().toArray(), []);
   const navigate = useNavigate();
+  const gate = useGate();
   const create = async () => {
     const now = Date.now();
     const e: Estimate = { id: newId(), projectId: null, title: `Смета ${(list?.length ?? 0) + 1}`, rows: [], surcharges: [], tax: 'none', createdAt: now, updatedAt: now };
@@ -28,7 +30,7 @@ export function EstimatesScreen() {
     <div>
       <TopBar title="Сметы" right={<Link to="/settings/prices" aria-label="Мои расценки" className="flex h-12 w-12 items-center justify-center rounded-lg hover:bg-muted"><Settings2 className="h-6 w-6" strokeWidth={1.75} /></Link>} />
       <p className="mb-4 text-muted-foreground">Смета собирается из расчёта: в щите, «Приборе → решении» и «Нагрузке линии» есть кнопка «В смету». Можно начать и с пустой.</p>
-      <Button className="mb-4 w-full" onClick={create}><Plus className="h-4 w-4" />Новая смета</Button>
+      <Button className="mb-4 w-full" onClick={() => gate('estimate', create)}><Plus className="h-4 w-4" />Новая смета</Button>
       <ul className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-card empty:hidden">
         {list?.map((e) => {
           const t = totals(e.rows, e.surcharges, e.tax);
@@ -84,6 +86,7 @@ function EstimateEditor({ est }: { est: Estimate }) {
   const overrides = useOverrides();
   const contractor = useContractor();
   const navigate = useNavigate();
+  const gate = useGate();
   const t = useMemo(() => totals(est.rows, est.surcharges, est.tax), [est]);
   const save = (patch: Partial<Estimate>) => db.estimates.update(est.id, { ...patch, updatedAt: Date.now() });
   const setRows = (rows: EstimateRow[]) => save({ rows });
@@ -178,8 +181,8 @@ function EstimateEditor({ est }: { est: Estimate }) {
           </select>
         </section>
         <div className="grid grid-cols-3 gap-2">
-          <Button variant="secondary" onClick={() => { track('estimate_pdf'); window.print(); }}><Printer className="h-4 w-4" />PDF</Button>
-          <Button variant="secondary" onClick={csv}><Download className="h-4 w-4" />CSV</Button>
+          <Button variant="secondary" onClick={() => gate('pdf', () => { track('pdf_exported', 'estimate'); window.print(); })}><Printer className="h-4 w-4" />PDF</Button>
+          <Button variant="secondary" onClick={() => gate('pdf', csv)}><Download className="h-4 w-4" />CSV</Button>
           <Button variant="secondary" onClick={share}><Share2 className="h-4 w-4" />Отправить</Button>
         </div>
         {msg ? <p className="text-sm" role="status">{msg}</p> : null}

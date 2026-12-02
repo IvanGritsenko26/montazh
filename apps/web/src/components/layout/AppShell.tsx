@@ -4,6 +4,7 @@ import { cn } from '@/lib/utils';
 import { OfflineBadge } from './OfflineBadge';
 import { UpdateToast } from './UpdateToast';
 import { InstallPrompt } from './InstallPrompt';
+import { PaywallSheet } from '@/features/paywall/PaywallSheet';
 
 const TABS = [
   { to: '/home', label: 'Главная', icon: Home },
@@ -53,6 +54,7 @@ export function AppShell() {
       </nav>
       <UpdateToast />
       <InstallPrompt />
+      <PaywallSheet />
     </div>
   );
 }

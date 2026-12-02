@@ -5,15 +5,18 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -p . && vite build",
+    "build": "tsc -p . && vite build && vite build --ssr src/landing/entry-server.tsx --outDir dist-ssr && node scripts/prerender.mjs",
     "preview": "vite preview --port 4173",
     "typecheck": "tsc -p .",
     "lint": "tsc -p .",
     "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
+    "@fontsource/inter": "^5.1.0",
+    "@fontsource/oswald": "^5.1.0",
     "@montazh/calc-core": "workspace:*",
     "@montazh/norms-data": "workspace:*",
+    "@montazh/shared": "workspace:*",
     "clsx": "^2.1.1",
     "dexie": "^4.0.10",
     "dexie-react-hooks": "^1.1.7",
