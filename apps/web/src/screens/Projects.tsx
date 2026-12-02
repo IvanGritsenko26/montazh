@@ -55,6 +55,7 @@ export function ProjectScreen() {
   const { id } = useParams();
   const navigate = useNavigate();
   const project = useLiveQuery(() => (id ? db.projects.get(id) : undefined), [id], null);
+  const boards = useLiveQuery(() => (id ? db.boards.where('projectId').equals(id).toArray() : []), [id]);
   if (project === undefined) return <Navigate to="/projects" replace />;
   if (project === null) return null;
 
@@ -76,6 +77,13 @@ export function ProjectScreen() {
         <Label htmlFor="p-notes">Заметки (группы, длины, что купить)</Label>
         <textarea id="p-notes" defaultValue={project.notes} onBlur={(e) => patch({ notes: e.target.value })} rows={8} className="w-full rounded-lg border border-border bg-card p-3 outline-none focus:ring-2 focus:ring-primary/50" />
       </div>
+      <section className="space-y-2">
+        <h2 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Щиты объекта</h2>
+        {boards?.map((b) => (
+          <Link key={b.id} to={`/board/${b.id}`} className="flex h-12 items-center justify-between rounded-lg border border-border bg-card px-4">{b.title}<ChevronRight className="h-5 w-5 text-muted-foreground" /></Link>
+        ))}
+        <Link to="/board" className="flex h-12 items-center justify-center gap-2 rounded-lg border border-dashed border-border"><Plus className="h-4 w-4" />Собрать щит для объекта</Link>
+      </section>
       <p className="text-xs text-muted-foreground">Сохраняется на телефоне сразу, без сети.</p>
     </div>
   );

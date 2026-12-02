@@ -37,7 +37,7 @@ const rangeStr = (r: [number, number]): string =>
 
 const STORAGE_KEY = 'montazh-board-v1'
 
-interface StoredBoard {
+export interface StoredBoard {
   groups: BoardGroupInput[]
   inputPhases: '1' | '3'
   supplyKw: string
@@ -389,7 +389,7 @@ function PrintSheet({ res, tier, onClose }: { res: BoardResult; tier: PriceTier;
       <div className="mx-auto max-w-3xl bg-white p-8 text-[12.5px] leading-relaxed text-slate-900 shadow-2xl print:p-0 print:shadow-none">
         <h1 style={{ fontSize: 18, fontWeight: 700, margin: 0 }}>Спецификация закупки электрощита</h1>
         <p style={{ margin: '2px 0 14px', color: '#475569' }}>
-          Рассчитано в МОНТАЖ · конструктор щита «АВТОРЕЖИМ» · {today} · уровень цен: {PRICE_TIER_LABEL[tier]}
+          Спецификация электрощита · {today} · уровень цен: {PRICE_TIER_LABEL[tier]}
         </p>
         <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 11.5 }}>
           <thead>
@@ -464,8 +464,15 @@ function PrintSheet({ res, tier, onClose }: { res: BoardResult; tier: PriceTier;
 
 /* ---------- Главный компонент ---------- */
 
-export function BoardTab() {
-  const stored = useMemo(() => loadStored(), [])
+export interface BoardTabProps {
+  /** Начальное состояние (открытие сохранённого щита); без него — последний черновик из localStorage */
+  initial?: StoredBoard
+  /** Сообщает наружу текущее состояние и результат (сохранение, паспорт, смета) */
+  onStateChange?: (state: StoredBoard, res: BoardResult | null) => void
+}
+
+export function BoardTab({ initial, onStateChange }: BoardTabProps = {}) {
+  const stored = useMemo(() => initial ?? loadStored(), [initial])
   const [groups, setGroups] = useState<BoardGroupInput[]>(() =>
     stored?.groups ?? [newRow('sockets'), newRow('light'), newRow('hob')],
   )
@@ -497,7 +504,7 @@ export function BoardTab() {
 
   // Сохраняем проект офлайн (localStorage) — продолжить с того же места
   useEffect(() => {
-    if (typeof window === 'undefined') return
+    if (typeof window === 'undefined' || initial) return
     try {
       window.localStorage.setItem(
         STORAGE_KEY,
@@ -506,7 +513,11 @@ export function BoardTab() {
     } catch {
       /* переполнение квоты игнорируем */
     }
-  }, [groups, inputPhases, supplyKw, fireRcd, tier])
+  }, [groups, inputPhases, supplyKw, fireRcd, tier, initial])
+
+  useEffect(() => {
+    onStateChange?.({ groups, inputPhases, supplyKw, fireRcd, tier }, res)
+  }, [groups, inputPhases, supplyKw, fireRcd, tier, res, onStateChange])
 
   const downloadCsv = () => {
     if (!res) return
@@ -534,7 +545,7 @@ export function BoardTab() {
       return `• ${r.name} — ${r.qty} ${r.unit} · ${rangeStr(t)}`
     })
     const text = [
-      'СПецификация закупки электрощита (МОНТАЖ, АВТОРЕЖИМ)',
+      'Спецификация закупки электрощита',
       `Уровень цен: ${PRICE_TIER_LABEL[tier]}`,
       '',
       ...lines,
