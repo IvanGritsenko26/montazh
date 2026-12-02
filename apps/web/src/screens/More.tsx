@@ -7,6 +7,23 @@ import { Button } from '@/components/ui/button';
 import { SegGroup } from '@/components/calc-kit/kit';
 import { exportBackup, importBackup } from '@/db/schema';
 import { useSettings, type Theme } from '@/stores/settings';
+import { usePlan } from '@/stores/plan';
+import { usePaywall } from '@/features/paywall/paywall';
+
+function PlanCard() {
+  const p = usePlan();
+  const show = usePaywall((s) => s.show);
+  const name = p.plan === 'brigada' ? '«Бригада»' : p.plan === 'pro' ? 'PRO' : 'Бесплатный';
+  return (
+    <div className="rounded-lg border border-border bg-card p-4">
+      <p className="font-semibold">{name}{p.trial ? ' · пробный период' : ''}</p>
+      <p className="mt-1 text-sm text-muted-foreground">
+        {p.daysLeft !== null ? `Осталось ${p.daysLeft} дн. Потом останется бесплатная версия, данные сохранятся.` : p.isPro ? 'Навсегда.' : 'Все калькуляторы, справочник и щит — бесплатно навсегда.'}
+      </p>
+      {!p.isPro ? <Button className="mt-3 w-full" onClick={() => show('estimate')}>Что даёт PRO</Button> : null}
+    </div>
+  );
+}
 
 export function MoreScreen() {
   const { theme, setTheme } = useSettings();
@@ -57,8 +74,8 @@ export function MoreScreen() {
         {msg ? <p className="text-sm" role="status">{msg}</p> : null}
       </section>
       <section className="space-y-2">
-        <h2 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Тарифы</h2>
-        <p className="text-sm text-muted-foreground">Вход, синхронизация и оплата появятся во второй фазе. Все калькуляторы бесплатны навсегда.</p>
+        <h2 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Тариф</h2>
+        <PlanCard />
       </section>
       <section className="space-y-1 text-xs text-muted-foreground">
         <p>Нормы: {NORMS_VERSION.edition}</p>

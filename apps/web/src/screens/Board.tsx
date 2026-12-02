@@ -12,6 +12,9 @@ import { BoardTab, type StoredBoard } from './BoardTab';
 import { ToEstimateButton } from '@/components/ToEstimateButton';
 import { rowsFromBoard } from '@/features/estimate/model';
 import { useOverrides, useRegionK } from '@/stores/estimate';
+import { useGate } from '@/features/paywall/useGate';
+import { FREE_LIMITS } from '@montazh/shared';
+import { lines as linesWord } from '@/lib/utils';
 
 /** /board — черновик (localStorage) + список сохранённых щитов. */
 export function BoardScreen() {
@@ -19,9 +22,17 @@ export function BoardScreen() {
   const boards = useLiveQuery(() => db.boards.orderBy('updatedAt').reverse().toArray(), []);
   const projects = useLiveQuery(() => db.projects.toArray(), []);
   const state = useRef<StoredBoard | null>(null);
+  const res = useRef<BoardResult | null>(null);
+  const gate = useGate();
   const [title, setTitle] = useState('');
   const [projectId, setProjectId] = useState('');
-  const onState = useCallback((s: StoredBoard) => { state.current = s; }, []);
+  const onState = useCallback((s: StoredBoard, r: BoardResult | null) => { state.current = s; res.current = r; }, []);
+  const money = (v: number) => v.toLocaleString('ru-RU');
+  const trySave = () => {
+    if ((boards?.length ?? 0) < FREE_LIMITS.passports) return save();
+    const r = res.current;
+    gate('passport', save, r ? `Ваш щит: ${linesWord(r.lines.length)} · ${money(r.priceMin)}–${money(r.priceMax)} ₽` : null);
+  };
 
   const save = async () => {
     if (!state.current) return;
@@ -70,7 +81,7 @@ export function BoardScreen() {
             {projects.map((p) => <option key={p.id} value={p.id}>{p.title}</option>)}
           </select>
         ) : null}
-        <Button className="w-full" onClick={save}><Save className="h-4 w-4" />Сохранить и открыть паспорт</Button>
+        <Button className="w-full" onClick={trySave}><Save className="h-4 w-4" />Сохранить и открыть паспорт</Button>
       </section>
     </div>
   );
