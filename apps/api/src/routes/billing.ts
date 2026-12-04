@@ -29,7 +29,7 @@ export async function billingRoutes(app: FastifyInstance) {
 
   /** Какие способы оплаты включены — экран оплаты показывает только их */
   app.get('/api/billing/methods', async () => ({
-    sbp: !!cfg.tbank, card: !!cfg.yookassa || !!cfg.tbank, demo: !cfg.tbank && !cfg.yookassa && cfg.demoPayments,
+    sbp: !!cfg.tbank || !!cfg.yookassa, card: !!cfg.yookassa || !!cfg.tbank, demo: !cfg.tbank && !cfg.yookassa && cfg.demoPayments,
     stars: cfg.starsPrices && cfg.telegramBotToken ? cfg.starsPrices : null,
   }));
 
@@ -56,7 +56,8 @@ export async function billingRoutes(app: FastifyInstance) {
     const email = p.data.email || u?.email || '';
     const description = describe(plan, period);
     const orderId = newOrderId();
-    const useTbank = !!cfg.tbank && (method === 'sbp' || !cfg.yookassa);
+    // ЮKassa — основной провайдер; Т-Банк — если ЮKassa не настроена
+    const useTbank = !!cfg.tbank && !cfg.yookassa;
     const useYoo = !useTbank && !!cfg.yookassa;
     const demo = !useTbank && !useYoo;
     if (demo && !cfg.demoPayments) return reply.code(503).send({ error: 'Оплата временно недоступна. Напишите в поддержку.' });
@@ -75,7 +76,7 @@ export async function billingRoutes(app: FastifyInstance) {
             orderId, amountRub: amount, description, email, sbp: method === 'sbp',
             notificationUrl: `${cfg.siteUrl}/api/billing/tbank/notify`, successUrl: back, failUrl: `${back}&fail=1`,
           })
-        : await yooCreate(cfg.yookassa!, { orderId, amountRub: amount, description, email, returnUrl: back });
+        : await yooCreate(cfg.yookassa!, { orderId, amountRub: amount, description, email, returnUrl: back, sbp: method === 'sbp' });
       await db.query('UPDATE payments SET provider_payment_id = $2, payment_url = $3 WHERE order_id = $1', [orderId, res.paymentId, res.paymentUrl]);
       return { orderId, amount, demo: false, paymentUrl: res.paymentUrl };
     } catch (e) {

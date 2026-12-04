@@ -48,6 +48,8 @@ services:
         VITE_SELLER_NAME: ${VITE_SELLER_NAME:-}
         VITE_SELLER_STATUS: ${VITE_SELLER_STATUS:-}
         VITE_SELLER_INN: ${VITE_SELLER_INN:-}
+        VITE_SELLER_OGRNIP: ${VITE_SELLER_OGRNIP:-}
+        VITE_SUPPORT_PHONE: ${VITE_SUPPORT_PHONE:-}
     restart: unless-stopped
     depends_on: [api]
     environment:

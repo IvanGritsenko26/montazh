@@ -13,7 +13,8 @@ import { cableBrandLabel } from '@montazh/norms-data/cableBrands';
 import { PLAN_FEATURES, PRO_PRICES } from '@montazh/shared';
 import { cn, lines as linesWord } from '@/lib/utils';
 import { track } from '@/lib/track';
-import { FAQ, HIGH_CONCEPT, SEGMENTS, type Segment } from './content';
+import { SELLER } from '@/lib/seller';
+import { FAQ, HIGH_CONCEPT, SEGMENTS, TAGLINE, type Segment } from './content';
 
 const fmt = (n: number, d = 1) => n.toFixed(d).replace(/\.?0+$/, '').replace('.', ',');
 const rub = (n: number) => n.toLocaleString('ru-RU') + ' ₽';
@@ -42,13 +43,16 @@ function Tape() {
 function Header() {
   return (
     <header className="mx-auto flex h-16 w-full max-w-5xl items-center justify-between px-4">
-      <Link to="/" className="flex items-center gap-2 font-display text-xl font-semibold uppercase tracking-wide">
-        <svg viewBox="0 0 512 512" className="h-8 w-8" aria-hidden><rect width="512" height="512" rx="96" fill="#0B0D0E" /><path d="M290 64 150 288h92l-30 160 150-232h-96z" fill="#FFB02E" /></svg>
-        Монтаж
+      <Link to="/" className="flex min-w-0 items-center gap-2">
+        <svg viewBox="0 0 512 512" className="h-9 w-9 shrink-0" aria-hidden><rect width="512" height="512" rx="96" fill="#0B0D0E" /><path d="M290 64 150 288h92l-30 160 150-232h-96z" fill="#FFB02E" /></svg>
+        <span className="min-w-0 leading-none">
+          <span className="block font-display text-xl font-semibold uppercase tracking-wide">Монтаж</span>
+          <span className="mt-0.5 block text-[12px] text-muted-foreground">{TAGLINE}</span>
+        </span>
       </Link>
       <nav className="flex items-center gap-1 text-[15px]">
         <a href="#prices" className="hidden h-11 items-center px-3 text-muted-foreground hover:text-foreground sm:flex">Тарифы</a>
-        <Link to="/home" className="flex h-11 items-center rounded-[10px] border border-border px-4 font-medium hover:bg-muted">Открыть приложение</Link>
+        <Link to="/home" className="flex h-11 shrink-0 items-center rounded-[10px] border border-border px-3 font-medium hover:bg-muted sm:px-4"><span className="sm:hidden">Открыть</span><span className="hidden sm:inline">Открыть приложение</span></Link>
       </nav>
     </header>
   );
@@ -342,6 +346,7 @@ function Footer() {
         {tg ? <a href={`https://t.me/${tg.replace(/^@/, '')}`} className="hover:text-foreground">Поддержка в Telegram</a> : null}
       </div>
       <p className="mt-3">Расчёты предварительные, для типовых условий. Итоговые решения — по проекту и месту монтажа.</p>
+      <p className="mt-3">{SELLER.name} · ИНН {SELLER.inn} · ОГРНИП {SELLER.ogrnip} · <a href={`mailto:${SELLER.email}`} className="hover:text-foreground">{SELLER.email}</a>{SELLER.phone ? ` · ${SELLER.phone}` : ''}</p>
     </footer>
   );
 }

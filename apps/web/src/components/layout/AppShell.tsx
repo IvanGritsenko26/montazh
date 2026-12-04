@@ -4,6 +4,7 @@ import { cn } from '@/lib/utils';
 import { OfflineBadge } from './OfflineBadge';
 import { UpdateToast } from './UpdateToast';
 import { InstallPrompt } from './InstallPrompt';
+import { TAGLINE } from '@/landing/content';
 import { PaywallSheet } from '@/features/paywall/PaywallSheet';
 import { useAccountSync, usePlatformBackButton } from '@/features/sync/useSync';
 
@@ -23,7 +24,10 @@ export function AppShell() {
     <div className="min-h-dvh lg:flex">
       {/* Боковое меню на ширине ≥ 1024 px */}
       <aside className="no-print sticky top-0 hidden h-dvh w-60 shrink-0 flex-col gap-1 border-r border-border bg-card p-4 lg:flex">
-        <p className="mb-4 font-display text-2xl font-semibold uppercase tracking-wide">Монтаж</p>
+        <div className="mb-4">
+          <p className="font-display text-2xl font-semibold uppercase leading-none tracking-wide">Монтаж</p>
+          <p className="mt-1 text-xs text-muted-foreground">{TAGLINE}</p>
+        </div>
         {TABS.map((t) => (
           <NavLink key={t.to} to={t.to} className={({ isActive }) => cn('flex h-12 items-center gap-3 rounded-lg px-3', isActive ? 'bg-primary text-primary-foreground font-semibold' : 'hover:bg-muted')}>
             <t.icon className="h-5 w-5" strokeWidth={1.75} />

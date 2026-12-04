@@ -33,6 +33,9 @@ export const SEGMENTS: Record<Segment, SegmentContent> = {
   },
 };
 
+/** Подпись под логотипом в шапке сайта и приложения */
+export const TAGLINE = 'Второй электрик в кармане';
+
 export const HIGH_CONCEPT = 'Второй электрик в кармане, который знает ПУЭ наизусть';
 
 export const FAQ: { q: string; a: string }[] = [

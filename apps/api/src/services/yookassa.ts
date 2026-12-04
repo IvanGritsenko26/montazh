@@ -1,5 +1,5 @@
 /**
- * ЮKassa — запасной способ для карт. Статус платежа после вебхука всегда
+ * ЮKassa — основной провайдер (договор через агрегатор): СБП и карты. Статус платежа после вебхука всегда
  * перепроверяется запросом GET /payments/{id} (вебхуку на слово не верим).
  */
 import { randomUUID } from 'node:crypto';
@@ -8,7 +8,7 @@ export interface YooConfig { shopId: string; secretKey: string }
 const API = 'https://api.yookassa.ru/v3';
 const auth = (c: YooConfig) => 'Basic ' + Buffer.from(`${c.shopId}:${c.secretKey}`).toString('base64');
 
-export async function yooCreate(cfg: YooConfig, o: { orderId: string; amountRub: number; description: string; email: string; returnUrl: string }):
+export async function yooCreate(cfg: YooConfig, o: { orderId: string; amountRub: number; description: string; email: string; returnUrl: string; sbp?: boolean }):
   Promise<{ paymentId: string; paymentUrl: string | null }> {
   const value = o.amountRub.toFixed(2);
   const res = await fetch(`${API}/payments`, {
@@ -17,6 +17,8 @@ export async function yooCreate(cfg: YooConfig, o: { orderId: string; amountRub:
     body: JSON.stringify({
       amount: { value, currency: 'RUB' },
       capture: true,
+      // СБП — сразу QR/выбор банка; без указания способа ЮKassa покажет все подключённые (карты, SberPay, T-Pay)
+      ...(o.sbp ? { payment_method_data: { type: 'sbp' } } : {}),
       confirmation: { type: 'redirect', return_url: o.returnUrl },
       description: o.description.slice(0, 128),
       metadata: { orderId: o.orderId },

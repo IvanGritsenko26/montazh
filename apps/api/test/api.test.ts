@@ -242,3 +242,36 @@ describe('Telegram и MAX', () => {
     expect((await app.inject({ method: 'POST', url: '/api/auth/handoff/redeem', payload: { token: h } })).statusCode).toBe(400);
   });
 });
+
+describe('ЮKassa: СБП и карта', () => {
+  let db: Db; let app: FastifyInstance;
+  const fetchMock = vi.fn();
+  beforeAll(async () => {
+    vi.stubGlobal('fetch', fetchMock);
+    db = await pgliteDb();
+    app = await buildApp(db, config({ yookassa: { shopId: '1349200', secretKey: 'test_key' }, demoPayments: false }));
+  });
+  afterAll(async () => { vi.unstubAllGlobals(); await app.close(); await db.close(); });
+
+  it('СБП идёт в ЮKassa со способом sbp, карта — без способа; вебхук перепроверяется', async () => {
+    expect((await app.inject({ method: 'GET', url: '/api/billing/methods' })).json()).toMatchObject({ sbp: true, card: true, demo: false });
+    const { cookie } = await register(app, 'yoo@example.ru');
+    fetchMock.mockResolvedValueOnce(new Response(JSON.stringify({ id: 'p-1', confirmation: { confirmation_url: 'https://yoomoney.test/1' } })));
+    const r = await app.inject({ method: 'POST', url: '/api/billing/init', headers: { cookie }, payload: { plan: 'pro', period: 'year', method: 'sbp' } });
+    expect(r.json()).toMatchObject({ paymentUrl: 'https://yoomoney.test/1', amount: 2490 });
+    const body = JSON.parse(fetchMock.mock.calls[0]![1].body);
+    expect(body.payment_method_data).toEqual({ type: 'sbp' });
+    expect(body.receipt.customer.email).toBe('yoo@example.ru');
+    fetchMock.mockResolvedValueOnce(new Response(JSON.stringify({ id: 'p-2', confirmation: { confirmation_url: 'https://yoomoney.test/2' } })));
+    await app.inject({ method: 'POST', url: '/api/billing/init', headers: { cookie }, payload: { plan: 'pro', period: 'month', method: 'card' } });
+    expect(JSON.parse(fetchMock.mock.calls[1]![1].body).payment_method_data).toBeUndefined();
+
+    // уведомление с поддельным статусом: API ЮKassa говорит pending → PRO не включается
+    fetchMock.mockResolvedValueOnce(new Response(JSON.stringify({ status: 'pending', metadata: { orderId: r.json().orderId } })));
+    await app.inject({ method: 'POST', url: '/api/billing/yookassa/notify', payload: { event: 'payment.succeeded', object: { id: 'p-1', status: 'succeeded' } } });
+    expect((await app.inject({ method: 'GET', url: '/api/me', headers: { cookie } })).json().user.plan).toBe('free');
+    fetchMock.mockResolvedValueOnce(new Response(JSON.stringify({ status: 'succeeded', metadata: { orderId: r.json().orderId } })));
+    await app.inject({ method: 'POST', url: '/api/billing/yookassa/notify', payload: { event: 'payment.succeeded', object: { id: 'p-1' } } });
+    expect((await app.inject({ method: 'GET', url: '/api/me', headers: { cookie } })).json().user.plan).toBe('pro');
+  });
+});
